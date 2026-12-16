@@ -3,7 +3,7 @@ import { mapGeometry } from '../src/music/geometry'
 import { buildBoard } from '../src/music/board'
 import { defaultLayer } from '../src/music/bindings'
 import { generateLayout } from '../src/vial/generate'
-import { readLayout } from '../src/vial/layout'
+import { readLayout, readMatrix } from '../src/vial/layout'
 
 const profile = {
   layout: 'EXAMPLE', leftThumbs: [8, 1], rightThumbs: [10],
@@ -65,4 +65,14 @@ it('rejects conflicting matrix assignments before generating a layer', () => {
   expect(() => mapGeometry(qmk([...positions, positions[0]!]), profile)).toThrow(/duplicate.*slot/i)
   expect(() => mapGeometry(qmk([...positions, { x: 5, y: 0, matrix: [0, 4] }]), profile)).toThrow(/matrix/i)
   expect(() => mapGeometry(qmk(positions.slice(1)), profile)).toThrow(/same number of rows/i)
+})
+
+it('does not interpret a larger VIA export or a differently wired Vial matrix as the current keyboard', () => {
+  const matrix = mapGeometry(keyboard, profile)
+  const row = (n: number) => Array<string>(n).fill('KC_NO')
+  const flat = { layers: [row(12)] }
+  expect(readMatrix(flat, matrix)).toMatchObject(flat)
+  expect(() => readMatrix({ layers: [row(16)] }, matrix)).toThrow(/matrix/)
+  expect(() => readMatrix({ layout: [[row(6), row(6)]] }, matrix)).toThrow(/matrix/)
+  expect(readMatrix({ layout: [[row(4), row(4), row(4)]] }, matrix)).toMatchObject(flat)
 })

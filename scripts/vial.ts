@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { geometry } from '../src/music/geometry.ts'
+import { readMatrix } from '../src/vial/layout.ts'
 import { generateLayout } from '../src/vial/generate.ts'
 
 function layerArgs(args: string[]) {
@@ -25,7 +26,7 @@ function run(args: string[]) {
   if (!source || !destination || !layer || !slot || !target) {
     throw new Error('Usage: npm run vial -- input.json output.json entryLayer entrySlot musicLayer [--from=N] [slot=KC_CODE ...]')
   }
-  const input = readFileSync(source, 'utf8')
+  const input = readMatrix(readFileSync(source, 'utf8'), geometry)
   const output = generateLayout(input, geometry, {
     ...layerArgs(changes), entryLayer: Number(layer), entrySlot: Number(slot),
     musicLayer: Number(target), exitSlot: geometry.exitSlot

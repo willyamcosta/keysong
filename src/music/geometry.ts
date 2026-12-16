@@ -11,11 +11,15 @@ type Profile = Pick<typeof rules, 'layout' | 'leftThumbs' | 'rightThumbs' | 'lef
 type PhysicalKey = { x: number, y: number, slot: number }
 export type Hand = 'left' | 'right'
 
-function switches(qmk: Keyboard, name: string) {
-  const layout = qmk.layouts[name]?.layout
-  if (!layout?.length) throw new Error(`Missing QMK layout ${name}.`)
+function matrixWidth(qmk: Keyboard) {
   const width = qmk.matrix_size?.cols ?? qmk.matrix_pins?.cols?.length ?? qmk.matrix_pins?.direct?.[0]?.length
   if (!width || !Number.isInteger(width) || width < 1) throw new Error('Missing QMK matrix width.')
+  return width
+}
+
+function switches(qmk: Keyboard, name: string, width: number) {
+  const layout = qmk.layouts[name]?.layout
+  if (!layout?.length) throw new Error(`Missing QMK layout ${name}.`)
   const keys = new Map<number, PhysicalKey>()
   for (const { x, y, matrix } of layout) {
     const [row, col] = matrix
@@ -55,7 +59,9 @@ function noteRows(keys: PhysicalKey[], profile: Profile) {
 }
 
 export function mapGeometry(qmk: Keyboard, profile: Profile) {
-  const keys = switches(qmk, profile.layout)
+  const matrixCols = matrixWidth(qmk)
+  const keys = switches(qmk, profile.layout, matrixCols)
+  const matrixRows = qmk.matrix_size?.rows ?? Math.ceil((Math.max(...keys.keys()) + 1) / matrixCols)
   const left = takeThumbs(keys, profile.leftThumbs, 'left')
   const right = takeThumbs(keys, profile.rightThumbs, 'right')
   if (!left[0]) throw new Error('Choose a left thumb for exiting the music layer.')
@@ -65,7 +71,7 @@ export function mapGeometry(qmk: Keyboard, profile: Profile) {
   const slots = [...rows.flat().map(k => k.slot), ...thumbs]
   const symmetric = profile.leftColumns.length === profile.rightColumns.length && left.length === right.length
   const description = symmetric ? `Split ${rows.length}×${profile.leftColumns.length} + ${left.length}` : `Split · ${slots.length} keys`
-  return { rows, thumbKeys, slots, thumbs, exitSlot: left[0].slot, description }
+  return { rows, thumbKeys, slots, thumbs, matrixRows, matrixCols, exitSlot: left[0].slot, description }
 }
 
 export const geometry = mapGeometry(keyboard, rules)

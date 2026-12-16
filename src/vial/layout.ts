@@ -62,6 +62,18 @@ export function readLayout(input: unknown): Layout {
   throw new Error('Choose a VIA or Vial JSON export.')
 }
 
+type Dimensions = { matrixRows: number, matrixCols: number, slots: readonly number[] }
+
+export function readMatrix(input: unknown, { matrixRows, matrixCols, slots }: Dimensions) {
+  const data = readLayout(input)
+  const rows = data[nativeMatrix]?.[0]
+  if (data.layers[0]!.length !== matrixRows * matrixCols || (rows && rows.length !== matrixRows)) {
+    throw new Error(`Expected a ${matrixRows} × ${matrixCols} keyboard matrix. Check the board and export.`)
+  }
+  getLayer(data, 0, slots)
+  return data
+}
+
 export function getLayer(data: Layout, index: number, slots: readonly number[]) {
   const layer = data.layers[index]
   if (!Number.isInteger(index) || !layer) throw new Error(`No layer ${index} in this layout.`)

@@ -2,11 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Upload } from 'lucide-react'
 import { matrixPreset } from '../music/presets'
 import { suggestedLayer } from '../music/savedBindings'
-import { readLayout } from '../vial/import'
+import { geometry } from '../music/geometry'
+import { readMatrix } from '../vial/layout'
 import { LayerPreview, type LayerControls } from './LayerPreview'
 import { MusicLayer } from './MusicLayer'
 
-type UploadFile = { data: ReturnType<typeof readLayout>, extension: string, name: string }
+type UploadFile = { data: ReturnType<typeof readMatrix>, extension: string, name: string }
+
+async function upload(input: File) {
+  const data = readMatrix(await input.text(), geometry)
+  const extension = input.name.toLowerCase().endsWith('.vil') ? 'vil' : 'json'
+  return { data, extension, name: input.name }
+}
 
 function useLayoutFile(initial: File | true) {
   const [file, setFile] = useState<UploadFile>()
@@ -18,11 +25,11 @@ function useLayoutFile(initial: File | true) {
     setError('')
     setFile(undefined)
     try {
-      const data = readLayout(await input.text())
-      const extension = input.name.toLowerCase().endsWith('.vil') ? 'vil' : 'json'
-      if (current.current === input) setFile({ data, extension, name: input.name })
-    } catch {
-      if (current.current === input) setError('Choose a VIA .json or Vial .vil keyboard export.')
+      const file = await upload(input)
+      if (current.current === input) setFile(file)
+    } catch (error) {
+      const message = error instanceof Error && !(error instanceof SyntaxError) ? error.message : 'Choose a VIA .json or Vial .vil export.'
+      if (current.current === input) setError(message)
     }
   }
   useEffect(() => { if (initial !== true) void pick(initial) }, [initial])
