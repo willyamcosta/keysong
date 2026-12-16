@@ -1,6 +1,6 @@
 import type { Smplr } from 'smplr'
 import { audio } from './config'
-import { openInstrument, type Instrument } from './instruments'
+import { openInstrument, type Instrument, type SoundBank } from './instruments'
 
 export { choices, programName, type Instrument } from './instruments'
 
@@ -16,19 +16,21 @@ function masterGain(context: AudioContext) {
   return gain
 }
 
-function loadResult(missing: Instrument[]): AudioStatus {
+function loadResult(missing: SoundBank[]): AudioStatus {
   if (missing.includes('piano')) return { state: 'error', message: 'Grand piano unavailable. Reload to retry.' }
   if (missing.includes('drums')) return { state: 'warning', message: 'Some sounds unavailable. Drums muted.' }
-  if (missing.length) return { state: 'warning', message: 'Soundfont unavailable. Using grand piano.' }
+  if (missing.some(key => typeof key === 'number')) return { state: 'warning', message: 'Soundfont unavailable. Using grand piano.' }
+  if (missing.includes('click')) return { state: 'warning', message: 'Count-in sound unavailable.' }
   return { state: 'ready', message: 'Ready' }
 }
 
 export class AudioEngine {
   private context = new AudioContext({ latencyHint: 'interactive' })
   private master = masterGain(this.context)
-  private players = new Map<Instrument, Smplr>()
-  private pending = new Map<Instrument, Promise<void>>()
-  private selection = new Set<Instrument>()
+  private players = new Map<SoundBank, Smplr>()
+  private pending = new Map<SoundBank, Promise<void>>()
+  private selection = new Set<SoundBank>()
+  private countVersion = 0
   private report: (status: AudioStatus) => void
   private voice = 0
 
@@ -43,7 +45,7 @@ export class AudioEngine {
   }
 
   async load(instruments: readonly Instrument[]) {
-    const selected = new Set<Instrument>(['piano', ...instruments])
+    const selected = new Set<SoundBank>(['click', 'piano', ...instruments])
     this.selection = selected
     this.dropUnused()
     const sources = [...selected].filter(key => !this.players.has(key))
@@ -69,6 +71,24 @@ export class AudioEngine {
     return () => release(Math.max(time + audio.minimumTap, this.context.currentTime))
   }
 
+  countIn(seconds: number): void {
+    if (seconds <= 0 || !Number.isFinite(seconds)) return
+    const version = ++this.countVersion
+    const anchor = this.context.currentTime
+    const schedule = () => {
+      const player = this.players.get('click')
+      if (!player || version !== this.countVersion) return
+      const { ticks, note, velocity } = audio.countIn
+      const now = this.context.currentTime
+      for (let i = 0; i < ticks; i++) {
+        const time = anchor + i * seconds / ticks
+        if (time >= now || (i === 0 && now < anchor + seconds / ticks)) player.start({ note, velocity, time })
+      }
+    }
+    if (this.players.has('click')) schedule()
+    else void this.pending.get('click')?.then(schedule)
+  }
+
   setVolume(value: number) {
     const level = Math.min(1, Math.max(0, value))
     const now = this.context.currentTime
@@ -76,6 +96,7 @@ export class AudioEngine {
   }
 
   stop() {
+    this.countVersion++
     for (const player of this.players.values()) player.stop()
   }
 
@@ -93,7 +114,7 @@ export class AudioEngine {
     }
   }
 
-  private ensureLoaded(key: Instrument) {
+  private ensureLoaded(key: SoundBank) {
     const active = this.pending.get(key)
     if (active) return active
     const promise = this.prepare(key).finally(() => this.pending.delete(key))
@@ -101,7 +122,7 @@ export class AudioEngine {
     return promise
   }
 
-  private async prepare(key: Instrument) {
+  private async prepare(key: SoundBank) {
     let player: Smplr | undefined
     try {
       player = openInstrument(this.context, this.master, key)

@@ -32,14 +32,15 @@ function setup(failure?: Instrument) {
   vi.stubGlobal('DynamicsCompressorNode', class {})
   const events: AudioStatus[] = []
   const release = vi.fn()
-  const start = vi.fn((_event: { stopId: number }) => release)
+  const start = vi.fn((_event: { stopId: number, time: number, note: number }) => release)
+  const stop = vi.fn()
   vi.spyOn(instruments, 'openInstrument').mockImplementation((_context, _output, key) => {
     if (key === failure) throw new Error('Offline')
-    const player = { start, ready: Promise.resolve(), loadProgress: { loaded: 1 } }
+    const player = { start, stop: () => stop(key), ready: Promise.resolve(), loadProgress: { loaded: 1 } }
     return player as unknown as Smplr
   })
   const engine = new AudioEngine(status => events.push(status))
-  return { engine, events, start, release }
+  return { engine, events, start, release, stop }
 }
 
 afterEach(() => {
@@ -64,4 +65,23 @@ it('keeps playing on piano and reports an offline soundfont', async () => {
   engine.start(62, 40)
   expect(events.at(-1)?.state).toBe('warning')
   expect(start).toHaveBeenCalledWith(expect.objectContaining({ note: 62 }))
+})
+
+it('counts in with evenly spaced stick taps before the start and cancels on pause', async () => {
+  const { engine, start, stop } = setup()
+  await engine.load(['piano'])
+  engine.countIn(1.5)
+  const taps = start.mock.calls.map(([event]) => event)
+  expect(taps.map(tap => tap.time)).toEqual([2, 2.5, 3])
+  expect(taps.every(tap => tap.note === 37)).toBe(true)
+  engine.stop()
+  expect(stop).toHaveBeenCalledWith('click')
+})
+
+it('does not count in after pausing while the sample loads', async () => {
+  const { engine, start } = setup()
+  engine.countIn(2)
+  engine.stop()
+  await engine.load(['piano'])
+  expect(start).not.toHaveBeenCalled()
 })

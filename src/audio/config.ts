@@ -4,6 +4,7 @@ export const audio = {
   volumeRamp: 0.012,
   maxVoices: 48,
   timeoutMs: 15000,
+  countIn: { ticks: 3, note: 37, velocity: 55 },
   compressor: { threshold: -9, knee: 8, ratio: 8, attack: 0.003, release: 0.18 },
   piano: {
     baseUrl: '/audio/grand',

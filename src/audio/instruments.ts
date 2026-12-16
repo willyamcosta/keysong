@@ -3,6 +3,7 @@ import { audio } from './config'
 import programs from './gm.json'
 
 export type Instrument = 'piano' | 'drums' | number
+export type SoundBank = Instrument | 'click'
 
 export function programName(program: number): string {
   const slug = programs[program]
@@ -39,9 +40,13 @@ async function fetchSample(url: string) {
   return response
 }
 
-export function openInstrument(context: AudioContext, destination: AudioNode, key: Instrument): Smplr {
+export function openInstrument(context: AudioContext, destination: AudioNode, key: SoundBank): Smplr {
   const options = { destination, maxVoices: audio.maxVoices, storage: { fetch: fetchSample } }
   if (key === 'piano') return Sampler(context, { ...options, preset: grandPreset() })
+  if (key === 'click') {
+    const notesToLoad = { notes: [audio.countIn.note] }
+    return Sampler(context, { ...options, preset: drumPreset(), notesToLoad })
+  }
   if (key === 'drums') return Sampler(context, { ...options, preset: drumPreset() })
   const instrument = programs[key]
   if (!instrument) throw new Error('Unknown MIDI program')
