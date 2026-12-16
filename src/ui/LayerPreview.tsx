@@ -1,22 +1,22 @@
 import { useState, type ReactNode } from 'react'
 import { readBindings } from '../music/bindings'
 import { width, height, type BoundKey } from '../music/board'
-import { geometry } from '../music/geometry'
 import { rememberBindings, type LayerChoice } from '../music/savedBindings'
 import type { PanelProps } from './Panels'
 
 type PreviewProps = PanelProps & { layout: unknown, layer: number, children?: ReactNode }
-type KeysProps = { keys: BoundKey[], current: BoundKey[], generated: boolean }
+type KeysProps = { keys: BoundKey[], current: BoundKey[], exits: number[] }
 
 function keyName(key: BoundKey) {
   if (!key.code) return 'Unassigned'
-  return key.code.startsWith('Key') ? key.label : key.code
+  if (key.code.startsWith('Key') || key.code.startsWith('Digit')) return key.label
+  return key.label === key.code ? key.label : `${key.code} (${key.label})`
 }
 
-function KeyPreview({ keys, current, generated }: KeysProps) {
+function KeyPreview({ keys, current, exits }: KeysProps) {
   return <svg viewBox={`0 0 ${width * 32} ${height * 32}`} className="mini" aria-label="Layout preview">
     {keys.map((key, index) => {
-      const exit = generated && key.slot === geometry.exitSlot
+      const exit = exits.includes(key.slot)
       const changed = current[index]?.code !== key.code
       const label = exit ? 'Exit' : key.code ? key.label : ''
       const fill = exit || changed ? 'var(--left)' : key.code ? 'var(--gold)' : 'var(--line)'
@@ -43,7 +43,7 @@ function Apply({ player, close, choice, generated }: PanelProps & { choice: Laye
   const [warning, setWarning] = useState(false)
   function apply() {
     player.configure(choice, true)
-    if (!rememberBindings(remember ? choice : undefined) && remember) return setWarning(true)
+    if (!rememberBindings(remember ? choice : undefined)) return setWarning(true)
     close()
   }
   return <>
@@ -52,18 +52,20 @@ function Apply({ player, close, choice, generated }: PanelProps & { choice: Laye
     <button className="primary apply" onClick={apply}>
       {generated ? 'Use generated layer' : 'Use layer'} {choice.layer}
     </button>
-    {warning && <p className="warning" role="alert">Applied in this tab. Browser storage is unavailable.</p>}
+    {warning && <p className="warning" role="alert">Layer {choice.layer} is active in this tab.
+      Couldn’t update browser storage. Reloading may restore the previous mapping.</p>}
   </>
 }
 
 export function LayerPreview({ layout, layer, player, close, children }: PreviewProps) {
   try {
-    const { keys, count, warnings } = readBindings(layout, layer)
-    const preview = { keys, current: player.keys, generated: !!children }
+    const { keys, count, warnings, exits } = readBindings(layout, layer)
+    const preview = { keys, current: player.keys, exits }
     return <>
       <KeyPreview {...preview}/>
       <p>{count} playable keys · Preview of layer {layer}</p>
       <Differences {...preview}/>
+      {!children && exits.length > 0 && <p>The marked exit returns your keyboard to layer 0.</p>}
       {warnings.map(w => <p key={w} className="warning">{w}</p>)}
       {children}
       <Apply {...{ player, close }} choice={{ keys, layer }} generated={!!children}/>

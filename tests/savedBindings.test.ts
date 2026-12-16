@@ -77,3 +77,14 @@ it('starts safely with storage unavailable or damaged', () => {
   expect(rememberBindings({ keys, layer: 2 })).toBe(false)
   expect(restoreBindings()).toBeUndefined()
 })
+
+it('shows the actual exit thumb when reopening an exported layer', () => {
+  const layout = readLayout(generate())
+  const index = suggestedLayer(layout)
+  expect(readBindings(layout, index).exits).toEqual([thumbs[0]])
+  expect(readBindings(layout, 0).exits).toEqual([])
+  layout.layers[index]![thumbs[0]!] = 'KC_NO'
+  layout.layers[index]![thumbs[1]!] = 'TO(0)'
+  expect(suggestedLayer(layout)).toBe(index)
+  expect(readBindings(layout, index).exits).toEqual([thumbs[1]])
+})

@@ -8,7 +8,7 @@ export type LayerChoice = { layer: number, keys: BoundKey[] }
 
 export function suggestedLayer({ layers }: ReturnType<typeof readLayout>) {
   const exits = layers.flatMap((codes, index) => {
-    if (!index || codes[geometry.exitSlot] !== 'TO(0)') return []
+    if (!index || !geometry.thumbs.some(slot => codes[slot] === 'TO(0)')) return []
     const entry = layers.some((other, i) => i !== index && other.includes(`TO(${index})`))
     return entry ? [index] : []
   })

@@ -14,7 +14,7 @@ export function readBindings(layout: unknown, layer: number) {
   }
   const available = keys.filter(k => !k.thumb && k.code)
   if (!available.length) throw new Error('No playable keys on this layer. Try a different one.')
-  return { keys, warnings: imported.warnings, count: available.length }
+  return { keys, warnings: imported.warnings, count: available.length, exits: imported.exits }
 }
 
 export function defaultLayer({ slots, rows }: typeof geometry, codes: string[][]) {

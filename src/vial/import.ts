@@ -44,5 +44,6 @@ export function importLayer(layout: unknown, index: number, slots: readonly numb
   if (transparent.length) warnings.push(`Transparent keys use layer 0 at slots ${transparent.join(', ')}.`)
   if (delayed.length) warnings.push(`Tap-hold keys can lag at slots ${delayed.join(', ')}.`)
   if (missing.length) warnings.push(`No playable key at slots ${missing.join(', ')}.`)
-  return { keys, warnings }
+  const exits = thumbs.filter(slot => index > 0 && layer[slot] === 'TO(0)')
+  return { keys, warnings, exits }
 }
