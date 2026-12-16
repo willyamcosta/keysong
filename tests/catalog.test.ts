@@ -92,3 +92,20 @@ it('checks known titles, artists and tags without treating service labels as mus
   expect(groupMatches('Pokemon', [other]).matches).toEqual([other])
   expect(groupMatches('BitMidi', [other]).matches).toEqual([])
 })
+
+it('finds alternate titles and keeps arrangements, credit and provider paging across refresh', () => {
+  const song = collections.find(shelf => shelf.name === 'Anime')!.songs[0]!
+  for (const query of ['僕の戦争', 'My War', 'Boku no Sensō', 'Shinsei Kamattechan']) {
+    expect(groupMatches(query, [song]).matches).toEqual([song])
+  }
+  const result = mergePage('my war', false, { entries: [song], more: true, next: ['XIVMIDI'] })
+  saveCatalog({ ...readCatalog('', 'right'), result })
+  const restored = readCatalog('', 'right').result!
+  expect(restored.next).toEqual(['XIVMIDI'])
+  expect(restored.entries[0]).toMatchObject({ file: song.file, arrangement: 'Piano · Nozomi Tenma' })
+})
+
+it('matches a remote artist even when the title omits their name', () => {
+  const entry = { title: 'Get Lucky', composer: 'Daft Punk', file: 'score' }
+  expect(groupMatches('Daft Punk', [entry]).matches).toEqual([entry])
+})

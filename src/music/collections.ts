@@ -3,7 +3,7 @@ import { searchOrigin } from '../../config/practice.json'
 import type { Entry } from './library'
 
 export const collections = discover.map(({ name, songs, more }) => ({
-  name, more, songs: songs.map(song => ({ ...song, file: searchOrigin + song.file }))
+  name, more, songs: songs.map(song => ({ ...song, file: song.file.startsWith('/uploads/') ? searchOrigin + song.file : song.file }))
 }))
 
 export const picks = new Map(collections.flatMap(group => group.songs.map(entry => [entry.file, entry] as const)))
@@ -34,7 +34,8 @@ export function groupMatches(query: string, entries: Entry[]) {
   const matches: Entry[] = []
   const partial: Entry[] = []
   for (const entry of entries) {
-    if (known.has(entry.file) || match(entry.title)) matches.push(entry)
+    const artist = entry.composer === 'From BitMidi' ? '' : entry.composer
+    if (known.has(entry.file) || match(entry.title, artist, entry.arrangement ?? '')) matches.push(entry)
     else partial.push(entry)
   }
   return { matches, partial }

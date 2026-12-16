@@ -1,4 +1,6 @@
 import { Check, ChevronRight, Search, Trash2, Upload, Hand, ArrowLeft, ChevronDown } from 'lucide-react'
+import { songSource } from '../music/sources'
+import { maxQueryLength } from '../../config/catalog.json'
 import type { Entry } from '../music/library'
 import repertoire from '../repertoire.json'
 import { hands, iconButton } from './Controls'
@@ -12,14 +14,14 @@ import './songs.css'
 type ListProps = { entries: Entry[], current: string, choose: (entry: Entry) => void, remove?: (entry: Entry) => void }
 
 function SongLabel({ entry }: { entry: Entry }) {
-  const showArtist = entry.composer !== 'My library' && entry.composer !== 'From BitMidi'
-  return <div><strong>{entry.title || 'Untitled MIDI'}</strong>{showArtist && <small>{entry.composer}</small>}</div>
+  const artist = entry.composer === 'My library' || entry.composer === 'From BitMidi' ? '' : entry.composer
+  const credit = [artist, entry.arrangement, songSource(entry.file)].filter(Boolean).join(' · ')
+  return <div><strong>{entry.title || 'Untitled MIDI'}</strong>{credit && <small>{credit}</small>}</div>
 }
 
 function SongList({ entries, current, choose, remove }: ListProps) {
   return entries.map(entry => <div className="song row" key={entry.file}>
     <button className="choice row" onClick={() => choose(entry)}>
-      <SongCover file={entry.file}/>
       <SongLabel entry={entry}/>
       {current === entry.file ? <Check/> : <ChevronRight/>}
     </button>
@@ -32,7 +34,7 @@ function SearchBox({ query, change, search, pending }: Catalog) {
     event.preventDefault()
     if (query.trim() && !pending) search(query.trim())
   }}>
-    <input type="search" aria-label="Search BitMidi" placeholder="Song or artist" value={query}
+    <input type="search" aria-label="Search music" maxLength={maxQueryLength} placeholder="Song or artist" value={query}
       onChange={e => change({ query: e.target.value })}/>
     <button className="primary row" aria-label="Search" disabled={!query.trim() || !!pending}>
       <Search/><span>Search</span>
@@ -67,7 +69,7 @@ function Picks({ current, collection, choose }: Catalog) {
         {current === entry.file && <Check/>}
       </button>)}
     </div>
-    <p className="library-hint">BitMidi songs save to My library when opened.</p>
+    <p className="library-hint">Search BitMidi and XIVMIDI. Open a song to save it to My library.</p>
   </>
 }
 
@@ -92,8 +94,9 @@ function Results(catalog: Catalog) {
   return <>
     <div className="row result-summary">
       <button className="row" aria-label={'Back to ' + shelf} onClick={() => change({})}><ArrowLeft/>Back</button>
-      <span role="status">{matches.length} {matches.length === 1 ? 'match' : 'matches'} on BitMidi</span>
+      <span role="status">{matches.length} {matches.length === 1 ? 'match' : 'matches'}</span>
     </div>
+    {!!result.unavailable?.length && <p role="alert" className="warning">{result.unavailable.join(' and ')} unavailable. Search again to retry.</p>}
     <SongList entries={matches} {...{ current, choose }}/>
     {!matches.length && <p className="no-match">No {more && 'loaded '}results match “{query}”. Try an artist or a different spelling.</p>}
     <PartialResults catalog={catalog} entries={partial}/>
@@ -108,7 +111,7 @@ function Contents(catalog: Catalog) {
   if (shelf === 'Discover') return <Picks {...catalog}/>
   if (shelf === 'Included') return <SongList {...{ current, choose }} entries={repertoire}/>
   if (!ready) return <p role="status">Opening library…</p>
-  if (!songs.length) return <p>Open a song from BitMidi or drop a MIDI file here to save it in this browser.</p>
+  if (!songs.length) return <p>Open an online song or drop a MIDI file here to save it in this browser.</p>
   return <SongList {...{ current, choose, remove }} entries={songs}/>
 }
 

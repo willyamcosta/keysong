@@ -1,12 +1,10 @@
 import { get, set, values, del, createStore } from 'idb-keyval'
 import type { Hands } from './arrange'
-import { matchingPicks } from './collections'
+import { songSource } from './sources'
 import { parseSong } from './midi'
 import repertoire from '../repertoire.json'
-import { searchOrigin } from '../../config/practice.json'
 
-export type Entry = { title: string, composer: string, file: string, data?: ArrayBuffer }
-type Result = { name: string, downloadUrl: string }
+export type Entry = { title: string, composer: string, file: string, data?: ArrayBuffer, arrangement?: string }
 
 const store = createStore('keysong', 'music')
 export const savedSongs = () => values<Entry>(store)
@@ -53,29 +51,11 @@ async function request(url: string, signal: AbortSignal) {
   return response
 }
 
-export async function findPage(query: string, signal: AbortSignal, page: number) {
-  const url = new URL('/api/midi/search', searchOrigin)
-  url.search = new URLSearchParams({ q: query, page: String(page) }).toString()
-  const response = await request(url.href, signal)
-  const { result } = await response.json() as { result: { results: Result[], pageTotal?: number } }
-  const online = result.results.filter(hit => hit.downloadUrl.startsWith('/uploads/')).map(hit => ({
-    title: hit.name.replace(/\.midi?$/i, ''), composer: 'From BitMidi', file: searchOrigin + hit.downloadUrl
-  }))
-  const picks = page === 0 ? matchingPicks(query) : []
-  const known = new Set(picks.map(pick => pick.file))
-  const entries = [...picks, ...online.filter(entry => !known.has(entry.file))]
-  return { entries, more: page + 1 < (result.pageTotal ?? 1) }
-}
-
-export async function findSongs(query: string, signal: AbortSignal, page = 0): Promise<Entry[]> {
-  return (await findPage(query, signal, page)).entries
-}
-
 export async function openSong(entry: Entry, signal: AbortSignal) {
   const data = entry.data ?? await (await request(entry.file, signal)).arrayBuffer()
   signal.throwIfAborted()
-  const song = parseSong(data, entry.title, entry.composer, entry.file)
-  if (!entry.data && entry.file.startsWith(searchOrigin + '/uploads/')) {
+  const song = parseSong(data, entry.title, entry.composer || entry.arrangement || '', entry.file)
+  if (!entry.data && songSource(entry.file)) {
     await set(entry.file, { ...entry, data }, store)
   }
   return song

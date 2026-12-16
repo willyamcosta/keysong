@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   mergePage, readCatalog, readScroll, saveCatalog, saveScroll, type CatalogState
 } from '../music/catalogState'
-import { findPage, importSong, openSong, removeSong, savedSongs, type Entry } from '../music/library'
+import { findPage } from '../music/search'
+import { importSong, openSong, removeSong, savedSongs, type Entry } from '../music/library'
 import { openPractice } from '../music/practiceState'
 import type { Song } from '../music/midi'
 import type { Hands } from '../music/arrange'
@@ -99,8 +100,8 @@ export function useCatalog(props: LibraryProps) {
   function search(query: string, extras = false, append = false) {
     const last = append ? state.result ?? undefined : undefined
     if (!last) change({ query })
-    void run('Searching BitMidi…', async signal => {
-      const page = await findPage(query, signal, last ? last.page + 1 : 0)
+    void run('Searching music…', async signal => {
+      const page = await findPage(query, signal, last ? last.page + 1 : 0, last?.next)
       if (!signal.aborted) set(prev => ({ ...prev, result: mergePage(query, extras, page, last) }))
     })
   }

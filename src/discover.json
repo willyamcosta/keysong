@@ -18,5 +18,15 @@
     {"title":"Lambada","composer":"Kaoma","file":"/uploads/65331.mid","length":"0:25","art":"https://i.ytimg.com/vi/iyLdoQGBchQ/mqdefault.jpg"},
     {"title":"Pokémon Center","composer":"Pokémon","file":"/uploads/85523.mid","length":"0:41","art":null},
     {"title":"Main Theme","composer":"Super Mario Bros.","file":"/uploads/98192.mid","length":"0:34","art":null}
+  ] },
+  { "name": "Anime", "more": ["Attack on Titan","YOASOBI","Naruto"], "songs": [
+    {"title":"Boku no Sensou","composer":"Shinsei Kamattechan","file":"/api/xivmidi/files/9ddd9793-78c4-46e4-8f16-31c27adedf87","length":"3:15","tags":"My War 僕の戦争 Boku no Sensō Boku no Sensou Attack on Titan Shingeki no Kyojin OP 6 進撃の巨人","art":"https://i.ytimg.com/vi/6TolbTZXDjI/mqdefault.jpg","arrangement":"Piano · Nozomi Tenma"},
+    {"title":"KICK BACK","composer":"Kenshi Yonezu","file":"/api/xivmidi/files/5b34d51f-d863-4610-b57b-eee3ec014eee","length":"3:08","tags":"Chainsaw Man 米津玄師","art":"https://i.ytimg.com/vi/dFlDRhvM4L0/mqdefault.jpg","arrangement":"Piano · Nozomi Tenma"},
+    {"title":"unravel","composer":"TK","file":"/api/xivmidi/files/7a2d7e42-1597-475a-a5ee-ed1305565747","length":"3:45","tags":"Tokyo Ghoul 東京喰種 Ling Tosite Sigure","art":"https://i.ytimg.com/vi/7aMOurgDB-o/mqdefault.jpg","arrangement":"Piano · Pippin Petal"},
+    {"title":"Gurenge","composer":"LiSA","file":"/api/xivmidi/files/b569cf41-8556-4f86-9dc2-b77a94396ad3","length":"1:38","tags":"Demon Slayer Kimetsu no Yaiba 紅蓮華","art":"https://i.ytimg.com/vi/CwkzK-F0Y00/mqdefault.jpg","arrangement":"Piano · Colm Mattrum"},
+    {"title":"Idol","composer":"YOASOBI","file":"/api/xivmidi/files/1305e7f0-5aec-45ec-b33d-8a6059dabfb4","length":"3:29","tags":"Oshi no Ko アイドル","art":"https://i.ytimg.com/vi/ZRtdQ81jPUQ/mqdefault.jpg","arrangement":"Piano · Lacia"},
+    {"title":"Guren no Yumiya","composer":"Linked Horizon","file":"/api/xivmidi/files/8ddb51c1-aa82-42de-94da-f4175b50848c","length":"1:49","tags":"Attack on Titan Shingeki no Kyojin 紅蓮の弓矢","art":"https://i.ytimg.com/vi/8OkpRK2_gVs/mqdefault.jpg","arrangement":"Piano · Kitten Fluffy"},
+    {"title":"A Cruel Angel’s Thesis","composer":"Yoko Takahashi","file":"/api/xivmidi/files/cbd2bb45-673b-4b7e-b811-2374f95928e7","length":"4:05","tags":"Neon Genesis Evangelion 残酷な天使のテーゼ","art":"https://i.ytimg.com/vi/o6wtDPVkKqI/mqdefault.jpg","arrangement":"Harp · Klaus L"},
+    {"title":"The Brave","composer":"YOASOBI","file":"/api/xivmidi/files/bd0db43e-c832-46aa-aec9-0974ca69d70a","length":"1:44","tags":"Yuusha 勇者 Frieren","art":"https://i.ytimg.com/vi/OIBODIPC_8Y/mqdefault.jpg","arrangement":"Ensemble · Vonya Toniri"}
   ] }
 ]

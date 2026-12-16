@@ -1,4 +1,5 @@
-import { searchOrigin } from '../../config/practice.json'
+import { songSource } from './sources'
+import { providers, type Provider, type SearchPage } from './search'
 import type { Hands } from './arrange'
 import { collections, picks } from './collections'
 import type { Entry } from './library'
@@ -6,26 +7,33 @@ import type { Entry } from './library'
 const storage = 'keysong.catalog'
 export const shelves = ['Discover', 'My library', 'Included'] as const
 export type Shelf = typeof shelves[number]
-type Page = { entries: Entry[], more: boolean }
-type Result = Page & { query: string, page: number, extras: boolean, showPartial?: boolean }
+type Result = SearchPage & { query: string, page: number, extras: boolean, showPartial?: boolean }
 export type CatalogState = {
   shelf: Shelf, collection: string, part: Hands, base: Hands, query: string, result: Result | null
 }
 
-export function mergePage(query: string, extras: boolean, { entries, more }: Page, last?: Result): Result {
+export function mergePage(query: string, extras: boolean, pageResult: SearchPage, last?: Result): Result {
+  const { entries, more, next } = pageResult
+  const unavailable = [...new Set([...(last?.unavailable ?? []), ...(pageResult.unavailable ?? [])])]
   const found = new Map(last?.entries.map(item => [item.file, item]))
   for (const entry of entries) {
     if (extras && picks.has(entry.file)) continue
     if (!found.has(entry.file)) found.set(entry.file, entry)
   }
   const page = last ? last.page + 1 : 0
-  return { query, extras, entries: [...found.values()], more, page, showPartial: last?.showPartial ?? false }
+  return { query, extras, entries: [...found.values()], more, page, showPartial: last?.showPartial ?? false,
+    ...(next && { next }), unavailable }
 }
 
 function validEntry(entry: Entry) {
   return typeof entry?.title === 'string' && typeof entry.composer === 'string'
-    && typeof entry.file === 'string' && entry.file.startsWith(searchOrigin)
-    && /^\/uploads\/\d+\.mid$/i.test(entry.file.slice(searchOrigin.length))
+    && (entry.arrangement === undefined || typeof entry.arrangement === 'string')
+    && typeof entry.file === 'string' && !!songSource(entry.file)
+}
+
+function validProviders(list?: Provider[]) {
+  return list === undefined || Array.isArray(list) && list.length <= providers.length
+    && list.every(source => providers.includes(source))
 }
 
 function validResult(result: Result | null) {
@@ -33,6 +41,8 @@ function validResult(result: Result | null) {
   if (!Number.isSafeInteger(result.page) || result.page < 0) return null
   if (typeof result.more !== 'boolean' || typeof result.extras !== 'boolean') return null
   if (result.showPartial !== undefined && typeof result.showPartial !== 'boolean') return null
+  if (!validProviders(result.next) || !validProviders(result.unavailable)) return null
+  if (result.next && result.more !== (result.next.length > 0)) return null
   if (!Array.isArray(result.entries) || !result.entries.every(validEntry)) return null
   return result
 }
@@ -59,7 +69,7 @@ export function readCatalog(song: string, hands: Hands): CatalogState {
 export function saveCatalog(state: CatalogState) {
   try {
     const { result } = state
-    const entries = result?.entries.map(({ title, composer, file }) => ({ title, composer, file }))
+    const entries = result?.entries.map(({ title, composer, file, arrangement }) => ({ title, composer, file, arrangement }))
     localStorage.setItem(storage, JSON.stringify({ ...state, result: result && { ...result, entries } }))
     return true
   } catch { return false }
