@@ -1,7 +1,10 @@
-.song-picker { width: min(610px, calc(100% - 20px)); }
-.song-picker .panel { height: min(90dvh, 668px); max-height: none; }
+.song-picker {
+  --picker-height: min(90dvh, 668px);
+  width: min(610px, calc(100% - 20px));
+  margin-block: calc((100dvh - var(--picker-height) - 2px) / 2) auto;
+}
+.song-picker .panel { max-height: var(--picker-height); }
 .song-picker .panel-head { flex: none; }
-.song-picker .panel-body,.catalog { flex: 1; }
 .song-picker .panel-body { display: flex; flex-direction: column; overflow: hidden; }
 .song-picker .search { margin-bottom: 8px; flex: none; align-items: stretch; }
 .song-picker .primary { gap: 7px; flex: none; }
