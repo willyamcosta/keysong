@@ -1,13 +1,12 @@
-import { presetFor } from '../music/presets'
 import {
   AudioLines, BookOpen, ChevronDown, Columns3, Gauge, Hand, Keyboard, LibraryBig, MousePointerClick,
-  Music2, Pause, Piano, Play, RotateCcw, SkipForward, SlidersHorizontal, Timer, Volume2, VolumeX
+  Music2, Pause, Piano, Play, RotateCcw, SkipForward, SlidersHorizontal, Timer
 } from 'lucide-react'
-import { useRef, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Player } from '../music/player'
 import type { View } from '../stage/Stage'
-import { volume as initialVolume } from '../../config/practice.json'
 import { choices } from '../audio'
+import { Volume } from './Volume'
 
 export type Panel = 'songs' | 'sound' | 'keyboard' | 'tracks' | 'mode' | 'hands' | 'speed'
 export type Open = (panel: Panel) => void
@@ -27,28 +26,13 @@ export function iconButton(title: string, action: () => void, child: ReactNode, 
   </button>
 }
 
-export function Volume({ player }: { player: Player }) {
-  const last = useRef(player.volume || initialVolume)
-  const { volume } = player
-  const toggle = () => {
-    if (volume > 0) last.current = volume
-    player.setVolume(volume > 0 ? 0 : last.current)
-  }
-  return <div className="volume row">
-    {iconButton(volume ? 'Mute sound' : 'Unmute sound', toggle, volume ? <Volume2/> : <VolumeX/>)}
-    <input aria-label="Volume" type="range" min="0" max="1" step=".01" value={volume}
-      style={{ '--fill': volume * 100 + '%' } as CSSProperties}
-      onChange={e => player.setVolume(e.target.valueAsNumber)}/>
-  </div>
-}
-
 type HeaderProps = Controls & { unmapped: string }
 
 function KeyboardSettings({ player, open, unmapped }: HeaderProps) {
-  const mapping = player.layer === null ? presetFor(player.preset).short : 'Layer ' + player.layer
+  const mapping = player.keyboardName
   return <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
-    title="Keyboard settings · active mapping in keysong">
-    <Keyboard/><div><b>Keyboard</b>{mapping}</div>
+    title={'Keyboard settings · ' + mapping}>
+    <Keyboard/><span><b>Keyboard</b><small>{mapping}</small></span>
     {unmapped && <strong className="unmapped" role="status">
       <kbd>{unmapped}</kbd> is unassigned in {mapping}. <u>Check keys</u>
     </strong>}
@@ -67,7 +51,7 @@ export function Header({ player, open, unmapped }: HeaderProps) {
       <strong>{song.title}</strong><span>{song.composer}</span>
     </button>
     <div className="row sound">
-      <button className="plain" aria-label="Instrument" onClick={() => open('sound')}>
+      <button className="plain" aria-label="Instrument" title={sound} onClick={() => open('sound')}>
         <Piano/><span>{sound}</span><ChevronDown className="chevron"/>
       </button>
       <Volume player={player}/>

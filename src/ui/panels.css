@@ -89,8 +89,6 @@ input::file-selector-button {
 .panel details label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
 .panel details p { margin-inline: 0; }
 .primary.row { gap: 10px; }
-.panel .volume { margin: 0 12px 10px; }
-.panel .volume input { display: block; }
 @media (max-width: 460px) {
   .track .row { flex-direction: column; }
   .track select:first-child,.track select:last-child { width: 100%; flex: auto; }
@@ -99,8 +97,8 @@ input::file-selector-button {
 .mini { width: 100%; margin-top: 10px; fill: var(--ink); font-weight: 700; }
 .preview .row,.preview label { display: flex; align-items: center; justify-content: space-between; }
 .preview p { margin-inline: 0; }
-.sustain-setting { border-bottom: 1px solid var(--line); margin-bottom: 6px; }
-.sustain-setting span { width: 36px; height: 22px; border-radius: 16px; padding: 3px; background: #676972; }
+.sustain-setting { margin-bottom: 6px; }
+.sustain-setting span { flex: none; width: 36px; height: 22px; border-radius: 16px; padding: 3px; background: #676972; }
 .sustain-setting span::before { content: ''; display: block; width: 16px; height: 16px; background: white; border-radius: 50%; }
 .sustain-setting[aria-checked=true] span { background: var(--gold); }
 .sustain-setting[aria-checked=true] span::before { transform: translateX(14px); background: var(--ink); }

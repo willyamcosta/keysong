@@ -66,10 +66,11 @@ header,footer {
   padding: 0 var(--edge);
 }
 header { min-height: clamp(76px,10vh,106px); }
+.save-warning { text-align: center; color: var(--gold); padding-inline: var(--edge); }
 .brand { gap: clamp(20px,2.6vw,52px); }
 .wordmark { font-size: 27px; font-weight: 800; letter-spacing: -1.3px; gap: 10px; }
 .title { text-align: center; justify-self: center; min-width: 0; max-width: 100%; }
-.title strong,.title span,.sound span {
+.title strong,.title span,.sound .plain span,.keymap small {
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
@@ -78,18 +79,32 @@ header { min-height: clamp(76px,10vh,106px); }
 .title strong { font-size: 21px; font-weight: 680; letter-spacing: -.035em; }
 .title span { color: var(--muted); line-height: 1.65; font-size: 14px; }
 .sound,.options { justify-content: flex-end; gap: clamp(6px,1.15vw,22px); }
-.keymap { flex: none; display: grid; justify-items: center; align-content: center; min-width: 52px;
-  min-height: 44px; color: #d6d7db; font-size: 11px; gap: 1px; border-radius: 8px; }
-.keymap:hover { background: var(--line); color: var(--cream); }
-.keymap { position: relative; }
+.keymap {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 64px;
+  min-height: 50px;
+  color: var(--cream);
+  border-radius: 11px;
+  border: 1px solid #4a4b51;
+  background: #2d2e32;
+}
+.keymap:hover { background: #404147; }
+.keymap > svg { width: 28px; height: 28px; stroke-width: 1.55; }
+.keymap > span { min-width: 0; max-width: 100%; }
+.keymap small { color: #c5c7cf; font-size: 11px; line-height: 1.25; }
 .keymap b { display: none; }
 @media (min-width: 871px) {
   header { grid-template-columns: 1fr minmax(0,.8fr) 1fr; }
   .sound { gap: clamp(6px,.8vw,16px); }
-  .keymap { display: flex; align-items: center; padding: 4px 10px; gap: 9px; font-size: 12px;
-    border: 1px solid #48494e; background: #2d2e32; text-align: left; color: var(--muted); }
-  .keymap b { display: block; color: var(--cream); font-size: 14px; font-weight: 600; }
-  .keymap > svg { color: var(--cream); }
+  .keymap { grid-template-columns: auto 1fr; justify-items: start; width: auto; max-width: clamp(146px,13vw,210px);
+    min-height: 54px; padding: 6px 16px; gap: 12px; text-align: left; }
+  .keymap > svg { width: 32px; height: 32px; }
+  .keymap b { display: block; font-weight: 650; line-height: 1.35; }
+  .keymap small { font-size: 13px; }
 }
 .unmapped {
   position: absolute;
@@ -108,7 +123,6 @@ header { min-height: clamp(76px,10vh,106px); }
 }
 .unmapped kbd { font: 600 18px var(--mono); padding: 0 5px; border-radius: 4px; background: var(--cream); color: var(--ink); }
 .unmapped u { white-space: nowrap; color: var(--gold); text-underline-offset: 3px; }
-.volume { gap: 2px; }
 input[type=range] {
   appearance: none;
   cursor: pointer;
@@ -117,7 +131,6 @@ input[type=range] {
   flex: 1;
   background: linear-gradient(90deg,var(--color) var(--fill),#45464b var(--fill)) center / 100% 4px no-repeat;
 }
-.volume input { --color: #d9dadd; width: 70px; }
 input[type=range]::-webkit-slider-thumb {
   appearance: none;
   border: none;
@@ -171,9 +184,13 @@ footer.empty { display: flex; justify-content: center; }
   .score { position: static; display: flex; align-items: center; justify-content: center; gap: 10px; order: 0; }
   .score strong { font-size: 17px; }
 }
+@media (max-width: 1150px) {
+  .sound .plain .chevron { display: none; }
+  .sound .plain { padding-inline: 4px; gap: 6px; }
+}
 @media (max-width: 1050px) {
-  .volume input { display: none; }
-  .sound span { max-width: 10vw; }
+  .sound .plain span { display: none; }
+  .sound .plain { width: 40px; }
   .options .plain span,.practice .tracks span { display: none; }
   .options .plain .short { display: inline; }
   .options .plain { gap: 4px; }
@@ -183,7 +200,7 @@ footer.empty { display: flex; justify-content: center; }
   .brand,.practice,.options,.sound { gap: 4px; }
   .brand { gap: 10px; }
   .brand .pill { gap: 6px; }
-  .sound span,.chevron,.practice [aria-label=Speed] svg { display: none; }
+  .chevron,.practice [aria-label=Speed] svg { display: none; }
   .brand .pill,.plain { padding: 0 8px; }
   .wordmark { font-size: 22px; }
   .wordmark img { width: 26px; }
@@ -231,6 +248,8 @@ footer.empty { display: flex; justify-content: center; }
 @media (max-height: 580px) and (min-width: 600px) {
   .instrument { min-height: 340px; }
   header { min-height: 47px; }
+  .keymap { min-height: 42px; padding-block: 2px; }
+  .keymap > svg { height: 24px; }
   .title strong { font-size: 16px; }
   .title span { font-size: 12px; line-height: 1.35; }
   .timeline { height: 22px; }

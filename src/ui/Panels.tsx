@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { choices, programName, type Instrument } from '../audio'
 import type { Player } from '../music/player'
 import { KeyboardEditor } from './KeyboardEditor'
-import { Volume, hands, iconButton, modes, type Panel } from './Controls'
+import { hands, iconButton, modes, type Panel } from './Controls'
 import { speedOptions } from '../../config/practice.json'
 import type { Role } from '../music/midi'
 import './panels.css'
@@ -55,7 +55,7 @@ function ModeList({ player, close }: PanelProps) {
   return (Object.keys(modes) as Array<keyof typeof modes>).map(mode => {
     const { icon: Icon, label, help } = modes[mode]
     return <Choice key={mode} active={player.mode === mode} detail={help}
-      click={() => { if (mode !== player.mode) player.configure({ mode }); close() }}>
+      click={() => { if (mode !== player.mode) player.configure({ mode }, true); close() }}>
       <Icon/>{label}
     </Choice>
   })
@@ -73,7 +73,6 @@ function HandList({ player, close }: PanelProps) {
 
 function SoundList({ player, close }: PanelProps) {
   return <>
-    <Volume player={player}/>
     <button type="button" className="choice row sustain-setting" role="switch"
       aria-label="Sustain piano keys" aria-checked={player.sustain} onClick={() => player.toggleSustain()}>
       <div><strong>Sustain piano keys</strong>
