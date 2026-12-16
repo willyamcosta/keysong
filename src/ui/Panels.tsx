@@ -14,18 +14,23 @@ const names = {
   sound: 'Instrument', keyboard: 'Keyboard settings', tracks: 'Tracks', songs: 'Songs'
 }
 
-export function Dialog({ name, close, children }: { name: Panel, close: () => void, children: ReactNode }) {
+function useDialog() {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const dialog = ref.current!
-    const trigger = document.activeElement
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
     dialog.showModal()
     if (matchMedia('(pointer: fine)').matches) dialog.querySelector<HTMLInputElement>('input[type=search]')?.focus()
     return () => {
       dialog.close()
-      if (trigger instanceof HTMLElement) trigger.focus()
+      trigger?.focus()
     }
   }, [])
+  return ref
+}
+
+export function Dialog({ name, close, children }: { name: Panel, close: () => void, children: ReactNode }) {
+  const ref = useDialog()
   return <dialog className={name === 'songs' ? 'song-picker' : undefined} ref={ref} aria-label={names[name]} onCancel={close} onClick={e => {
     if (e.target === e.currentTarget) close()
   }}>
