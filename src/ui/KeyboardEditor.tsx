@@ -43,8 +43,8 @@ function NoteSelect({ item, assign }: { item: BoundKey, assign: Remap['assign'] 
 function Instructions({ remap }: { remap: Remap }) {
   const { mode, selected, message, assign, clear } = remap
   const notes = mode === 'notes'
-  const start = notes ? 'Drag a gold key or choose two keys to move or swap notes.' : 'Choose a position, then press the key your keyboard sends.'
-  const next = notes ? 'Click or press the other key, or choose a note.' : 'Press the key to bind, or click another position to swap.'
+  const start = notes ? 'Drag a gold key or choose two keys to move or swap notes.' : 'Choose a position, then press a key on your keyboard.'
+  const next = notes ? 'Select or press the other key, or choose a note.' : 'Press a key to bind it or select another position to swap.'
   return <div className="row instructions">
     {selected && <strong>{selected.label}</strong>}
     {selected && notes && <NoteSelect item={selected} assign={assign}/>}

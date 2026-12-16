@@ -3,7 +3,7 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .keyboard-picker .panel { max-height: min(94dvh, 100dvh - 40px); }
 .keyboard-picker .panel-body { scroll-padding-bottom: 16px; }
 .firmware { overflow-wrap: anywhere; }
-.editor { margin-inline: 10px; font-size: 14px; }
+.editor { --action-height: 34px; margin-inline: 10px; font-size: 14px; }
 .layout-tools,.layout-name {
   min-height: 56px;
   padding-bottom: 14px;
@@ -31,11 +31,11 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .layout-name .primary { padding: 10px 14px; }
 .edit-toolbar,.apply-keyboard { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .edit-toolbar { margin-top: 14px; }
-.editor .plain { gap: 7px; min-height: 34px; border-radius: 7px; }
+.editor .plain { gap: 7px; min-height: var(--action-height); border-radius: 7px; }
 .editor .lucide { width: 17px; height: 17px; }
 .modes { background: #17181b; padding: 3px; border-radius: 10px; }
 .modes button[aria-pressed=true] { background: #414349; color: white; box-shadow: 0 2px 5px #0005; }
-.instructions { min-height: 52px; color: #d6d7dc; gap: 10px; padding-block: 6px; }
+.instructions { min-height: 52px; color: #d6d7dc; gap: 10px; padding-block: 6px; text-wrap: balance; }
 .instructions span,.board-summary span { min-width: 0; overflow-wrap: anywhere; }
 .instructions strong { font: 700 16px var(--mono); color: var(--left); }
 .instructions select { padding: 6px; flex: none; }
@@ -93,7 +93,7 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   .keyboard-picker .panel-body { padding-bottom: 12px; }
   .layout-tools,.layout-name { padding-bottom: 9px; min-height: 50px; }
   .edit-toolbar { margin-top: 9px; }
-  .instructions { min-height: 46px; }
+  .instructions { min-height: calc(2lh + 12px); }
   .apply-keyboard { padding-top: 10px; }
   .board-frame { max-width: calc(clamp(36px, 7.5vh, 54px) * var(--columns)); }
 }
@@ -119,7 +119,13 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   .layout-name { justify-content: flex-end; }
   .layout-name .warning { margin-right: auto; }
   .edit-toolbar { gap: 4px; }
-  .instructions { flex-wrap: wrap; gap: 6px; min-height: 72px; align-content: center; }
+  .instructions {
+    flex-wrap: wrap;
+    gap: 6px;
+    align-content: center;
+    /* Reserve the selection controls and two lines so a second tap always hits the same key. */
+    min-height: calc(var(--action-height) + 2lh + 18px);
+  }
   .instructions span { flex-basis: 100%; order: 1; }
   .board-summary { margin-block: 10px; }
   .keyboard-picker { margin-block: max(3dvh, (100dvh - 680px) / 2) auto; }
