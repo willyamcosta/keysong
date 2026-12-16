@@ -8,6 +8,10 @@ export type Key = {
   slot: number
   x: number
   y: number
+  w?: number
+  h?: number
+  lane?: number
+  locked?: boolean
   hand: Hand
   finger: string
   pitch: number | null
@@ -33,8 +37,13 @@ export function buildBoard(fingers: Record<string, string> = overrides, tuning =
 
 export const board = buildBoard()
 export const { slots } = geometry
-export const width = 1 + Math.max(...board.map(key => key.x))
-export const height = 1 + Math.max(...board.map(key => key.y))
+export function boardSize(keys: readonly Key[]) {
+  const width = Math.max(...keys.map(key => key.x + (key.w ?? 1)))
+  const height = Math.max(...keys.map(key => key.y + (key.h ?? 1)))
+  return { width, height }
+}
+
+export const { width, height } = boardSize(board)
 
 export function bindKeys(bindings: Map<number, Binding>, exits: number[] = []): BoundKey[] {
   return board.map(key => ({
