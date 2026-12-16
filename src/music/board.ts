@@ -45,6 +45,10 @@ export function boardSize(keys: readonly Key[]) {
 
 export const { width, height } = boardSize(board)
 
+export function keyCenter(key: Key) {
+  return key.x + (key.w ?? 1) / 2
+}
+
 export function bindKeys(bindings: Map<number, Binding>, exits: number[] = []): BoundKey[] {
   return board.map(key => ({
     ...key, code: '', label: key.thumb ? '' : '–', ...bindings.get(key.slot),

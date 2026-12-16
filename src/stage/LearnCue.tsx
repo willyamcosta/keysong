@@ -1,10 +1,11 @@
-import type { NoteKey } from '../music/board'
+import { keyCenter, type NoteKey } from '../music/board'
 import type { Player } from '../music/player'
 import { restHintSeconds } from '../../config/practice.json'
 
 function Keys({ notes }: { notes: NoteKey[] }) {
+  const ordered = [...notes].sort((a, b) => keyCenter(a) - keyCenter(b) || a.y - b.y)
   return <span className="cue-keys">
-    {notes.map(key => <kbd key={key.slot} className={key.hand}>{key.label}</kbd>)}
+    {ordered.map(key => <kbd key={key.slot} className={key.hand}>{key.label}</kbd>)}
   </span>
 }
 

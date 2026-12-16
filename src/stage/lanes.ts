@@ -1,14 +1,10 @@
 import { barGap, barGutter, staggeredBarWidth, barHeight, fallSeconds, minimumFallRate } from '../../config/practice.json'
 import type { Chord, Target } from '../music/arrange'
-import { boardSize, isNote, type BoundKey } from '../music/board'
+import { boardSize, isNote, keyCenter, type BoundKey } from '../music/board'
 import { lowerBound, type Session } from '../music/session'
 import { positionAt } from './position'
 
 export type Beat = { time: number, notes: Target[] }
-
-function keyCenter(key: BoundKey) {
-  return key.x + (key.w ?? 1) / 2
-}
 
 function middleOffset(notes: BoundKey[], start: number, end: number) {
   const group = notes.filter(key => laneX(key) >= start && laneX(key) <= end)
