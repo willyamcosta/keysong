@@ -171,10 +171,10 @@
   width: 116%;
   height: calc(100% - var(--unit) * (var(--rows) + .66));
   color: #dadad9;
-  overflow: visible;
+  overflow: hidden;
 }
 .symbol { fill: currentColor; font: 48px Bravura; }
-.notation-key { fill: currentColor; font: 600 18px var(--mono); }
+.notation-key { fill: currentColor; font: 600 20px var(--mono); }
 .staff .left, .staff .right { color: var(--hand); }
 @media (max-width: 580px),(max-height: 540px) {
   .stage { --gap: 1px; }
@@ -194,7 +194,7 @@
   .stage { --unit: max(24px,7.6dvh); }
   .prompt { margin: 1vh 0; min-height: 26px; font-size: 14px; }
 }
-.staff { overflow: hidden; }
+.stage.staff-view { --unit: min(7.45vw, 7.65vh, 120px); }
 .staff .ghost { color: #a5abb4; }
 .prompt { flex-wrap: wrap; text-align: center; }
 .prompt button { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }

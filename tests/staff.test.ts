@@ -1,0 +1,59 @@
+import { expect, it } from 'vitest'
+import { arrange } from '../src/music/arrange'
+import { defaults } from '../src/music/bindings'
+import { engrave, scoreX } from '../src/stage/score'
+
+function prepare(phrase: number[][], interval = .172) {
+  const tones = phrase.flatMap((pitches, i) => pitches.map(pitch => ({
+    time: i * interval, pitch, duration: .12, velocity: .8, track: 0
+  })))
+  const { chords } = arrange(tones, ['split'], 'right', defaults)
+  return engrave(chords, 87)
+}
+
+it('leaves room for flags, sharps and simultaneous backing key labels', () => {
+  const score = prepare([[62, 47, 52, 55], [61, 48, 51, 54], [66, 50, 53, 56]])
+  for (const hand of ['right', 'left'] as const) {
+    for (const [i, column] of score.slice(1).entries()) {
+      const previous = score[i]!
+      expect(column.x - column[hand]!.before).toBeGreaterThan(previous.x + previous[hand]!.after)
+    }
+  }
+  expect(score.map(c => c.right!.label)).toEqual(['Y', 'H', ','])
+})
+
+it('keeps a common playhead for both hands without jumping or changing velocity at note boundaries', () => {
+  const score = prepare([[62, 48], [61], [66, 48], [], [], [64, 49]], .09)
+  for (const { x, time } of score) {
+    expect(scoreX(score, time)).toBeCloseTo(x)
+    const dt = .000001
+    const approaching = (x - scoreX(score, time - dt)) / dt
+    const departing = (scoreX(score, time + dt) - x) / dt
+    expect(departing).toBeGreaterThan(0)
+    expect(departing).toBeCloseTo(approaching, 1)
+  }
+})
+
+it('stacks seconds on a shared stem and separates nearby accidentals', () => {
+  const score = prepare([[65, 66, 70]])
+  const heads = score[0]!.right!.heads
+  expect(new Set(heads.map(head => head.shift)).size).toBeGreaterThan(1)
+  const marks = heads.filter(head => head.accidental)
+  expect(marks.length).toBe(2)
+  expect(marks[0]!.markX).not.toBe(marks[1]!.markX)
+})
+
+it('ignores hidden accompaniment events when spacing the visible part', () => {
+  const score = prepare([[60], [45], [63]], .03)
+  expect(scoreX([], 0)).toBe(0)
+  expect(score.length).toBe(2)
+})
+
+it('preserves the last label edge when the other hand plays between two wide chords', () => {
+  const score = prepare([[45, 48, 51, 54, 57], [62], [45, 48, 51, 54, 57]], .06)
+  const first = score[0]!
+  const last = score[2]!
+  expect(last.x - last.left!.before).toBeGreaterThan(first.x + first.left!.after)
+  expect(score[1]!.x).toBeGreaterThan(first.x)
+  expect(score[1]!.x).toBeLessThan(last.x)
+})
