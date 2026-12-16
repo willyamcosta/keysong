@@ -1,3 +1,4 @@
+import { isNote } from './board'
 import { matrixPreset } from './presets'
 import { geometry } from './geometry'
 import { thumbExits, type readLayout } from '../vial/import'
@@ -7,7 +8,9 @@ export { copyLayout, exportLayoutFile, importLayoutFile, layoutId } from './layo
 export type { KeyboardChoice, LayerChoice, LayoutId, Profile } from './layoutCodec'
 
 const key = 'keysong.bindings'
-type Library = { active?: LayoutId, profiles: Partial<Record<LayoutId, Stored>> }
+type Entry = Stored & { history?: Stored[] }
+type Library = { active?: LayoutId, profiles: Partial<Record<LayoutId, Entry>> }
+type Edit = { history?: KeyboardChoice[], remove?: UserId }
 
 export function suggestedLayer({ layers }: ReturnType<typeof readLayout>) {
   const exits = layers.flatMap((_, index) => {
@@ -36,22 +39,32 @@ function write(data: Library) {
   return true
 }
 
-export function rememberBindings(input?: KeyboardChoice | LayerChoice, remember = true, remove?: UserId) {
+export function rememberBindings(input?: KeyboardChoice | LayerChoice, edit: Edit | false = {}) {
   try {
     if (!input) return write({ profiles: {} })
     const choice = 'preset' in input ? input : { ...input, preset: matrixPreset.id }
+    if (!choice.keys.some(isNote)) return false
     const id = layoutId(choice)
     const data = library()
-    if (remove) delete data.profiles[remove]
-    if (remember) {
-      data.profiles[id] = encode(choice)
-      data.active = id
-    } else {
+    if (!edit) {
       delete data.profiles[id]
       if (data.active === id) delete data.active
+    } else {
+      if (edit.remove) delete data.profiles[edit.remove]
+      const history = edit.history?.map(encode) ?? data.profiles[id]?.history ?? []
+      data.profiles[id] = { ...encode(choice), history }
+      data.active = id
     }
     return write(data)
   } catch { return false }
+}
+
+export function restoreHistory(id: LayoutId) {
+  try {
+    const history = library().profiles[id]?.history
+    if (!Array.isArray(history)) return []
+    return history.flatMap(item => decode(id, item) ?? [])
+  } catch { return [] }
 }
 
 export function restoreBindings(id?: LayoutId): KeyboardChoice | undefined {

@@ -3,7 +3,7 @@ import { presetFor } from '../src/music/presets'
 import { moveNote } from '../src/music/remap'
 import { board, isNote } from '../src/music/board'
 import { readBindings } from '../src/music/bindings'
-import { copyLayout, exportLayoutFile, importLayoutFile, rememberBindings, restoreBindings, savedLayouts, suggestedLayer } from '../src/music/savedBindings'
+import { copyLayout, exportLayoutFile, importLayoutFile, rememberBindings, restoreBindings, savedLayouts, restoreHistory, suggestedLayer } from '../src/music/savedBindings'
 import { generateLayout } from '../src/vial/generate'
 import { readLayout } from '../src/vial/layout'
 
@@ -152,7 +152,7 @@ it('keeps named copies independent from each other and their starting preset', (
   const renamed = { ...second, profile: { ...second.profile, name: 'Stage' } }
   expect(rememberBindings(renamed)).toBe(true)
   expect(restoreBindings()?.profile?.name).toBe('Stage')
-  expect(rememberBindings(first, true, second.profile.id)).toBe(true)
+  expect(rememberBindings(first, { remove: second.profile.id })).toBe(true)
   expect(restoreBindings()).toEqual(first)
   expect(restoreBindings(second.profile.id)).toBeUndefined()
 })
@@ -171,4 +171,26 @@ it('round-trips portable layouts as new copies and never exports the original VI
   bad.keys[1].code = bad.keys[0].code
   expect(() => importLayoutFile(bad)).toThrow()
   expect(() => importLayoutFile({ ...bad, preset: 'unknown' })).toThrow()
+})
+
+it('remembers undo across reloads and keeps it out of the portable layout', () => {
+  const base = { keys: presetFor('notebook').keys, preset: 'notebook' as const, layer: null }
+  const copy = copyLayout(base, 'Jazz')
+  const renamed = { ...copy, profile: { ...copy.profile, name: 'Pop' } }
+  rememberBindings(copy)
+  rememberBindings(renamed, { history: [copy] })
+  rememberBindings(base)
+  expect(restoreHistory(base.preset)).toEqual([])
+  expect(restoreHistory(copy.profile.id)).toEqual([copy])
+  expect(exportLayoutFile(renamed)).not.toContain('Jazz')
+  rememberBindings(base, { remove: copy.profile.id })
+  expect(restoreHistory(copy.profile.id)).toEqual([])
+})
+
+it('rejects a profile without any playable notes before replacing a working one', () => {
+  const original = { keys: presetFor('notebook').keys, preset: 'notebook' as const, layer: null }
+  rememberBindings(original)
+  const keys = original.keys.map(key => ({ ...key, pitch: null }))
+  expect(rememberBindings({ ...original, keys })).toBe(false)
+  expect(restoreBindings()).toEqual(original)
 })

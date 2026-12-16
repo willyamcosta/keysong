@@ -1,4 +1,5 @@
 {
+  "undoLimit": 12,
   "order": ["notebook", "full", "tkl", "75", "60", "ferris"],
   "matrixBoards": {
     "ferris": { "name": "Ferris Sweep", "short": "Ferris" }
