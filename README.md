@@ -28,7 +28,7 @@ The chromatic map runs from A2 to D5. Moving up one row raises a note one semito
 
 ## Keyboard and privacy
 
-The included [geometry](config/keyboard.json) is the split layout and matrix data from [QMK’s public Ferris Sweep definition](https://github.com/qmk/qmk_firmware/blob/master/keyboards/ferris/sweep/keyboard.json). [Standard QWERTY](config/keys.json) supplies the browser keys. [Instrument rules](config/instrument.json) assign pitches and fingers. A [finger override](config/finger-overrides.json) maps a numeric matrix slot, written as a JSON string, to a finger name. Slot numbers use row × matrix width + column.
+The default [geometry](config/keyboard.json) comes from [QMK’s public Ferris Sweep definition](https://github.com/qmk/qmk_firmware/blob/master/keyboards/ferris/sweep/keyboard.json). [Instrument rules](config/instrument.json) choose the QMK layout name and each hand’s thumb slots. A slot is matrix row × matrix width + column. The remaining keys form equal-height columns by QMK x coordinate, ordered top to bottom by y. List each hand’s fingers from left to right across those columns. The [default keys](config/keys.json) follow physical rows across both hands. To change a single finger, map its slot number as a JSON string to a finger name in [finger overrides](config/finger-overrides.json).
 
 Keep private keyboard exports outside the project. Keyboard settings accepts a fresh VIA JSON or native Vial .vil file. Preview a layer before using it. The app only retains the resulting bindings in memory. Reload to reset them. Transparent keys are previewed against layer 0. Check the active firmware layers if they differ.
 
