@@ -1,30 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { placeBars } from './lanes'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { groupLanes, layoutLane, placeBars, type Beat } from './lanes'
 import { height, width, board } from '../music/board'
 import type { Session } from '../music/session'
-import type { Target } from '../music/arrange'
-import { fallSeconds } from '../../config/practice.json'
 
 const columns = [...new Set(board.filter(k => !k.thumb).map(k => k.x))].map(x => ({
   x, y: Math.min(...board.filter(k => k.x === x).map(k => k.y))
 }))
 
-function lanes(session: Session) {
-  const byColumn = new Map<number, Target[]>()
-  for (let i = session.index; i < session.chords.length; i++) {
-    const chord = session.chords[i]!
-    if (chord.time > session.time + fallSeconds) break
-    for (const target of [...chord.targets, ...chord.ghosts]) {
-      if (session.played.has(target)) continue
-      const notes = byColumn.get(target.key.x) ?? []
-      notes.push(target)
-      byColumn.set(target.key.x, notes)
-    }
-  }
-  return byColumn
-}
-
-function Bars({ notes, time }: { notes: Target[], time: number }) {
+function Bars({ beats, session }: { beats: Beat[], session: Session }) {
   const ref = useRef<HTMLDivElement>(null)
   const [size, resize] = useState(0)
   useLayoutEffect(() => {
@@ -32,22 +15,25 @@ function Bars({ notes, time }: { notes: Target[], time: number }) {
     observer.observe(ref.current!)
     return () => observer.disconnect()
   }, [])
-  const bars = placeBars(notes, time, size)
+  const lane = useMemo(() => layoutLane(beats, size), [beats, size])
   return <div ref={ref} className="bars">
-    {notes.map((note, i) => <div className={`bar ${note.key.hand}${note.ghost ? ' ghost' : ''}`} key={note.time} style={bars[i]}>
-      <b>{note.key.label}</b>
-    </div>)}
+    {placeBars(lane, session).map(({ time, bottom, height, notes }) => {
+      const { key, ghost } = notes[0]!
+      return <div className={`bar ${key.hand}${ghost ? ' ghost' : ''}`} key={time} style={{ bottom, height }}>
+        <b>{notes.map(note => note.key.label).join(' ')}</b>
+      </div>
+    })}
   </div>
 }
 
 export function Falling({ session }: { session: Session }) {
-  const targets = lanes(session)
+  const lanes = useMemo(() => groupLanes(session.chords), [session.chords])
   return <div className="falling" aria-hidden>
     {columns.map(({ x, y }, i) => <div className="lane" key={x} style={{
       left: x / width * 100 + '%', bottom: `calc(var(--unit) * ${height - y + .19})`,
       borderRight: columns[i + 1]?.x === x + 1 ? undefined : '1px solid #fff1'
     }}>
-      <Bars notes={targets.get(x) ?? []} time={session.time}/>
+      {lanes.has(x) && <Bars beats={lanes.get(x)!} session={session}/>}
     </div>)}
   </div>
 }

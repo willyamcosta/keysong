@@ -1,13 +1,64 @@
 import { expect, it } from 'vitest'
-import { placeBars } from '../src/stage/lanes'
+import { arrange } from '../src/music/arrange'
+import { defaults } from '../src/music/bindings'
+import { Session, type Mode } from '../src/music/session'
+import { groupLanes, layoutLane, placeBars } from '../src/stage/lanes'
 import { barHeight, barGap } from '../config/practice.json'
 
+function passage(times: number[], mode: Mode = 'learn') {
+  const notes = times.map(time => ({ time, duration: .12, pitch: 60, velocity: .8, track: 0 }))
+  const { chords } = arrange(notes, ['right'], 'right', defaults)
+  const session = new Session(chords, times.at(-1)! + 1, mode, () => {})
+  const { key } = chords[0]!.targets[0]!
+  const lane = layoutLane(groupLanes(chords).get(key.x)!, 130)
+  return { session, bars: () => placeBars(lane, session), play: () => session.press(key.code) }
+}
+
+it('keeps the following bars in place when the landing note is played', () => {
+  const { play, bars, session } = passage([0, .172, .344])
+  const before = bars()
+  play()
+  expect(bars()).toEqual(before.slice(1))
+  session.tick(.14)
+  const early = bars()
+  expect(early[0]!.bottom).toBeGreaterThan(0)
+  play()
+  expect(bars()).toEqual(early.slice(1))
+})
+
 it('keeps rapid notes readable on a short lane without moving the landing note', () => {
-  const notes = [0, .1, .2, .3].map(time => ({ time, duration: .1 }))
-  const bars = placeBars(notes, .04, 130)
-  expect(bars[0]?.bottom).toBe(0)
-  for (const [i, bar] of bars.entries()) {
-    expect(bar.height).toBeGreaterThanOrEqual(barHeight)
-    if (i > 0) expect(bar.bottom).toBeGreaterThanOrEqual(bars[i-1]!.bottom + bars[i-1]!.height + barGap)
+  const { session, play, bars } = passage([0, .1, .2, .3])
+  session.start()
+  session.tick(.04)
+  for (const count of [4, 3, 2, 1]) {
+    const visible = bars()
+    expect(visible).toHaveLength(count)
+    expect(visible[0]!.bottom).toBe(0)
+    for (const [i, bar] of visible.entries()) {
+      expect(bar.height).toBeGreaterThanOrEqual(barHeight)
+      if (i > 0) expect(bar.bottom).toBeGreaterThanOrEqual(visible[i-1]!.bottom + visible[i-1]!.height + barGap)
+    }
+    play()
+    session.tick(.11)
   }
+})
+
+it('lands the next bar on time while an overdue key can still be scored', () => {
+  const { session, bars } = passage([0, .1, .2], 'timed')
+  session.start(0)
+  session.tick(.1)
+  expect(session.next?.time).toBe(0)
+  expect(bars()[0]).toMatchObject({ time: .1, bottom: 0 })
+})
+
+it('projects only the visible bars and keeps their positions stable across a seek', () => {
+  const { session, bars, play } = passage([0, .1, .2, .3, .4, .5, .6])
+  expect(bars().map(bar => bar.time)).toEqual([0, .1, .2, .3, .4])
+  play()
+  session.tick(.065)
+  const before = bars()
+  expect(before[0]!.bottom).toBeGreaterThan(0)
+  expect(before[0]!.bottom).toBeLessThan(barHeight + barGap)
+  session.seek(.065)
+  expect(bars()).toEqual(before)
 })
