@@ -1,6 +1,6 @@
 import { searchOrigin } from '../../config/practice.json'
 import { searchTimeoutMs, xivRoute } from '../../config/catalog.json'
-import { matchingPicks } from './collections'
+import { groupMatches, matchingPicks } from './collections'
 import { songSource } from './sources'
 import type { Entry } from './library'
 
@@ -36,27 +36,34 @@ async function xivMidi(query: string, signal: AbortSignal, page: number): Promis
   return { entries: entries.filter(hit => songSource(hit.file) === 'XIVMIDI'), more }
 }
 
-function combine(picks: Entry[], sources: readonly Provider[], results: PromiseSettledResult<Page>[]) {
-  const unavailable: Provider[] = []
+function suggestions(query: string, saved: Entry[], unavailable: Provider[]) {
+  const cached = groupMatches(query, saved).matches.map(({ title, composer, file, arrangement }) =>
+    ({ title, composer, file, ...(arrangement && { arrangement }) }))
+  const available = matchingPicks(query).filter(entry => !unavailable.some(source => songSource(entry.file) === source))
+  return new Map([...available, ...cached].map(entry => [entry.file, entry]))
+}
+
+function combine(query: string, saved: Entry[], sources: readonly Provider[], results: PromiseSettledResult<Page>[]) {
+  const unavailable = sources.filter((_, i) => results[i]?.status === 'rejected')
   const next: Provider[] = []
-  const found = new Map(picks.map(entry => [entry.file, entry]))
+  const found = query ? suggestions(query, saved, unavailable) : new Map<string, Entry>()
   for (const [i, result] of results.entries()) {
-    const source = sources[i]!
-    if (result.status === 'rejected') {
-      unavailable.push(source)
-      continue
-    }
-    if (result.value.more) next.push(source)
+    if (result.status === 'rejected') continue
+    if (result.value.more) next.push(sources[i]!)
     for (const entry of result.value.entries) if (!found.has(entry.file)) found.set(entry.file, entry)
   }
-  if (unavailable.length === sources.length) throw new Error('Connection failed. Try again or open a MIDI file.')
+  if (!found.size && unavailable.length === sources.length) {
+    throw new Error('Connection failed. Try again or open a MIDI file.')
+  }
   return { entries: [...found.values()], more: !!next.length, next, unavailable }
 }
 
-export async function findPage(query: string, signal: AbortSignal, page: number, sources: readonly Provider[] = providers) {
+export async function findPage(
+  query: string, signal: AbortSignal, page: number, sources: readonly Provider[] = providers, saved: Entry[] = []
+) {
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(searchTimeoutMs)])
   const search = { BitMidi: bitMidi, XIVMIDI: xivMidi }
   const results = await Promise.allSettled(sources.map(source => search[source](query, deadline, page)))
   signal.throwIfAborted()
-  return combine(page === 0 ? matchingPicks(query) : [], sources, results)
+  return combine(page === 0 ? query : '', saved, sources, results)
 }

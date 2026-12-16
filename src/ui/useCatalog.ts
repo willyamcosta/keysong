@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   mergePage, readCatalog, readScroll, saveCatalog, saveScroll, type CatalogState
 } from '../music/catalogState'
+import { songSource } from '../music/sources'
 import { findPage } from '../music/search'
 import { importSong, openSong, removeSong, savedSongs, type Entry } from '../music/library'
 import { openPractice } from '../music/practiceState'
@@ -95,14 +96,14 @@ export function useCatalog(props: LibraryProps) {
   const { run, pending, error: issue, choose, pick, cancel } = useSongPicker(props, state.part, songs)
   function change(next: Partial<CatalogState>) {
     cancel()
-    set(prev => ({ ...prev, query: '', result: null, ...next }))
+    set(prev => ({ ...prev, query: '', result: next.query ? prev.result : null, ...next }))
   }
   function search(query: string, extras = false, append = false) {
     const last = append ? state.result ?? undefined : undefined
     if (!last) change({ query })
     void run('Searching music…', async signal => {
-      const page = await findPage(query, signal, last ? last.page + 1 : 0, last?.next)
-      if (!signal.aborted) set(prev => ({ ...prev, result: mergePage(query, extras, page, last) }))
+      const page = await findPage(query, signal, last ? last.page + 1 : 0, last?.next, songs.filter(song => songSource(song.file)))
+      if (!signal.aborted) set(prev => ({ ...prev, query, result: mergePage(query, extras, page, last) }))
     })
   }
   return { ...state, songs, remove, error: issue || error || warning, choose, pick, current, search, pending, change, setPart, ready }

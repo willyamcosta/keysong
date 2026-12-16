@@ -1,7 +1,7 @@
 import { songSource } from './sources'
 import { providers, type Provider, type SearchPage } from './search'
 import type { Hands } from './arrange'
-import { collections, picks } from './collections'
+import { collections, groupMatches, picks } from './collections'
 import type { Entry } from './library'
 
 const storage = 'keysong.catalog'
@@ -16,13 +16,17 @@ export function mergePage(query: string, extras: boolean, pageResult: SearchPage
   const { entries, more, next } = pageResult
   const unavailable = [...new Set([...(last?.unavailable ?? []), ...(pageResult.unavailable ?? [])])]
   const found = new Map(last?.entries.map(item => [item.file, item]))
+  const added: Entry[] = []
   for (const entry of entries) {
     if (extras && picks.has(entry.file)) continue
-    if (!found.has(entry.file)) found.set(entry.file, entry)
+    if (found.has(entry.file)) continue
+    found.set(entry.file, entry)
+    added.push(entry)
   }
   const page = last ? last.page + 1 : 0
-  return { query, extras, entries: [...found.values()], more, page, showPartial: last?.showPartial ?? false,
-    ...(next && { next }), unavailable }
+  const onlyPartial = !!last && added.length > 0 && !groupMatches(query, added).matches.length
+  const showPartial = onlyPartial || !!last?.showPartial
+  return { query, extras, entries: [...found.values()], more, page, showPartial, ...(next && { next }), unavailable }
 }
 
 function validEntry(entry: Entry) {
@@ -44,7 +48,7 @@ function validResult(result: Result | null) {
   if (!validProviders(result.next) || !validProviders(result.unavailable)) return null
   if (result.next && result.more !== (result.next.length > 0)) return null
   if (!Array.isArray(result.entries) || !result.entries.every(validEntry)) return null
-  return result
+  return result.next ? result : { ...result, next: result.more ? ['BitMidi' as const] : [] }
 }
 
 export function readCatalog(song: string, hands: Hands): CatalogState {
@@ -61,7 +65,7 @@ export function readCatalog(song: string, hands: Hands): CatalogState {
       shelf: shelves.includes(saved.shelf) ? saved.shelf : fallback.shelf,
       collection: collections.find(group => group.name === saved.collection)?.name ?? fallback.collection,
       part: hands === saved.base && parts.includes(saved.part) ? saved.part : hands,
-      base: hands, query: result?.query ?? (typeof saved.query === 'string' ? saved.query : ''), result
+      base: hands, query: typeof saved.query === 'string' ? saved.query : result?.query ?? '', result
     }
   } catch { return fallback }
 }

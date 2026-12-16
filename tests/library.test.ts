@@ -124,3 +124,16 @@ it('stores validated XIVMIDI files with credits and rejects unreadable downloads
   expect(set).toHaveBeenCalledWith(score.file, { ...score, data }, 'music')
   vi.unstubAllGlobals()
 })
+
+it('omits unavailable recommendations unless already in the local library', async () => {
+  const fetch = vi.fn(async (url: string) => url.startsWith('/api/xivmidi/search')
+    ? Response.error() : Response.json({ result: { results: [] } }))
+  vi.stubGlobal('fetch', fetch)
+  const signal = new AbortController().signal
+  expect((await findPage('unravel', signal, 0)).entries).toEqual([])
+  const cached = { ...score, title: 'unravel', composer: 'TK' }
+  const result = await findPage('unravel', signal, 0, undefined, [cached])
+  expect(result.entries).toContainEqual(cached)
+  expect(result.unavailable).toEqual(['XIVMIDI'])
+  vi.unstubAllGlobals()
+})

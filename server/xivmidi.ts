@@ -14,6 +14,11 @@ export function scoreUrl(path: string) {
   return url
 }
 
+function readArtist(artist = '') {
+  if (/^(?:unknown|ultimate guitar tabs|musescore|https?:\/\/.*)$/i.test(artist)) return ''
+  return artist
+}
+
 function readCard(card: HTMLElement) {
   const field = (name: string) => card.querySelector('.file-card-' + name)?.text.trim().replace(/\s+/g, ' ')
   const path = card.querySelector('.file-card-actions a')?.getAttribute('href')
@@ -22,7 +27,7 @@ function readCard(card: HTMLElement) {
   const instruments = card.querySelectorAll('.file-card-instrument')
   const voices = instruments.length > 1 ? 'Ensemble' : field('instrument')
   const arrangement = [voices, field('credit')].filter(Boolean).join(' · ')
-  return [{ title, composer: field('artist') ?? '', file: catalog.xivRoute + path, arrangement }]
+  return [{ title, composer: readArtist(field('artist')), file: catalog.xivRoute + path, arrangement }]
 }
 
 export function readScores(html: string, page: number) {

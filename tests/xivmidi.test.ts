@@ -34,3 +34,9 @@ it('accepts only public library searches and exact file IDs on the fixed music h
     expect(scoreUrl(path)).toBeUndefined()
   }
 })
+
+it('does not give a transcription website the artist credit', () => {
+  const page = readScores(card.replace('Artist &amp; friends', 'Ultimate Guitar Tabs'), 1)
+  expect(page.entries[0]?.composer).toBe('')
+  expect(page.entries[0]?.arrangement).toContain('Arranger')
+})

@@ -23,6 +23,7 @@ function SongList({ entries, current, choose, remove }: ListProps) {
   return entries.map(entry => <div className="song row" key={entry.file}>
     <button className="choice row" onClick={() => choose(entry)}>
       <SongLabel entry={entry}/>
+      <SongCover file={entry.file}/>
       {current === entry.file ? <Check/> : <ChevronRight/>}
     </button>
     {remove && iconButton(`Remove ${entry.title}`, () => remove(entry), <Trash2/>)}
@@ -76,31 +77,42 @@ function Picks({ current, collection, choose }: Catalog) {
 function PartialResults({ catalog, entries }: { catalog: Catalog, entries: Entry[] }) {
   const { current, choose, change, result } = catalog
   if (!entries.length || !result) return null
-  const { query, showPartial = false } = result
+  const { showPartial = false } = result
   return <>
     <button className="plain partial-results" aria-expanded={showPartial}
-      onClick={() => change({ query, result: { ...result, showPartial: !showPartial } })}>
+      onClick={() => change({ query: catalog.query, result: { ...result, showPartial: !showPartial } })}>
       <ChevronDown/>{entries.length} partial {entries.length === 1 ? 'match' : 'matches'}
     </button>
     {showPartial && <SongList {...{ current, choose, entries }}/>}
   </>
 }
 
+function ResultHeader({ catalog, count }: { catalog: Catalog, count: number }) {
+  const { shelf, change, result } = catalog
+  if (!result) return null
+  const { query, unavailable } = result
+  return <>
+    <div className="row result-summary">
+      <button className="row" aria-label={'Back to ' + shelf} onClick={() => change({})}><ArrowLeft/>Back</button>
+      <span role="status">{count} {count === 1 ? 'match' : 'matches'}{catalog.query !== query && ' for “' + query + '”'}</span>
+    </div>
+    {!!unavailable?.length && <p role="alert" className="warning">
+      {unavailable.join(' and ')} unavailable. Search again to retry.
+    </p>}
+  </>
+}
+
 function Results(catalog: Catalog) {
-  const { result, current, choose, search, pending, change, shelf } = catalog
+  const { result, current, choose, search, pending } = catalog
   if (!result) return null
   const { query, extras, entries, more } = result
   const { matches, partial } = groupMatches(query, entries)
   return <>
-    <div className="row result-summary">
-      <button className="row" aria-label={'Back to ' + shelf} onClick={() => change({})}><ArrowLeft/>Back</button>
-      <span role="status">{matches.length} {matches.length === 1 ? 'match' : 'matches'}</span>
-    </div>
-    {!!result.unavailable?.length && <p role="alert" className="warning">{result.unavailable.join(' and ')} unavailable. Search again to retry.</p>}
+    <ResultHeader catalog={catalog} count={matches.length}/>
     <SongList entries={matches} {...{ current, choose }}/>
     {!matches.length && <p className="no-match">No {more && 'loaded '}results match “{query}”. Try an artist or a different spelling.</p>}
     <PartialResults catalog={catalog} entries={partial}/>
-    {more && <button className="plain more-results" disabled={!!pending}
+    {more && query === catalog.query && <button className="plain more-results" disabled={!!pending}
       onClick={() => search(query, extras, true)}>Load more results</button>}
   </>
 }

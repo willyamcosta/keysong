@@ -34,7 +34,7 @@ export function groupMatches(query: string, entries: Entry[]) {
   const matches: Entry[] = []
   const partial: Entry[] = []
   for (const entry of entries) {
-    const artist = entry.composer === 'From BitMidi' ? '' : entry.composer
+    const artist = ['From BitMidi', 'My library'].includes(entry.composer) ? '' : entry.composer
     if (known.has(entry.file) || match(entry.title, artist, entry.arrangement ?? '')) matches.push(entry)
     else partial.push(entry)
   }

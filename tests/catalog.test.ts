@@ -109,3 +109,26 @@ it('matches a remote artist even when the title omits their name', () => {
   const entry = { title: 'Get Lucky', composer: 'Daft Punk', file: 'score' }
   expect(groupMatches('Daft Punk', [entry]).matches).toEqual([entry])
 })
+
+it('shows new rows when another page brings only partial matches', () => {
+  const hit = { title: 'Attack on Titan', composer: '', file: 'https://bitmidi.com/uploads/123.mid' }
+  const partial = { ...hit, title: 'Attack', file: 'https://bitmidi.com/uploads/124.mid' }
+  const start = mergePage('Attack on Titan', false, { entries: [hit], more: true })
+  expect(start.showPartial).toBe(false)
+  const next = mergePage('Attack on Titan', false, { entries: [hit, partial], more: false }, start)
+  expect(next.showPartial).toBe(true)
+})
+
+it('keeps a pending search separate from the last results after a refresh', () => {
+  const result = mergePage('old', false, { entries: [first], more: true })
+  saveCatalog({ ...readCatalog('', 'right'), query: 'new', result })
+  const restored = readCatalog('', 'right')
+  expect(restored.query).toBe('new')
+  expect(restored.result?.query).toBe('old')
+})
+
+it('only continues BitMidi when reopening a search saved before additional providers', () => {
+  const result = mergePage('old', false, { entries: [first], more: true })
+  saveCatalog({ ...readCatalog('', 'right'), query: 'old', result })
+  expect(readCatalog('', 'right').result?.next).toEqual(['BitMidi'])
+})
