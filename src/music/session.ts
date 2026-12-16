@@ -34,12 +34,14 @@ export class Session {
   index = 0
   private scheduled = 0
   readonly chords: Chord[]
+  private readonly playable: Chord[]
   readonly duration: number
   readonly mode: Mode
   private readonly sound: Sound
 
   constructor(chords: Chord[], duration: number, mode: Mode, sound: Sound) {
     this.chords = chords
+    this.playable = chords.filter(chord => chord.targets.length)
     this.duration = duration
     this.mode = mode
     this.sound = sound
@@ -56,9 +58,14 @@ export class Session {
     return chords[index]
   }
 
+  get cue() {
+    if (this.mode !== 'learn' || !this.next || this.next.targets.length) return this.next
+    return this.playable[lowerBound(this.playable, this.next.time)]
+  }
+
   get remaining() {
-    if (!this.next) return []
-    return this.next.targets.filter(t => !this.played.has(t))
+    const targets = this.cue?.targets ?? []
+    return targets.filter(t => !this.played.has(t))
   }
 
   seek(seconds: number) {
@@ -113,7 +120,7 @@ export class Session {
   private advanceLearn(end: number) {
     while (this.next && this.next.time <= end) {
       this.time = this.next.time
-      if (this.remaining.length) return
+      if (this.next.targets.length && this.remaining.length) return
       this.schedule(this.next)
       this.index++
     }
@@ -137,6 +144,7 @@ export class Session {
     const end = this.time + seconds * this.speed
     if (this.mode === 'learn') this.advanceLearn(end)
     else this.advanceTimed(end)
+    if (this.correction === 'Too early' && !this.approaching) this.correction = ''
     if (this.time >= this.duration) this.finish()
   }
 
@@ -169,8 +177,11 @@ export class Session {
   }
 
   get approaching() {
-    if (this.mode !== 'learn' || !this.next) return false
-    return this.next.time - this.time > timing.learnEarlyWindow * this.speed
+    if (this.mode !== 'learn' || !this.running || !this.cue) return false
+    const previous = this.chords[this.index - 1]?.time ?? 0
+    const interval = this.cue.time - previous
+    const tolerance = Math.min(timing.learnEarlyWindow * this.speed, interval * timing.earlyFraction)
+    return this.next !== this.cue || this.cue.time - this.time > tolerance
   }
 
   release(code: string) {
@@ -182,16 +193,18 @@ export class Session {
   press(code: string) {
     if (this.finished) return
     if (this.mode === 'timed' && this.running) return this.scorePress(code)
-    if (this.mode !== 'learn' || !this.next) return
+    const cue = this.cue
+    if (this.mode !== 'learn' || !cue) return
     const target = this.remaining.find(t => t.key.code === code)
     if (!target || this.approaching) {
       this.correction = target ? 'Too early' : 'Wrong key'
       return
     }
+    if (!this.running) this.index = lowerBound(this.chords, cue.time)
     this.start()
     this.correction = ''
     this.played.add(target)
-    this.advanceLearn(this.next.time)
+    this.advanceLearn(cue.time)
     return target
   }
 }

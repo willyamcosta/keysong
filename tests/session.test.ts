@@ -99,3 +99,36 @@ it('does not award a later note while the previous beat is still due in real tim
   expect(session.press('12')).toBeUndefined()
   expect(session.score.hits).toBe(0)
 })
+
+it('resumes from a pause between beats on the cued note', () => {
+  const { session } = setup('learn')
+  session.seek(.25)
+  expect(session.press('12')?.pitch).toBe(51)
+  expect(session.time).toBe(1)
+  expect(session.running).toBe(true)
+})
+
+it('keeps the next playable keys visible through backing-only beats', () => {
+  const { session, sound } = setup('learn')
+  const lead = { time: .4, targets: [], ghosts: [], backing: session.next!.backing }
+  session.chords.splice(1, 0, lead)
+  session.press('10')
+  session.press('11')
+  expect(session.remaining.map(t => t.pitch)).toEqual([51])
+  session.tick(.3)
+  expect(session.press('12')).toBeUndefined()
+  expect(session.correction).toBe('Too early')
+  session.tick(.7)
+  expect(session.correction).toBe('')
+  expect(sound).toHaveBeenCalledTimes(2)
+  expect(session.press('12')?.pitch).toBe(51)
+})
+
+it('does not accept an immediate repeat when the next beat is very close', () => {
+  const { session } = setup('learn', .05)
+  session.press('10')
+  session.press('11')
+  expect(session.press('12')).toBeUndefined()
+  session.tick(.05)
+  expect(session.press('12')?.pitch).toBe(51)
+})

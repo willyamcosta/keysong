@@ -10,6 +10,11 @@ import config from '../../config/practice.json'
 export type Voice = Instrument | 'midi'
 type Held = { key: NoteKey, rejected?: boolean, release?: () => void }
 
+function sameFinger(a: NoteKey, b: NoteKey) {
+  if (a.hand !== b.hand) return false
+  return a.finger === b.finger
+}
+
 export class Player {
   private listeners = new Set<() => void>()
   private version = 0
@@ -129,12 +134,24 @@ export class Player {
     this.update()
   }
 
+  get lift() {
+    if (this.mode !== 'learn') return []
+    const { remaining, approaching } = this.session
+    return [...this.held.values()].filter(({ key, rejected }) => rejected ||
+      (!approaching && remaining.some(note => sameFinger(key, note.key)))).map(h => h.key)
+  }
+
+  private blocked(key: NoteKey) {
+    if (this.mode !== 'learn') return false
+    return [...this.held.values()].some(held => held.rejected || sameFinger(held.key, key))
+  }
+
   down(key: BoundKey) {
     if (!isNote(key) || this.held.has(key.code)) return
-    const held: Held = { key }
+    const held: Held = { key, rejected: this.blocked(key) }
     this.held.set(key.code, held)
     if (this.mode === 'tap' || (this.mode === 'timed' && !this.session.running)) return this.play()
-    const target = this.session.press(key.code)
+    const target = held.rejected ? undefined : this.session.press(key.code)
     if (target || this.mode === 'free') {
       const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
       void this.startNote(held, voice, this.audio.resume())

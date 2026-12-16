@@ -99,3 +99,57 @@ it('lets the same unrelated key sound freely in free play', async () => {
   await Promise.resolve()
   expect(events.start).toHaveBeenCalledWith(63, 'piano')
 })
+
+function melody(pitches: number[]) {
+  const notes = pitches.map((pitch, time) => ({ ...song.notes[0]!, pitch, time }))
+  const player = new Player({ ...song, notes })
+  const keys = pitches.map(pitch => player.keys.find(k => k.pitch === pitch)!)
+  return { player, first: keys[0]!, second: keys[1]! }
+}
+
+it('requires a new attack for a repeated note and releases its voice once', async () => {
+  const { player, first } = melody([60, 60])
+  player.down(first)
+  await Promise.resolve()
+  player.session.tick(2)
+  player.down(first)
+  expect(player.session.index).toBe(1)
+  expect(events.start).toHaveBeenCalledOnce()
+  player.up(first.code)
+  player.up(first.code)
+  expect(events.start.mock.results[0]!.value).toHaveBeenCalledOnce()
+  player.down(first)
+  expect(player.session.index).toBe(2)
+})
+
+it('cannot finish a chord by holding random keys and rolling over the keyboard', () => {
+  const { player, first } = melody([60])
+  const wrong = player.keys.find(k => k.pitch === 69)!
+  player.down(wrong)
+  player.down(first)
+  expect(player.session.index).toBe(0)
+  player.up(wrong.code)
+  player.up(first.code)
+  player.down(first)
+  expect(player.session.index).toBe(1)
+})
+
+it('requires lifting the previous note before playing another with the same finger', () => {
+  const { player, first, second } = melody([60, 63])
+  player.down(first)
+  player.session.tick(1)
+  player.down(second)
+  expect(player.session.index).toBe(1)
+  player.up(first.code)
+  player.up(second.code)
+  player.down(second)
+  expect(player.session.index).toBe(2)
+})
+
+it('still allows legato across different fingers', () => {
+  const { player, first, second } = melody([60, 67])
+  player.down(first)
+  player.session.tick(1)
+  player.down(second)
+  expect(player.session.index).toBe(2)
+})
