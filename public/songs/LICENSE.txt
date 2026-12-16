@@ -1,0 +1,32 @@
+Public domain MIDI files from the Mutopia Project
+
+Each file is an unchanged download from the “MIDI file” link on its edition
+page. Each page marks the contribution as Public Domain, including the
+typesetter’s work. The MIDI files were generated from those editions with
+GNU LilyPond. Mutopia explains the dedication and redistribution rights at
+https://www.mutopiaproject.org/legal.html#publicdomain
+
+lullaby.mid
+Johannes Brahms — Lullaby, Op. 49 No. 4 (Cancion de Cuna)
+Arrangement for recorder and guitar by Diego F. Guillen
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=481
+
+minuet-in-f.mid
+Wolfgang Amadeus Mozart — Minuet in F, K. 2
+Edition maintained by Nicolas Morant
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1770
+
+prelude-in-c.mid
+Johann Sebastian Bach — Prelude in C Major, BWV 846
+Edition maintained by Tobias Erbsland
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5
+
+fur-elise.mid
+Ludwig van Beethoven — Für Elise, WoO 59
+Edition maintained by Stelios Samelis
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931
+
+gymnopedie-1.mid
+Erik Satie — Gymnopédie No. 1
+Edition maintained by Evin Robertson
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37

@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Brahms’ Lullaby",
+    "composer": "Johannes Brahms",
+    "file": "/songs/lullaby.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=481"
+  },
+  {
+    "title": "Minuet in F",
+    "composer": "Wolfgang Amadeus Mozart",
+    "file": "/songs/minuet-in-f.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1770"
+  },
+  {
+    "title": "Prelude in C Major",
+    "composer": "Johann Sebastian Bach",
+    "file": "/songs/prelude-in-c.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5"
+  },
+  {
+    "title": "Für Elise",
+    "composer": "Ludwig van Beethoven",
+    "file": "/songs/fur-elise.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931"
+  },
+  {
+    "title": "Gymnopédie No. 1",
+    "composer": "Erik Satie",
+    "file": "/songs/gymnopedie-1.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37"
+  }
+]
