@@ -119,9 +119,10 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   .layout-name { justify-content: flex-end; }
   .layout-name .warning { margin-right: auto; }
   .edit-toolbar { gap: 4px; }
-  .instructions { flex-wrap: wrap; gap: 6px; min-height: 50px; align-content: center; }
+  .instructions { flex-wrap: wrap; gap: 6px; min-height: 72px; align-content: center; }
   .instructions span { flex-basis: 100%; order: 1; }
   .board-summary { margin-block: 10px; }
+  .keyboard-picker { margin-block: max(3dvh, (100dvh - 680px) / 2) auto; }
   .apply-keyboard { padding-top: 2px; justify-content: space-between; gap: 4px; }
   .apply-keyboard .primary { min-width: 80px; }
   .apply-keyboard .plain { padding-left: 0; }

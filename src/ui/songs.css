@@ -1,5 +1,7 @@
 .song-picker { width: min(610px, calc(100% - 20px)); }
-.song-picker .panel { max-height: min(90dvh, 750px); }
+.song-picker .panel { height: min(90dvh, 668px); max-height: none; }
+.song-picker .panel-head { flex: none; }
+.song-picker .panel-body,.catalog { flex: 1; }
 .song-picker .panel-body { display: flex; flex-direction: column; overflow: hidden; }
 .song-picker .search { margin-bottom: 8px; flex: none; align-items: stretch; }
 .song-picker .primary { gap: 7px; flex: none; }
@@ -46,7 +48,7 @@
   margin: 6px 10px 0;
 }
 .song-actions label { gap: 8px; }
-.song-actions select { padding: 8px; }
+.song-actions select { padding: 8px; min-height: 40px; }
 .song-actions .upload { min-height: 40px; margin: 0; padding: 8px 14px; }
 .song-actions .upload span { margin-left: -.25em; }
 .play-freely { min-height: 36px; margin: 10px auto -6px; color: #c1c2c9; }
@@ -72,11 +74,11 @@
 }
 .collection,.result-summary { justify-content: space-between; gap: 6px; font-size: 13px; color: var(--muted); }
 .collection { flex: none; flex-wrap: wrap; margin: 12px 10px 0; }
-.collection select { padding: 7px; font-size: 14px; flex: none; }
+.collection select { height: 36px; padding: 7px; font-size: 14px; flex: none; }
 .explore { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .explore button,.result-summary button,.more-results {
   gap: 6px;
-  min-height: 34px;
+  min-height: 36px;
   padding-inline: 10px;
   border-radius: 8px;
   color: var(--gold);
@@ -86,19 +88,26 @@
 .explore button:hover,.result-summary button:hover,.more-results:hover { background: #f6bf4522; }
 .explore svg,.result-summary svg { width: 16px; height: 16px; }
 .result-summary { margin: 6px 4px; }
+.result-summary button { flex: none; }
+.result-summary span { text-align: right; overflow-wrap: anywhere; }
 .more-results { margin: 6px auto; }
 .catalog .library-hint { color: var(--muted); }
 .song-picker .song .choice { padding-inline: 4px; }
+.song .cover { width: 46px; height: 36px; }
+.song strong { text-wrap: pretty; }
+.song .choice:last-child { gap: 8px; }
+.song-picker .song .icon { margin-right: -6px; }
 .shelves button { display: flex; align-items: baseline; gap: 5px; }
 .shelves span:not(:empty) { font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
-  .explore { gap: 4px; }
+  .explore { gap: 4px; justify-content: flex-start; }
   .explore button { padding-inline: 7px; }
   .collection select { padding-inline: 4px; }
 }
 @media (max-width: 420px) {
   .explore:has(span) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .explore span { display: none; }
+  .explore:has(> :nth-child(4):last-child) > button:first-of-type { grid-column: 1 / -1; }
   .explore button { justify-content: center; }
   .collection { font-size: 12px; }
   .collection select { font-size: 13px; }

@@ -15,6 +15,7 @@ dialog::backdrop {
 .panel-head { padding: 18px 20px 12px 24px; justify-content: space-between; }
 .panel-body { padding: 6px 14px 18px; overflow-y: auto; scroll-padding-block: 6px; }
 .panel-body :is(h3,p) { margin: 10px 10px 14px; }
+.panel-head h2:focus { outline: none; }
 h2 { font-size: 22px; letter-spacing: -.04em; margin: 0; }
 .panel h3 { color: var(--muted); font-size: 14px; margin-top: 20px; }
 .panel p,.choice small { font-size: 14px; line-height: 1.5; color: #c6c7cb; }
@@ -32,12 +33,14 @@ h2 { font-size: 22px; letter-spacing: -.04em; margin: 0; }
   width: 100%;
   border-radius: 12px;
   text-align: left;
-  padding: 13px 12px;
+  padding: 13px 10px;
   gap: 12px;
 }
 .choice div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .choice strong { font-weight: 590; font-size: 16px; gap: 12px; }
 .choice small { display: block; margin: 4px 0 0; }
+.choice strong:has(svg) + small { margin-inline-start: 32px; }
+.choice[aria-pressed=false] > div { padding-right: 32px; }
 .choice[aria-pressed=true],.choice:hover { background: #ffffff0c; }
 .choice[aria-pressed=true] strong,.choice .lucide-check { color: var(--gold); }
 .song .choice { padding-block: 9px; }

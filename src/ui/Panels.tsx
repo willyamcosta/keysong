@@ -21,6 +21,7 @@ function useDialog() {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
     dialog.showModal()
     if (matchMedia('(pointer: fine)').matches) dialog.querySelector<HTMLInputElement>('input[type=search]')?.focus()
+    else dialog.querySelector('h2')?.focus()
     return () => {
       dialog.close()
       trigger?.focus()
@@ -36,7 +37,7 @@ export function Dialog({ name, close, children }: { name: Panel, close: () => vo
     if (e.target === e.currentTarget) close()
   }}>
     <div className="panel">
-      <div className="row panel-head"><h2>{names[name]}</h2>{iconButton('Close', close, <X/>)}</div>
+      <div className="row panel-head"><h2 tabIndex={-1}>{names[name]}</h2>{iconButton('Close', close, <X/>)}</div>
       <div className="panel-body">{children}</div>
     </div>
   </dialog>
