@@ -13,7 +13,7 @@ function emptyScore(): Score {
   }
 }
 
-export function lowerBound(chords: Chord[], time: number) {
+export function lowerBound(chords: readonly { time: number }[], time: number) {
   let low = 0
   let high = chords.length
   while (low < high) {
