@@ -1,13 +1,9 @@
 import { useRef, useState } from 'react'
-import { Keyboard, Upload } from 'lucide-react'
-import { defaults } from '../music/bindings'
-import { geometry } from '../music/geometry'
-import { rememberBindings, restoreBindings, suggestedLayer } from '../music/savedBindings'
+import { ArrowLeft, Upload } from 'lucide-react'
+import { suggestedLayer } from '../music/savedBindings'
 import { readLayout } from '../vial/import'
-import { LayerPreview } from './LayerPreview'
+import { LayerPreview, type LayerControls } from './LayerPreview'
 import { MusicLayer } from './MusicLayer'
-import type { PanelProps } from './Panels'
-import tuning from '../../config/instrument.json'
 
 type UploadFile = { data: ReturnType<typeof readLayout>, extension: string, name: string }
 
@@ -31,7 +27,7 @@ function useLayoutFile() {
   return { file, error, pick }
 }
 
-function FileLayers({ file, ...panel }: PanelProps & { file: UploadFile }) {
+function FileLayers({ file, ...panel }: LayerControls & { file: UploadFile }) {
   const { data, extension } = file
   const [layer, select] = useState(() => suggestedLayer(data))
   const [creating, create] = useState(false)
@@ -48,44 +44,18 @@ function FileLayers({ file, ...panel }: PanelProps & { file: UploadFile }) {
   </>
 }
 
-function ActiveLayout({ player, close }: PanelProps) {
-  const [saved, update] = useState(() => !!restoreBindings())
-  const [warning, warn] = useState(false)
-  function remember(checked: boolean) {
-    const { keys, layer } = player
-    if (layer === null || !rememberBindings(checked ? { keys, layer } : undefined)) return warn(true)
-    update(checked)
-  }
-  function reset() {
-    if (saved && !rememberBindings()) return warn(true)
-    player.configure({ keys: defaults, layer: null }, true)
-    close()
-  }
-  return <>
-    {player.keys.filter(k => k.exit).map(k =>
-      <p key={k.slot}>Press the thumb marked Exit on your keyboard to return to layer {k.exitLayer}.</p>)}
-    <label className="remember"><input type="checkbox" checked={saved} onChange={e => remember(e.target.checked)}/>
-      Remember keys in this browser</label>
-    {warning && <p className="warning" role="alert">Couldn’t update browser storage.</p>}
-    <button className="pill reset" onClick={reset}>Reset to QWERTY</button>
-  </>
-}
-
-export function LayoutPicker(panel: PanelProps) {
+export function LayoutPicker({ back, ...panel }: LayerControls & { back: () => void }) {
   const { file, error, pick } = useLayoutFile()
-  const { layer } = panel.player
-  const source = layer === null ? 'Standard QWERTY' : 'Layer ' + layer
-  return <>
-    <p><Keyboard/> {source} active in keysong · {geometry.description}</p>
-    {!file && layer !== null && <ActiveLayout {...panel}/>}
-    <p>Move right {tuning.columnStep} semitones per column and up {tuning.rowStep} per row. Thumbs play no notes.</p>
-    <h3>Import a VIA or Vial layout</h3>
-    <p>The file stays in this tab. Only the selected keys and layer number can be remembered.</p>
+  return <div className="firmware">
+    <button className="plain" onClick={back}><ArrowLeft/>Back to editor</button>
+    <h3>Ferris Sweep · VIA / Vial</h3>
+    <p>Home-row modifiers can delay or replace notes. Load an existing plain layer, or create one from a fresh export.</p>
+    <p>The file stays in this tab. Only VIA or Vial can apply the download to your keyboard.</p>
     <label className="upload row"><Upload/>{file?.name ?? 'Choose a keyboard layout'}
       <input type="file" aria-label="VIA or Vial layout" accept=".json,.vil"
         onChange={e => { void pick(e.target.files?.[0]); e.target.value = '' }}/>
     </label>
     {error && <p className="error" role="alert">{error}</p>}
     {file && <FileLayers key={file.name} file={file} {...panel}/>}
-  </>
+  </div>
 }

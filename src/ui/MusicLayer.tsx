@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { geometry } from '../music/geometry'
-import { LayerPreview } from './LayerPreview'
-import type { PanelProps } from './Panels'
+import { LayerPreview, type LayerControls } from './LayerPreview'
 import { generateLayout } from '../vial/generate'
 import type { readLayout } from '../vial/import'
 import { entryChoices, layerChoices } from '../vial/layerChoices'
@@ -20,7 +19,7 @@ function download(layout: unknown, extension: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-type FileProps = PanelProps & { layout: Layout, extension: string }
+type FileProps = LayerControls & { layout: Layout, extension: string }
 type Entry = ReturnType<typeof entryChoices>[number]
 type CreateProps = FileProps & { selected: number, onToggle: (open: boolean) => void }
 type ExportProps = FileProps & { sourceLayer: number, target: number, choice: Entry }
@@ -36,7 +35,7 @@ function Export({ layout, extension, sourceLayer, target, choice, ...panel }: Ex
       <button className="pill row download" onClick={() => download(generated, extension)}>
         <Download/>Download a new layout
       </button>
-      <p>Load the download in VIA or Vial for your keyboard. Use the button below to match keysong to it.</p>
+      <p>Load the download in VIA or Vial for your keyboard. Load the same layer in keysong to match it.</p>
     </LayerPreview>
   } catch (error) {
     return <p className="warning">{error instanceof Error ? error.message : 'Invalid layout.'} Use the command line tool for keycode overrides.</p>

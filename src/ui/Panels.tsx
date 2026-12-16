@@ -2,7 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { choices, programName, type Instrument } from '../audio'
 import type { Player } from '../music/player'
-import { LayoutPicker } from './LayoutPicker'
+import { KeyboardEditor } from './KeyboardEditor'
 import { Volume, hands, iconButton, modes, type Panel } from './Controls'
 import { speedOptions } from '../../config/practice.json'
 import type { Role } from '../music/midi'
@@ -31,7 +31,8 @@ function useDialog() {
 
 export function Dialog({ name, close, children }: { name: Panel, close: () => void, children: ReactNode }) {
   const ref = useDialog()
-  return <dialog className={name === 'songs' ? 'song-picker' : undefined} ref={ref} aria-label={names[name]} onCancel={close} onClick={e => {
+  const kind = name === 'songs' ? 'song-picker' : name === 'keyboard' ? 'keyboard-picker' : undefined
+  return <dialog className={kind} ref={ref} aria-label={names[name]} onCancel={close} onClick={e => {
     if (e.target === e.currentTarget) close()
   }}>
     <div className="panel">
@@ -119,7 +120,7 @@ function Tracks({ player }: PanelProps) {
 }
 
 export function Options({ player, close, name }: PanelProps & { name: Exclude<Panel, 'songs'> }) {
-  const panels = { mode: ModeList, hands: HandList, sound: SoundList, keyboard: LayoutPicker, tracks: Tracks }
+  const panels = { mode: ModeList, hands: HandList, sound: SoundList, keyboard: KeyboardEditor, tracks: Tracks }
   if (name === 'speed') return speedOptions.map(speed =>
     <Choice active={speed === player.session.speed} key={speed} click={() => { player.setSpeed(speed); close() }}>
       {Math.round(speed * 100)}% · {Math.round(player.song.bpm * speed)} BPM
