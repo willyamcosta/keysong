@@ -1,6 +1,6 @@
 # keysong
 
-Play MIDI arrangements on a laptop, a standard keyboard or a Ferris Sweep. On first launch, choose a song, search for an artist on BitMidi, open a MIDI file, or start in Free play. The **Songs** button stays in the header. Your last piece and practice hand reopen in this browser.
+Play MIDI arrangements on a laptop, a standard keyboard or a Ferris Sweep. On first launch, choose a song, search for an artist on BitMidi, open a MIDI file, or start in Free play. The **Songs** button stays in the header. Refresh reopens your piece paused at the saved position.
 
 ## Run locally
 
@@ -15,6 +15,8 @@ Open the local URL from Vite. Run `npm test` for the behavior suite and `npm run
 
 ## Practice
 
+Keysong automatically saves the active song, mode, view, hands, speed, sound, sustain and volume in this browser. Each song keeps its position and track settings. Real time also keeps the score when you reload. Use **Restart** to return to the beginning. The speaker button opens the volume slider and mute control.
+
 - **Learn** waits for the highlighted keys. An outline means the key is coming up. A triangle means play now. Blue is left, coral is right. A dot marks a key you are holding. Dashed bars show the other hand.
 - Play the indicated notes in order. Wrong notes and presses before the timing window stay silent. A slightly early strike within the window sounds immediately while the backing keeps its beat. Release a repeated key before striking it again. For chords, keep each key down until all the keys overlap. The line on a pressed key shows the remaining written duration. Learn checks the attack and chord overlap without grading the release time.
 - **Play** or the first requested key starts the clock from the current position. If the song starts with an intro, play the key again when it lands. **Skip rest** jumps to the next playable group during long breaks.
@@ -22,21 +24,23 @@ Open the local URL from Vite. Run `npm test` for the behavior suite and `npm run
 - **Tap to advance** plays the next group with any note key. **Free play** lets you explore without a clock.
 - **Instrument → Sustain piano keys** is on by default. The grand piano plays a single attack and blends a short section of the recorded tone into a continuous sustain until you release the key. Switch it off for natural decay. Accompaniment and other instruments keep their original sounds.
 - **Hands** lets the app cover a part. **Tracks** changes individual parts and instruments. A single melodic track defaults to a pitch split. For multiple melodic tracks the two busiest are assigned by average pitch. Adjust these guesses for the piece.
-- **Songs** starts with right-hand practice. Choose a different part before opening a song or change it under **Hands**. **Discover** has two collections, **Vocaloid** and **Pop & games**. Try **Cantarella** or **Just Be Friends** for a single-note right-hand part. Search also matches featured artists and Japanese titles. **Included** holds ten offline pieces. **My library** stores opened online arrangements and imported MIDI files in this browser’s IndexedDB. Removing one leaves the original file alone.
+- **Songs** starts with right-hand practice. Choose a different part before opening a song or change it under **Hands**. **Discover** has two collections, **Vocaloid** and **Pop & games**. Try **Cantarella** or **Just Be Friends** for a single-note right-hand part. Use **More Vocaloid** or the artist and series shortcuts to find additional arrangements. **Load more results** fetches another page. Search also checks featured artists and Japanese titles. If BitMidi only matches some words, expand **partial matches** to see those entries. The picker remembers its tab, collection, part, search and scroll position. **Included** holds ten offline pieces. **My library** stores opened online arrangements and imported MIDI files in this browser’s IndexedDB. Removing one leaves the original file alone.
 
 The default chromatic map runs from A2 to D5. Moving up one row raises a note one semitone. Moving right one column raises it three. Out-of-range notes fold by octaves. The app covers notes that cannot fit a chord without reusing a finger, and shortens overlapping visual holds. The staff is a scrolling practice aid with simplified rhythm and accidentals. It does not reproduce a fully engraved score.
 
 ## Choose and edit a keyboard
 
-Open **Keyboard** in the top right. Choose **Notebook**, **100% Full size**, **80% Tenkeyless**, **75% Compact**, **60% Mini** or **Ferris Sweep**. The standard shapes use common US ANSI positions. The default 30 notes stay on the same letters and punctuation across presets.
+Open **Keyboard** in the top right. The **Layout** menu starts on Notebook unless you’ve saved another layout. Choose **Notebook**, **100% Full size**, **80% Tenkeyless**, **75% Compact**, **60% Mini** or **Ferris Sweep**. The standard shapes use common US ANSI positions. The default 30 notes stay on the same letters and punctuation across presets.
 
 - **Move notes** changes what you play. Drag a gold key onto another key, or select a key and click or press its destination. Occupied positions swap notes. Select a key to choose a pitch directly or turn it **Off**.
-- **Rebind keys** changes what keysong expects at a position. Select the position and press the key it sends. For example, select the semicolon position and press apostrophe. Existing assignments swap so each input stays unique. The finger belongs to the physical position.
-- **Undo** reverses an edit. **Reset** restores the preset, including its original key bindings. **Apply keyboard** uses the displayed board for every song. Close the editor to discard unapplied changes.
+- **Rebind keys** changes what keysong expects at a position. Select the position and press the key it sends. Existing assignments swap so each input stays unique. The finger belongs to the physical position.
+- **Undo** reverses a key edit, including a reset or an imported layer. The last 12 edits stay available for each layout across reloads. **Reset** restores the selected preset's notes and input keys.
+- **New copy** creates an independent named layout from the current keys. Choose a saved copy to rename or delete it.
+- **Export** downloads a keysong JSON file. Use **Import** to open it as a new copy in another browser. It contains the preset, note positions, input keys and any selected layer and exit assignments. Undo history, original firmware files, other layers and macros stay out of the download.
 
-Applied changes last for this tab. Check **Remember this keyboard in this browser** before applying to save this preset's bindings, note changes and any layer and exit information. Uncheck and apply to forget that preset. Each board has its own settings. The browser never saves an imported keyboard file or its other layers.
+Edits apply immediately across songs. **Done** closes the editor. Layouts and undo history stay in browser storage on this site. A warning appears if a change could only be kept in the current tab. Use **Export** before closing that tab.
 
-The [standard shapes](config/standard-keyboards.json) and [key labels, reserved keys and finger rules](config/standard-keys.json) define the staggered presets. Modifier, system and function keys are reserved. Ferris thumbs stay free for firmware controls.
+The [keyboard catalog](config/keyboards.json) sets the preset order and undo limit. The [standard shapes](config/standard-keyboards.json) and [key labels, reserved keys and finger rules](config/standard-keys.json) define the staggered presets. Modifier, system and function keys are reserved. Ferris thumbs stay free for firmware controls.
 
 ## Optional Ferris Sweep setup
 
@@ -44,11 +48,11 @@ The default [geometry](config/keyboard.json) comes from [QMK’s public Ferris S
 
 Keysong only receives events the keyboard sends. Home-row modifiers may delay a tap or turn a held key into a modifier. A separate layer with plain keys makes these positions usable for sustained notes. The app cannot read or change the active layer on your device.
 
-Keep private keyboard exports outside the project. Under **Keyboard → Ferris Sweep → VIA / Vial layers**, choose a current VIA JSON or Vial .vil export. If the layer already exists, select it and review the key differences. Transparent keys are previewed against layer 0.
+Keep private keyboard exports outside the project. Under **Keyboard → Import**, choose a current VIA JSON or Vial .vil export for the configured matrix. You can also open **VIA / Vial layers** from the Ferris Sweep layout. Check the preview against your physical board before loading a layer. A matching matrix size alone cannot identify the wiring. If the layer already exists, select it and review the key differences. Transparent keys are previewed against layer 0.
 
 To make a plain layer, open **Create a music layer**. Choose the typing layer under **From layer**, an empty destination, and a free entry key on a reachable layer. For example, copying layer 1 to layer 5 with an entry on layer 2 adds `TO(5)` to the chosen position on layer 2 and `TO(1)` on the marked exit thumb. Other thumbs stay blank. Download the new file, review it and load it with VIA or Vial.
 
-**Load layer in editor** copies the previewed inputs into the current Ferris draft and keeps any notes you moved. Review the result and click **Apply keyboard**. Downloading a file alone leaves keysong unchanged.
+**Load layer in editor** applies and saves the previewed inputs to the selected matrix layout, or to the matrix preset if you started on a standard keyboard. It keeps any notes you moved. **Undo** restores the previous bindings. Downloading a file alone leaves keysong unchanged.
 
 For keycode overrides, pass the input and a new destination outside the repository, then the entry layer, physical entry slot, destination layer, optional source and overrides.
 
@@ -60,4 +64,4 @@ Omit `--from=1` to copy layer 0. Omit the example override to keep the tap from 
 
 ## Sources
 
-The [ten public-domain MIDI editions](public/songs/LICENSE.txt) and the [piano and percussion samples](public/audio/SOURCES.md) ship locally. [Discover](src/discover.json) lists BitMidi references and durations. Searches and opening an uncached pick contact BitMidi. The online files depend on availability there. Additional General MIDI sounds load from the FluidR3 soundfont host when selected. If a bank cannot load, the grand piano covers the pitched track. The sampled drum kit approximates percussion outside its range.
+The [ten public-domain MIDI editions](public/songs/LICENSE.txt) and the [piano and percussion samples](public/audio/SOURCES.md) ship locally. [Discover](src/discover.json) lists BitMidi arrangements, their durations and links to song video thumbnails. Featured thumbnails load directly from YouTube and NicoNico without a referrer. When artwork is unavailable, the entry shows the MIDI duration. Imported file names and search text are never sent to the thumbnail hosts. Searches and opening an uncached pick contact BitMidi. The online files depend on availability there. Additional General MIDI sounds load from the FluidR3 soundfont host when selected. If a bank cannot load, the grand piano covers the pitched track. The sampled drum kit approximates percussion outside its range.
