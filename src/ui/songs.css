@@ -1,10 +1,18 @@
 .song-picker {
   --picker-height: min(90dvh, 668px);
+  --heading-top: 18px;
   width: min(610px, calc(100% - 20px));
   margin-block: calc((100dvh - var(--picker-height) - 2px) / 2) auto;
 }
 .song-picker .panel { max-height: var(--picker-height); }
-.song-picker .panel-head { flex: none; }
+.song-picker .panel-head { flex: none; padding-top: var(--heading-top); }
+.catalog-status {
+  position: absolute;
+  inset: var(--heading-top) 68px auto auto;
+  line-height: 40px;
+  color: var(--gold);
+  font-size: 13px;
+}
 .song-picker .panel-body { display: flex; flex-direction: column; overflow: hidden; }
 .song-picker .search { margin-bottom: 8px; flex: none; align-items: stretch; }
 .song-picker .primary { gap: 7px; flex: none; }
@@ -63,7 +71,9 @@
   .song-picker .panel-body { padding-inline: 8px; }
   .song-actions .upload { padding: 7px; gap: 5px; }
   .shelves,.song-actions { font-size: 14px; }
-  .song-picker .panel-head { padding: 12px 12px 6px 18px; }
+  .song-picker { --heading-top: 12px; }
+  .song-picker .panel-head { padding: var(--heading-top) 12px 6px 18px; }
+  .catalog-status { right: 56px; }
 }
 @media (max-width: 355px) {
   .shelves { gap: 11px; font-size: 13px; }

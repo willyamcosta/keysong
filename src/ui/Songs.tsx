@@ -157,7 +157,7 @@ export function Songs(props: LibraryProps) {
   return <>
     <SearchBox {...catalog}/>
     <Shelves {...catalog}/>
-    {pending && <p role="status">{pending}</p>}
+    {pending && <span className="catalog-status" role="status">{pending}</span>}
     {error && <p className="error" role="alert">{error}</p>}
     {shelf === 'Discover' && !result && <CollectionPicker {...catalog}/>}
     <div ref={ref} key={result ? 'results' : shelf} className="catalog"><Contents {...catalog}/></div>
