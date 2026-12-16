@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { findSongs, openSong, rememberSong, restorePart, restoreSong } from '../src/music/library'
+import { findPage, findSongs, openSong, rememberSong, restorePart, restoreSong } from '../src/music/library'
 import { set, get } from 'idb-keyval'
 
 vi.mock('idb-keyval', () => ({ createStore: () => 'music', set: vi.fn(), get: vi.fn() }))
@@ -37,13 +37,13 @@ it('reopens the last chosen song locally without fetching an arbitrary stored UR
   vi.unstubAllGlobals()
 })
 
-it('remembers a practiced hand without restoring a listen-only session', () => {
+it('remembers practice hands and listen-only sessions', () => {
   const values = new Map<string, string>()
   vi.stubGlobal('localStorage', { getItem: values.get.bind(values), setItem: values.set.bind(values) })
   rememberSong('song', 'left')
   expect(restorePart()).toBe('left')
   rememberSong('song', 'listen')
-  expect(restorePart()).toBe('right')
+  expect(restorePart()).toBe('listen')
   vi.unstubAllGlobals()
 })
 
@@ -62,5 +62,14 @@ it('combines the two catalogs without duplicating the same arrangement', async (
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ result: { results } })))
   const hits = await findSongs('melt', new AbortController().signal)
   expect(hits.map(hit => hit.title)).toEqual(['Melt', 'Another version'])
+  vi.unstubAllGlobals()
+})
+
+it('fetches the requested BitMidi page without repeating first-page recommendations', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ result: { results: [], pageTotal: 3 } }))
+  vi.stubGlobal('fetch', fetch)
+  const hits = await findPage('Melt', new AbortController().signal, 1)
+  expect(new URL(fetch.mock.calls[0]![0]).searchParams.get('page')).toBe('1')
+  expect(hits).toEqual({ entries: [], more: true })
   vi.unstubAllGlobals()
 })

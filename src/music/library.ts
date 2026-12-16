@@ -13,21 +13,24 @@ export const savedSongs = () => values<Entry>(store)
 export const removeSong = (song: Entry) => del(song.file, store)
 
 const lastSong = 'keysong.lastSong'
-
 const lastPart = 'keysong.lastPart'
 
 export function rememberSong(id: string, hands: Hands) {
-  if (!id) return
   try {
-    localStorage.setItem(lastSong, id)
-    localStorage.setItem(lastPart, hands)
+    if (localStorage.getItem(lastSong) !== id) localStorage.setItem(lastSong, id)
+    if (localStorage.getItem(lastPart) !== hands) localStorage.setItem(lastPart, hands)
   } catch { /* Storage is optional for local practice. */ }
+}
+
+export function wasFreePlay() {
+  try { return localStorage.getItem(lastSong) === '' }
+  catch { return false }
 }
 
 export function restorePart(): Hands {
   try {
     const hand = localStorage.getItem(lastPart)
-    if (hand === 'left' || hand === 'both' || hand === 'right') return hand
+    if (hand === 'left' || hand === 'both' || hand === 'right' || hand === 'listen') return hand
   } catch { return 'right' }
   return 'right'
 }
@@ -49,17 +52,22 @@ async function request(url: string, signal: AbortSignal) {
   return response
 }
 
-export async function findSongs(query: string, signal: AbortSignal): Promise<Entry[]> {
+export async function findPage(query: string, signal: AbortSignal, page: number) {
   const url = new URL('/api/midi/search', searchOrigin)
-  url.search = new URLSearchParams({ q: query, page: '0' }).toString()
+  url.search = new URLSearchParams({ q: query, page: String(page) }).toString()
   const response = await request(url.href, signal)
-  const { result } = await response.json() as { result: { results: Result[] } }
+  const { result } = await response.json() as { result: { results: Result[], pageTotal?: number } }
   const online = result.results.filter(hit => hit.downloadUrl.startsWith('/uploads/')).map(hit => ({
     title: hit.name.replace(/\.midi?$/i, ''), composer: 'From BitMidi', file: searchOrigin + hit.downloadUrl
   }))
-  const picks = matchingPicks(query)
+  const picks = page === 0 ? matchingPicks(query) : []
   const known = new Set(picks.map(pick => pick.file))
-  return [...picks, ...online.filter(entry => !known.has(entry.file))]
+  const entries = [...picks, ...online.filter(entry => !known.has(entry.file))]
+  return { entries, more: page + 1 < (result.pageTotal ?? 1) }
+}
+
+export async function findSongs(query: string, signal: AbortSignal, page = 0): Promise<Entry[]> {
+  return (await findPage(query, signal, page)).entries
 }
 
 export async function openSong(entry: Entry, signal: AbortSignal) {
