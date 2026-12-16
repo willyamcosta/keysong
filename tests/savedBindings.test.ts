@@ -3,7 +3,7 @@ import { presetFor } from '../src/music/presets'
 import { moveNote } from '../src/music/remap'
 import { board, isNote } from '../src/music/board'
 import { readBindings } from '../src/music/bindings'
-import { rememberBindings, restoreBindings, suggestedLayer } from '../src/music/savedBindings'
+import { copyLayout, exportLayoutFile, importLayoutFile, rememberBindings, restoreBindings, savedLayouts, suggestedLayer } from '../src/music/savedBindings'
 import { generateLayout } from '../src/vial/generate'
 import { readLayout } from '../src/vial/layout'
 
@@ -134,4 +134,41 @@ it('reads older ferris bindings before and after saving a different preset', () 
   expect(restoreBindings()).toEqual({ preset: 'ferris', layer: 2, keys })
   rememberBindings({ preset: 'full', keys: presetFor('full').keys, layer: null })
   expect(restoreBindings('ferris')?.keys).toEqual(keys)
+})
+
+it('keeps named copies independent from each other and their starting preset', () => {
+  const base = presetFor('notebook').keys
+  const first = copyLayout({ keys: base, layer: null, preset: 'notebook' }, 'Studio')
+  expect(rememberBindings(first)).toBe(true)
+  const second = copyLayout(first, 'Practice')
+  const q = base.find(k => k.code === 'KeyQ')!
+  const one = base.find(k => k.code === 'Digit1')!
+  second.keys = moveNote(second.keys, q.slot, one.slot)
+  expect(rememberBindings(second)).toBe(true)
+  expect(restoreBindings()).toEqual(second)
+  expect(restoreBindings(first.profile.id)).toEqual(first)
+  expect(restoreBindings('notebook')).toBeUndefined()
+  expect(savedLayouts().map(item => item.profile!.name)).toEqual(['Studio', 'Practice'])
+  const renamed = { ...second, profile: { ...second.profile, name: 'Stage' } }
+  expect(rememberBindings(renamed)).toBe(true)
+  expect(restoreBindings()?.profile?.name).toBe('Stage')
+  expect(rememberBindings(first, true, second.profile.id)).toBe(true)
+  expect(restoreBindings()).toEqual(first)
+  expect(restoreBindings(second.profile.id)).toBeUndefined()
+})
+
+it('round-trips portable layouts as new copies and never exports the original VIA metadata', () => {
+  const { keys } = readBindings(generate(), 2)
+  const layout = copyLayout({ keys, layer: 2, preset: 'ferris' }, 'Studio')
+  const encoded = exportLayoutFile(layout)
+  expect(encoded).not.toMatch(/macros|example|KC_HOME|MOD_LCTL|TO\(|user:/)
+  const imported = importLayoutFile(JSON.parse(encoded))
+  expect(imported.profile.id).not.toBe(layout.profile.id)
+  expect(imported.profile.name).toBe('Studio')
+  expect(imported.keys).toEqual(keys)
+  expect(imported.layer).toBe(2)
+  const bad = JSON.parse(encoded)
+  bad.keys[1].code = bad.keys[0].code
+  expect(() => importLayoutFile(bad)).toThrow()
+  expect(() => importLayoutFile({ ...bad, preset: 'unknown' })).toThrow()
 })
