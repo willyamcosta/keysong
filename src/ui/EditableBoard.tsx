@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { boardSize, isNote, pitchName, type BoundKey } from '../music/board'
 import { editable } from '../music/remap'
+import { KeyLegend } from './KeyLegend'
 
 type BoardProps = { keys: BoundKey[], selected: BoundKey | undefined, choose: (key: BoundKey, from?: BoundKey) => void }
 
@@ -46,7 +47,7 @@ function EditableKey({ item, selected, choose, drag }: Cap) {
   return <button type="button" {...drag(item)} style={style} disabled={!editable(item)} title={name}
     className={'cap' + (isNote(item) ? '' : ' blank')} aria-pressed={selected === item} aria-label={name}
     data-code={item.code} onClick={() => choose(item)}>
-    <span><b>{exit ? 'Exit' : label}</b>{pitch !== null && <small>{pitchName(pitch)}</small>}</span>
+    <span><KeyLegend label={exit ? 'Exit' : label}/>{pitch !== null && <small>{pitchName(pitch)}</small>}</span>
   </button>
 }
 

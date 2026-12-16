@@ -1,0 +1,9 @@
+.key-arrow { display: grid; place-items: center; }
+.key-arrow i { opacity: 0; }
+.cap .key-arrow .lucide {
+  position: absolute;
+  /* Match full and half-height keys, allowing for the padding in Lucide's viewBox. */
+  width: min(clamp(10px, 30cqw, 1.4em), 125cqh);
+  height: auto;
+  stroke-width: 2.5;
+}

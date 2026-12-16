@@ -1,6 +1,7 @@
 import { memo, useId, type CSSProperties } from 'react'
 import { boardSize, isNote, pitchName, type BoundKey } from '../music/board'
 import type { Player } from '../music/player'
+import { KeyLegend } from '../ui/KeyLegend'
 
 const Case = memo(function Case({ keys }: { keys: BoundKey[] }) {
   const shell = useId()
@@ -52,7 +53,7 @@ function InactiveCap({ note, style }: { note: BoundKey, style: CSSProperties }) 
     <span><strong>Exit</strong></span>
   </div>
   return <div className="cap blank" style={style} aria-hidden>
-    <span>{note.label && <b>{note.label}</b>}</span>
+    <span>{note.label && <KeyLegend label={note.label}/>}</span>
   </div>
 }
 
@@ -72,7 +73,7 @@ const Cap = memo(function Cap({ note, player, state, pressed, remaining }: CapPr
     onBlur={() => player.up(note.code, 'button')}
     onKeyDown={e => activate(e, player, note)}
     onKeyUp={e => activate(e, player, note)}>
-    <span><b>{note.label}</b><small>{pitchName(note.pitch)}</small>{remaining > 0 && <i className="sustain"/>}</span>
+    <span><KeyLegend label={note.label}/><small>{pitchName(note.pitch)}</small>{remaining > 0 && <i className="sustain"/>}</span>
   </button>
 })
 
