@@ -46,6 +46,6 @@ export function bindingFor(keycode: string): Binding | undefined {
 
 export function tapCode(keycode: string): string {
   const tapHold = /^(?:MT|LT)\([^,]+,\s*(KC_\w+)\s*\)$/
-  const shorthand = /^[A-Z_]+_T\(\s*(KC_\w+)\s*\)$/
+  const shorthand = /^(?:[A-Z_]+_T|LT\d+)\(\s*(KC_\w+)\s*\)$/
   return tapHold.exec(keycode)?.[1] ?? shorthand.exec(keycode)?.[1] ?? keycode
 }

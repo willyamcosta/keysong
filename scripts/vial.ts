@@ -24,7 +24,7 @@ function run(args: string[]) {
   const cols = rows[0]!.length
   const slots = layout.map(({ matrix }) => matrix[0]! * cols + matrix[1]!)
   const thumbs = slots.filter(n => Math.floor(n / cols) % rows.length === rows.length - 1)
-  const input: unknown = JSON.parse(readFileSync(source, 'utf8'))
+  const input = readFileSync(source, 'utf8')
   const output = generateLayout(input, { slots, thumbs }, {
     sourceLayer: 0, entryLayer: Number(layer), entrySlot: Number(slot),
     musicLayer: Number(target), exitSlot: thumbs[0]!, overrides: parseOverrides(changes)

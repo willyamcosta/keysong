@@ -1,4 +1,4 @@
-import { getLayer, readLayout } from './import.ts'
+import { exportLayout, getLayer, readLayout } from './layout.ts'
 import { bindingFor, tapCode } from './keycodes.ts'
 
 export interface LayerOptions {
@@ -45,7 +45,7 @@ export function generateLayout(input: unknown, matrix: Matrix, settings: LayerOp
   const { entryLayer, entrySlot, musicLayer, sourceLayer, exitSlot, overrides } = settings
   validateSlots(matrix, settings)
   const { slots, thumbs } = matrix
-  const layout = readLayout(structuredClone(input))
+  const layout = readLayout(input)
   const source = getLayer(layout, sourceLayer, slots)
   const entry = getLayer(layout, entryLayer, slots)
   const music = getLayer(layout, musicLayer, slots)
@@ -58,5 +58,5 @@ export function generateLayout(input: unknown, matrix: Matrix, settings: LayerOp
     music[slot] = slot === exitSlot ? `TO(${sourceLayer})` : plainCode(code, slot, seen)
   }
   entry[entrySlot] = `TO(${musicLayer})`
-  return layout
+  return exportLayout(layout)
 }

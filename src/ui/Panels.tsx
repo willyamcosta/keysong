@@ -118,9 +118,9 @@ function LayoutPicker({ player, close }: PanelProps) {
     setData(undefined)
     try {
       setExtension(file.name.toLowerCase().endsWith('.vil') ? 'vil' : 'json')
-      setData(readLayout(JSON.parse(await file.text())))
+      setData(readLayout(await file.text()))
       setIndex(0)
-    } catch { setError('Choose a VIA or Vial JSON export with a layers array.') }
+    } catch { setError('Choose a VIA .json or Vial .vil keyboard export.') }
   }
   return <>
     <p><Keyboard/> {player.keys === defaults ? 'Standard QWERTY' : 'Imported layout'} · Split 3×5 + 2</p>

@@ -1,39 +1,8 @@
 import type { Binding } from '../music/board.ts'
 import { bindingFor, tapCode } from './keycodes.ts'
+import { getLayer, readLayout } from './layout.ts'
 
-interface Layout {
-  layers: string[][]
-  [key: string]: unknown
-}
-
-function isLayer(layer: unknown): layer is string[] {
-  return Array.isArray(layer)
-    && layer.length > 0
-    && layer.every(code => typeof code === 'string')
-}
-
-export function readLayout(layout: unknown): Layout {
-  if (!layout || typeof layout !== 'object' || !('layers' in layout)) {
-    throw new Error('Choose a VIA or Vial JSON layout with a layers array.')
-  }
-  const { layers } = layout
-  if (!Array.isArray(layers) || !layers.every(isLayer) || !layers.length) {
-    throw new Error('Expected each layer to be a list of keycodes.')
-  }
-  if (layers.some(layer => layer.length !== layers[0]!.length)) {
-    throw new Error('All layers must have the same matrix size.')
-  }
-  return { ...layout, layers }
-}
-
-export function getLayer(layout: Layout, index: number, slots: readonly number[]) {
-  const layer = layout.layers[index]
-  if (!Number.isInteger(index) || !layer) throw new Error(`No layer ${index} in this layout.`)
-  if (slots.some(slot => !Number.isInteger(slot) || !layer[slot])) {
-    throw new Error('This layout does not fit the keyboard matrix.')
-  }
-  return layer
-}
+export { getLayer, readLayout } from './layout.ts'
 
 function duplicates(keys: Map<number, Binding>) {
   const seen = new Map<string, number>()
@@ -46,14 +15,16 @@ function duplicates(keys: Map<number, Binding>) {
   return warnings
 }
 
-export function importLayer(layout: unknown, index: number, slots: readonly number[], thumbs: readonly number[] = []) {
-  const layer = getLayer(readLayout(layout), index, slots)
+function preview(layer: string[], base: string[], slots: number[]) {
   const keys = new Map<number, Binding>()
   const delayed: number[] = []
   const missing: number[] = []
+  const transparent: number[] = []
   for (const slot of slots) {
-    const raw = layer[slot]!
-    if (thumbs.includes(slot) && raw === 'KC_NO') continue
+    const code = layer[slot]!
+    const inherit = layer !== base && (code === 'KC_TRNS' || code === 'KC_TRANSPARENT')
+    if (inherit) transparent.push(slot)
+    const raw = inherit ? base[slot]! : code
     if (/^TO\(\d+\)$/.test(raw)) continue
     const tap = tapCode(raw)
     if (raw !== tap) delayed.push(slot)
@@ -61,7 +32,16 @@ export function importLayer(layout: unknown, index: number, slots: readonly numb
     if (key) keys.set(slot, key)
     else missing.push(slot)
   }
+  return { keys, delayed, missing, transparent }
+}
+
+export function importLayer(layout: unknown, index: number, slots: readonly number[], thumbs: readonly number[] = []) {
+  const data = readLayout(layout)
+  const playable = slots.filter(slot => !thumbs.includes(slot))
+  const layer = getLayer(data, index, playable)
+  const { keys, delayed, missing, transparent } = preview(layer, data.layers[0]!, playable)
   const warnings = duplicates(keys)
+  if (transparent.length) warnings.push(`Transparent keys use layer 0 at slots ${transparent.join(', ')}.`)
   if (delayed.length) warnings.push(`Tap-hold keys can lag at slots ${delayed.join(', ')}.`)
   if (missing.length) warnings.push(`No playable key at slots ${missing.join(', ')}.`)
   return { keys, warnings }
