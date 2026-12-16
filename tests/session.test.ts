@@ -1,0 +1,66 @@
+import { it, expect, vi } from 'vitest'
+import { Session, type Mode } from '../src/music/session'
+import { arrange } from '../src/music/arrange'
+import { board } from '../src/music/board'
+import { countIn } from '../config/practice.json'
+
+const keys = board.map(k => ({ ...k, code: String(k.slot), label: String(k.slot) }))
+function setup(mode: Mode) {
+  const sound = vi.fn()
+  const notes = [45, 48, 60, 51].map((pitch, i) => ({
+    pitch, velocity: .8, duration: .5, time: i === 3 ? 1 : 0, track: i === 2 ? 1 : 0
+  }))
+  const { chords } = arrange(notes, ['left', 'app'], 'both', keys)
+  return { session: new Session(chords, 1.5, mode, sound), sound }
+}
+
+it('waits for every chord key, ignores wrong notes and then plays accompaniment once', () => {
+  const { session, sound } = setup('learn')
+  session.start()
+  session.tick(10)
+  session.press('wrong')
+  session.press('10')
+  session.tick(10)
+  expect(session.time).toBe(0)
+  expect(sound).not.toHaveBeenCalled()
+  session.press('11')
+  session.tick(10)
+  expect(session.time).toBe(1)
+  expect(sound).toHaveBeenCalledOnce()
+  session.press('12')
+  session.tick(.51)
+  expect(session.finished).toBe(true)
+})
+
+it('advances a complete beat on each tap without a clock', () => {
+  const { session, sound } = setup('tap')
+  session.tap()
+  session.tick(10)
+  expect(sound).toHaveBeenCalledTimes(3)
+  expect(session.index).toBe(1)
+  session.tap()
+  expect(session.finished).toBe(true)
+})
+
+it('counts down, schedules backing and scores in real seconds at half speed', () => {
+  const { session, sound } = setup('timed')
+  session.speed = .5
+  session.start()
+  session.tick(countIn - .05)
+  session.press('10')
+  expect(session.score.grade).toBe('Perfect')
+  expect(sound.mock.calls[0]![1]).toBeCloseTo(.05)
+  session.tick(.2)
+  session.press('11')
+  expect(session.score.grade).toBe('Late')
+  session.tick(4)
+  expect(session.score).toEqual({ grade: 'Missed', hits: 2, count: 3, points: 160 })
+})
+
+it('never runs a song in free play', () => {
+  const { session, sound } = setup('free')
+  session.start()
+  session.tick(5)
+  expect(session.time).toBe(0)
+  expect(sound).not.toHaveBeenCalled()
+})
