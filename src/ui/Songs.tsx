@@ -63,7 +63,7 @@ function Picks({ current, collection, choose }: Catalog) {
     <div className="picks">
       {selected.songs.map(entry => <button className="pick row" key={entry.file} onClick={() => choose(entry)}>
         <SongCover file={entry.file}/>
-        <span><strong>{entry.title}</strong><small>{entry.composer} · {entry.length}</small></span>
+        <span><strong>{entry.title}</strong><small>{entry.composer}<span className="length"> · {entry.length}</span></small></span>
         {current === entry.file && <Check/>}
       </button>)}
     </div>

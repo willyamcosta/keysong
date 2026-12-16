@@ -52,9 +52,9 @@ it('opens safe defaults when settings are unavailable or damaged', () => {
   expect(saveCatalog(readCatalog('', 'right'))).toBe(false)
 })
 
-it('offers a distinct cover and a way to get more music for each collection', () => {
-  const covers = collections.flatMap(group => group.songs.map(entry => entry.art))
-  expect(new Set(covers).size).toEqual(covers.length)
+it('uses source images or MIDI durations for featured music and no invented art on other entries', () => {
+  const artwork = collections.flatMap(group => group.songs.map(entry => entry.art))
+  expect(artwork.every(url => url === null || /^https:\/\//.test(url))).toBe(true)
   expect(collections.every(group => group.more.length > 0)).toBe(true)
 })
 

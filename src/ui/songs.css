@@ -23,33 +23,20 @@
 .pick small { display: block; color: #c1c2c9; font-size: 13px; margin-top: 2px; }
 .pick svg { color: var(--gold); }
 .cover {
+  flex: none;
+  width: 58px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 7px;
+  background: var(--ink);
+}
+.cover.duration {
   display: grid;
   place-items: center;
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #fff3, #0001), var(--cover);
-  overflow: hidden;
+  color: var(--muted);
+  font: 500 13px var(--mono);
 }
-.cover::before {
-  content: '';
-  position: absolute;
-  width: 60%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 5px solid #fff3;
-  top: -15px;
-  right: -15px;
-}
-.cover svg { color: var(--ink); width: 25px; height: 25px; }
-.cover.coral { --cover: var(--right); }
-.cover.blue { --cover: var(--left); }
-.cover.sky { --cover: #b9b3fb; }
-.cover.rose { --cover: #ebaeda; }
-.cover.green { --cover: #92dab6; }
-.cover.gold { --cover: var(--gold); }
+.duration ~ span .length { display: none; }
 .song-actions {
   flex: none;
   border-top: 1px solid #ffffff1c;
