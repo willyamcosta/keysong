@@ -185,7 +185,9 @@ export class Player {
       if (target) held.target = target
       const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
       void this.startNote(held, voice, this.audio.resume())
-    } else held.rejected = wasRunning || !this.session.running
+    } else if (!wasRunning && this.session.running) {
+      void this.audio.resume()
+    } else held.rejected = true
     this.animate()
     this.update()
   }

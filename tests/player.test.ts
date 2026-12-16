@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Player } from '../src/music/player'
 import type { Song } from '../src/music/midi'
 
-const events = vi.hoisted(() => ({ start: vi.fn(() => vi.fn()), load: vi.fn(), countIn: vi.fn() }))
+const events = vi.hoisted(() => ({ resume: vi.fn().mockResolvedValue(undefined), start: vi.fn(() => vi.fn()), load: vi.fn(), countIn: vi.fn() }))
 vi.mock('../src/audio', () => ({
   AudioEngine: class {
     load = events.load
@@ -13,7 +13,7 @@ vi.mock('../src/audio', () => ({
     countIn = events.countIn
     setVolume = vi.fn()
     stop = vi.fn()
-    resume = vi.fn().mockResolvedValue(undefined)
+    resume = events.resume
   }
 }))
 
@@ -252,4 +252,15 @@ it('distinguishes the next cue, a key to play now, and a physical hold', () => {
   expect(cap(second.code)).toContain('aria-pressed="false"')
   player.up(first.code)
   expect(cap(first.code)).not.toContain('Held')
+})
+
+it('unlocks the backing audio when a key starts an intro without skipping to the melody', () => {
+  const notes = [song.notes[1]!, { ...song.notes[0]!, time: 1 }]
+  const player = new Player({ ...song, notes })
+  player.down(player.keys.find(k => k.pitch === 60)!)
+  expect(player.session.time).toBe(0)
+  expect(events.resume).toHaveBeenCalledOnce()
+  player.session.tick(.05)
+  expect(events.start).toHaveBeenCalledWith(36, 'drums', .8, 0, .2)
+  expect(player.session.remaining).toHaveLength(1)
 })
