@@ -69,6 +69,8 @@ header { min-height: clamp(76px,10vh,106px); }
 .save-warning { text-align: center; color: var(--gold); padding-inline: var(--edge); }
 .brand { gap: clamp(20px,2.6vw,52px); }
 .wordmark { font-size: 27px; font-weight: 800; letter-spacing: -1.3px; gap: 10px; }
+a.wordmark { color: inherit; text-decoration: none; }
+a.wordmark:hover { color: var(--gold); }
 .title { text-align: center; justify-self: center; min-width: 0; max-width: 100%; }
 .title strong,.title span,.sound .plain span,.keymap small {
   overflow: hidden;

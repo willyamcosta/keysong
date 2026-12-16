@@ -11,7 +11,13 @@ nix develop path:. -c npm ci
 nix develop path:. -c npm run dev
 ```
 
-Open the local URL from Vite. Run `npm test` for the behavior suite and `npm run build` for strict TypeScript checks and a production build inside the shell. Use `npm exec vite preview` to try the build locally. Both Vite servers provide the XIVMIDI search and download routes. A static host serving only `dist` supports BitMidi, bundled music and local files, but cannot fetch new XIVMIDI files.
+Open the local URL from Vite. Run `npm test` for the behavior suite and `npm run build` for strict TypeScript checks and a production build inside the shell. Use `npm exec vite preview` to try the build locally. Both Vite servers provide the XIVMIDI search and download routes.
+
+## GitHub Pages
+
+Use the website link in the repository’s About section. On the hosted site, BitMidi and the included songs play directly. For **Boku no Sensou**, choose **Songs → Discover → Anime** and download the MIDI. Drop the file into keysong or choose **Open MIDI**. The hosted search also links to XIVMIDI for other arrangements. Browser storage is separate for the local and hosted sites.
+
+Pages serves static files. The [deployment workflow](.github/workflows/pages.yml) runs the tests and publishes `dist` after a push to `main`. To reproduce the site, run `npm ci` and `npm run build:pages` in a clean Git checkout with Node 22. The build includes a source archive of the checked-out commit. The keysong logo opens the licenses and download link.
 
 ## Practice
 

@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Player } from '../music/player'
+import { staticSite } from '../music/staticSite'
 import type { View } from '../stage/Stage'
 import { choices } from '../audio'
 import { Volume } from './Volume'
@@ -39,12 +40,19 @@ function KeyboardSettings({ player, open, unmapped }: HeaderProps) {
   </button>
 }
 
+function Wordmark() {
+  const logo = <><img width="35" height="33" src={import.meta.env.BASE_URL + 'mark.svg'} alt=""/>keysong</>
+  if (!staticSite) return <div className="wordmark">{logo}</div>
+  return <a className="wordmark" href="./about.html" target="_blank" rel="noreferrer"
+    aria-label="Keysong source and licenses" title="Source and licenses">{logo}</a>
+}
+
 export function Header({ player, open, unmapped }: HeaderProps) {
   const { song, voice } = player
   const sound = voice === 'midi' ? 'Track sounds' : choices.find(c => c.value === voice)?.label
   return <header>
     <div className="row brand">
-      <div className="wordmark"><img width="35" height="33" src={import.meta.env.BASE_URL + 'mark.svg'} alt=""/>keysong</div>
+      <Wordmark/>
       <button className="pill" onClick={() => open('songs')} aria-label="Songs"><LibraryBig/><span>Songs</span></button>
     </div>
     <button className="title" onClick={() => open('songs')} title={song.title}>
