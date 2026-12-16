@@ -10,6 +10,7 @@ function Keys({ notes }: { notes: NoteKey[] }) {
 
 function instruction(player: Player) {
   const { session } = player
+  if (session.approaching && !session.running) return 'Press play, then'
   if (session.approaching) return 'Next'
   if (session.correction === 'Hold together') return 'Hold together'
   if (session.remaining.length > 1) return 'Play together'

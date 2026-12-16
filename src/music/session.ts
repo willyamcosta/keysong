@@ -85,7 +85,11 @@ export class Session {
 
   pause() {
     this.correction = ''
-    if (this.mode === 'learn') this.next?.targets.forEach(note => this.played.delete(note))
+    if (this.mode === 'learn') {
+      const previous = this.chords[this.index - 1]
+      if (previous && previous.time > this.time) this.index--
+      this.next?.targets.forEach(note => this.played.delete(note))
+    }
     this.running = false
     this.scheduled = lowerBound(this.chords, this.time)
   }
@@ -177,8 +181,13 @@ export class Session {
     return note
   }
 
+  get waiting() {
+    if (this.mode !== 'learn' || !this.next?.targets.length) return false
+    return this.time >= this.next.time
+  }
+
   get approaching() {
-    if (this.mode !== 'learn' || !this.running || !this.cue) return false
+    if (this.mode !== 'learn' || !this.cue) return false
     const previous = this.chords[this.index - 1]?.time ?? 0
     const interval = this.cue.time - previous
     const tolerance = Math.min(timing.learnEarlyWindow * this.speed, interval * timing.earlyFraction)
@@ -197,15 +206,18 @@ export class Session {
     const cue = this.cue
     if (this.mode !== 'learn' || !cue) return
     const target = this.remaining.find(t => t.key.code === code)
+    if (target && this.approaching && !this.running) return this.start()
     if (!target || this.approaching) {
       this.correction = target ? 'Too early' : 'Wrong key'
       return
     }
-    if (!this.running) this.index = lowerBound(this.chords, cue.time)
     this.start()
     this.correction = ''
     this.played.add(target)
-    this.advanceLearn(cue.time)
+    if (!this.remaining.length) {
+      this.schedule(cue)
+      this.index++
+    }
     return target
   }
 }

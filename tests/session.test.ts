@@ -100,12 +100,14 @@ it('does not award a later note while the previous beat is still due in real tim
   expect(session.score.hits).toBe(0)
 })
 
-it('resumes from a pause between beats on the cued note', () => {
+it('resumes from the paused position without crediting a note before its beat', () => {
   const { session } = setup('learn')
   session.seek(.25)
-  expect(session.press('12')?.pitch).toBe(51)
-  expect(session.time).toBe(1)
+  expect(session.press('12')).toBeUndefined()
+  expect(session.time).toBe(.25)
   expect(session.running).toBe(true)
+  session.tick(.75)
+  expect(session.press('12')?.pitch).toBe(51)
 })
 
 it('keeps the next playable keys visible through backing-only beats', () => {
@@ -139,4 +141,57 @@ it('skips the backing interlude when moving to the next practice cue', () => {
   session.seek(.1)
   session.move(1)
   expect(session.time).toBe(1)
+})
+
+it('accepts an early strike without fast-forwarding the clock or the backing', () => {
+  const { session, sound } = setup('learn')
+  session.chords[1]!.backing.push({ ...session.next!.backing[0]!, time: 1 })
+  session.press('10')
+  session.press('11')
+  session.tick(.93)
+  expect(session.press('12')?.pitch).toBe(51)
+  expect(session.time).toBeCloseTo(.93)
+  expect(session.next).toBeUndefined()
+  expect(sound.mock.calls.at(-1)![1]).toBeCloseTo(.07)
+  session.tick(.03)
+  expect(session.time).toBeCloseTo(.96)
+})
+
+it('advances at the chosen speed across the early window of a chord', () => {
+  const { session } = setup('learn')
+  session.chords[1]!.targets.push({ ...session.next!.targets[0]!, time: 1 })
+  session.speed = .5
+  session.press('10')
+  session.press('11')
+  session.tick(1.94)
+  session.press('10')
+  expect(session.time).toBeCloseTo(.97)
+  session.release('10')
+  expect(session.remaining).toHaveLength(2)
+  session.press('10')
+  session.press('12')
+  session.tick(.02)
+  expect(session.time).toBeCloseTo(.98)
+})
+
+it('does not jump over an accompaniment-only intro when starting with the keyboard', () => {
+  const { session } = setup('learn')
+  session.chords[0]!.targets = []
+  const intro = new Session(session.chords, 1.5, 'learn', vi.fn())
+  expect(intro.press('12')).toBeUndefined()
+  expect(intro.running).toBe(true)
+  expect(intro.time).toBe(0)
+  intro.tick(.25)
+  expect(intro.time).toBe(.25)
+})
+
+it('restores the upcoming beat when pausing cancels early scheduled audio', () => {
+  const { session } = setup('learn')
+  session.press('10')
+  session.press('11')
+  session.tick(.95)
+  session.press('12')
+  session.pause()
+  expect(session.remaining.map(note => note.pitch)).toEqual([51])
+  expect(session.time).toBeCloseTo(.95)
 })

@@ -154,7 +154,8 @@ export class Player {
   holdRemaining(code: string) {
     const note = this.held.get(code)?.target
     if (!note?.duration || this.mode !== 'learn') return 0
-    return Math.max(0, 1 - (this.session.time - note.time) / note.duration)
+    const elapsed = Math.max(0, this.session.time - note.time)
+    return Math.max(0, 1 - elapsed / note.duration)
   }
 
   get lift() {
@@ -176,12 +177,13 @@ export class Player {
     const held: Held = { key, sources: new Set([source]), rejected: this.blocked(key) }
     this.held.set(key.code, held)
     if (this.mode === 'tap' || (this.mode === 'timed' && !this.session.running)) return this.play()
+    const wasRunning = this.session.running
     const target = held.rejected ? undefined : this.session.press(key.code)
     if (target || this.mode === 'free') {
       if (target) held.target = target
       const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
       void this.startNote(held, voice, this.audio.resume())
-    } else held.rejected = true
+    } else held.rejected = wasRunning || !this.session.running
     this.animate()
     this.update()
   }
@@ -210,16 +212,17 @@ export class Player {
   }
 
   private animate() {
-    if (this.animation || !this.session.running || this.mode === 'tap') return
+    if (this.animation || !this.session.running || this.session.waiting || this.mode === 'tap') return
     this.lastFrame = performance.now()
     this.animation = requestAnimationFrame(this.frame)
   }
 
   private frame = (now: number) => {
     const time = this.session.time
-    this.session.tick(Math.max(0, now - this.lastFrame) / 1000)
-    this.lastFrame = now
+    const elapsed = Math.max(0, now - this.lastFrame)
+    this.session.tick(elapsed / 1000)
+    this.lastFrame += elapsed
     if (time !== this.session.time || !this.session.running) this.update()
-    this.animation = this.session.running ? requestAnimationFrame(this.frame) : 0
+    this.animation = this.session.running && !this.session.waiting ? requestAnimationFrame(this.frame) : 0
   }
 }
