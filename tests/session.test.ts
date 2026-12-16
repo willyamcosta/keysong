@@ -64,3 +64,27 @@ it('never runs a song in free play', () => {
   expect(session.time).toBe(0)
   expect(sound).not.toHaveBeenCalled()
 })
+
+it('accepts the next highlighted key immediately when the learner plays ahead', () => {
+  const { session } = setup('learn')
+  session.press('10')
+  session.press('11')
+  expect(session.press('12')?.pitch).toBe(51)
+  expect(session.next).toBeUndefined()
+})
+
+it('moves to the upcoming chord when between beats without skipping past it', () => {
+  const { session } = setup('learn')
+  session.seek(.25)
+  session.move(1)
+  expect(session.time).toBe(1)
+})
+
+it('highlights the next chord as soon as every note has been scored', () => {
+  const { session } = setup('timed')
+  session.start()
+  session.tick(countIn)
+  session.press('10')
+  session.press('11')
+  expect(session.remaining.map(t => t.pitch)).toEqual([51])
+})

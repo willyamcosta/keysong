@@ -76,7 +76,9 @@ export class Session {
   }
 
   move(step: number) {
-    const index = lowerBound(this.chords, this.time) + step
+    const upcoming = lowerBound(this.chords, this.time)
+    const between = this.chords[upcoming]?.time !== this.time
+    const index = upcoming + step - Number(step > 0 && between)
     const chord = this.chords[Math.max(0, index)]
     this.seek(chord?.time ?? this.duration)
   }
@@ -166,6 +168,7 @@ export class Session {
     if (Math.abs(error) <= timing.perfectWindow) this.grade('Perfect', 100)
     else this.grade(error < 0 ? 'Early' : 'Late', 60)
     this.played.add(note)
+    while (this.next && !this.remaining.length) this.index++
     return note
   }
 
@@ -174,7 +177,6 @@ export class Session {
     if (!this.running) return
     if (this.mode === 'timed') return this.scorePress(code)
     if (this.mode !== 'learn' || !this.next) return
-    if (this.next.time - this.time > timing.earlyLearn * this.speed) return
     const target = this.remaining.find(t => t.key.code === code)
     if (!target) return
     this.played.add(target)
