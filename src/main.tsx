@@ -1,0 +1,43 @@
+import { useState, useSyncExternalStore } from 'react'
+import { createRoot } from 'react-dom/client'
+import { openSong } from './music/library'
+import { Player } from './music/player'
+import repertoire from './repertoire.json'
+import '@fontsource-variable/dm-sans'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+import '@fontsource/ibm-plex-mono/latin-600.css'
+import './style.css'
+import { Stage, type View } from './stage/Stage'
+import { Header, Footer, Score, Timeline, type Panel } from './ui/Controls'
+import { Dialog, Options } from './ui/Panels'
+import { Songs } from './ui/Songs'
+import { useKeyboard } from './ui/keyboard'
+
+function App({ player }: { player: Player }) {
+  const [view, change] = useState<View>('falling')
+  const [panel, setPanel] = useState<Panel>()
+  const [file, setFile] = useState<File>()
+  useSyncExternalStore(player.subscribe, player.snapshot)
+  useKeyboard(player, !!panel)
+  const open = (name: Panel) => { player.pause(); setPanel(name) }
+  const close = () => { setPanel(undefined); setFile(undefined) }
+  return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={e => {
+    e.preventDefault()
+    if (panel && panel !== 'songs') return
+    setFile(e.dataTransfer.files[0])
+    open('songs')
+  }}>
+    <Header {...{ player, open }}/>
+    {player.mode !== 'free' && <Timeline player={player}/>}
+    <Stage {...{ player, view }}/>
+    {player.mode === 'timed' && <Score player={player}/>}
+    <Footer {...{ player, open, view, change }}/>
+    {panel && <Dialog name={panel} close={close}>{panel === 'songs'
+      ? <Songs {...{ player, close, file }}/> : <Options {...{ player, close }} name={panel}/>}</Dialog>}
+  </div>
+}
+
+const root = createRoot(document.getElementById('root')!)
+openSong(repertoire[0]!, new AbortController().signal).then(song => {
+  root.render(<App player={new Player(song)}/>)
+}).catch(() => root.render(<p>Couldn’t open the first song. <button onClick={() => location.reload()}>Retry</button></p>))
