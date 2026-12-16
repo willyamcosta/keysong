@@ -20,6 +20,7 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .modes { background: #17181b; padding: 3px; border-radius: 10px; }
 .modes button[aria-pressed=true] { background: #414349; color: white; box-shadow: 0 2px 5px #0005; }
 .instructions { min-height: 52px; color: #d6d7dc; gap: 10px; padding-block: 6px; }
+.instructions span,.board-summary span { min-width: 0; overflow-wrap: anywhere; }
 .instructions strong { font: 700 16px var(--mono); color: var(--left); }
 .instructions select { padding: 6px; flex: none; }
 .instructions button { color: var(--left); margin-left: auto; }
@@ -43,7 +44,8 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   height: calc(var(--rows) * 1em);
 }
 .edit-board .cap { touch-action: manipulation; }
-.edit-board .cap:disabled { opacity: .65; }
+.edit-board .cap:disabled { opacity: .78; }
+.edit-board .cap:disabled b { color: #c6c7ce; }
 .edit-board .cap:disabled span { background: #2b2c30; }
 .edit-board .cap[aria-pressed=true] span {
   background: var(--left);
@@ -54,7 +56,8 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .edit-board .blank small { color: #ffd379; }
 .edit-board .cap b { font-size: min(max(13px,.31em), 58cqh, 120cqw / var(--letters)); }
 .edit-board .cap.blank b { font-size: min(max(11px,.26em), 58cqh, 120cqw / var(--letters)); }
-.edit-board .cap small { margin-top: 0; font-size: max(10px,.19em); }
+.edit-board .cap small { display: block; margin-top: 0; font-size: max(10px,.19em); }
+@container cap (height < 26px) { .edit-board .cap small { display: none; } }
 .board-summary { margin: 6px 0 10px; color: #bdc0ca; min-height: 34px; }
 .board-summary button { color: var(--gold); }
 .apply-keyboard { border-top: 1px solid #44464a; padding-top: 14px; }
@@ -69,7 +72,7 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   .editor { font-size: 13px; }
   .edit-toolbar .plain { padding-inline: 8px; }
   .edit-toolbar > .row:last-child { margin-left: auto; }
-  .instructions { flex-wrap: wrap; gap: 6px; }
+  .instructions { flex-wrap: wrap; gap: 6px; min-height: 84px; align-content: center; }
   .instructions span { flex-basis: 100%; order: 1; }
   .board-summary { margin-block: 10px; }
   .apply-keyboard { padding-top: 4px; }

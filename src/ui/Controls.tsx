@@ -48,7 +48,7 @@ function KeyboardSettings({ player, open, unmapped }: HeaderProps) {
   const mapping = player.layer === null ? presetFor(player.preset).short : 'Layer ' + player.layer
   return <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
     title="Keyboard settings · active mapping in keysong">
-    <Keyboard/>{mapping}
+    <Keyboard/><div><b>Keyboard</b>{mapping}</div>
     {unmapped && <strong className="unmapped" role="status">
       <kbd>{unmapped}</kbd> is unassigned in {mapping}. <u>Check keys</u>
     </strong>}

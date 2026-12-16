@@ -21,7 +21,7 @@ function cue(player: Player, open: Open) {
   const { mode, session } = player
   if (mode === 'free') {
     const pitches = Array.from(player.held.values(), h => pitchName(h.key.pitch))
-    return pitches.join('  ·  ') || 'Play any key'
+    return pitches.join('  ·  ') || 'Play a gold key'
   }
   if (session.finished) return <>{completion(player)}<button onClick={() => open('songs')}>Choose another song</button></>
   if (!session.chords.length || player.missingPart) {

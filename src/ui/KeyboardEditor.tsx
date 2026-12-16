@@ -49,7 +49,7 @@ function NoteSelect({ item, assign }: { item: BoundKey, assign: Remap['assign'] 
 function Instructions({ remap }: { remap: Remap }) {
   const { mode, selected, message, assign, clear } = remap
   const notes = mode === 'notes'
-  const start = notes ? 'Choose two keys to move or swap their notes.' : 'Choose a position, then press the key your keyboard sends.'
+  const start = notes ? 'Choose two keys to move or swap notes. Gold keys play notes.' : 'Choose a position, then press the key your keyboard sends.'
   const next = notes ? 'Click or press the other key, or choose a note.' : 'Press the key to bind, or click another position to swap.'
   return <div className="row instructions">
     {selected && <strong>{selected.label}</strong>}
@@ -91,7 +91,7 @@ export function KeyboardEditor({ player, close }: PanelProps) {
   const remap = useRemap(keys, next => draft.change({ ...draft.choice, keys: next }))
   if (firmware) return <LayoutPicker current={keys} back={() => show(false)}
     load={layer => { draft.load(layer); show(false); remap.clear('Layer loaded. Review the keys, then apply.') }}/>
-  return <div className="editor" onKeyDown={e => { if (e.key === 'Tab') remap.clear() }}>
+  return <div className="editor">
     <PresetList current={preset} pick={id => { remap.clear(); draft.pick(id) }}/>
     <Toolbar {...{ draft, remap }}/>
     <Instructions remap={remap}/>

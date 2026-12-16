@@ -82,6 +82,15 @@ header { min-height: clamp(76px,10vh,106px); }
   min-height: 44px; color: #d6d7db; font-size: 11px; gap: 1px; border-radius: 8px; }
 .keymap:hover { background: var(--line); color: var(--cream); }
 .keymap { position: relative; }
+.keymap b { display: none; }
+@media (min-width: 871px) {
+  header { grid-template-columns: 1fr minmax(0,.8fr) 1fr; }
+  .sound { gap: clamp(6px,.8vw,16px); }
+  .keymap { display: flex; align-items: center; padding: 4px 10px; gap: 9px; font-size: 12px;
+    border: 1px solid #48494e; background: #2d2e32; text-align: left; color: var(--muted); }
+  .keymap b { display: block; color: var(--cream); font-size: 14px; font-weight: 600; }
+  .keymap > svg { color: var(--cream); }
+}
 .unmapped {
   position: absolute;
   z-index: 2;
