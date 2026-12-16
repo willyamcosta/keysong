@@ -78,3 +78,10 @@
   .catalog { overflow: visible; }
   .song-picker .panel-body > * { flex: none; }
 }
+.collection { gap: 12px; margin: 4px 4px 8px; }
+.collection select { padding: 7px 9px; font-size: 14px; flex: none; }
+.collection small { font-size: 13px; color: #c1c2c9; }
+@media (max-width: 420px) {
+  .collection { gap: 8px; }
+  .collection small { font-size: 12px; }
+}

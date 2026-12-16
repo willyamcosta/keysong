@@ -1,5 +1,6 @@
 import { get, set, values, del, createStore } from 'idb-keyval'
 import type { Hands } from './arrange'
+import { matchingPicks } from './collections'
 import { parseSong } from './midi'
 import repertoire from '../repertoire.json'
 import { searchOrigin } from '../../config/practice.json'
@@ -53,9 +54,12 @@ export async function findSongs(query: string, signal: AbortSignal): Promise<Ent
   url.search = new URLSearchParams({ q: query, page: '0' }).toString()
   const response = await request(url.href, signal)
   const { result } = await response.json() as { result: { results: Result[] } }
-  return result.results.filter(hit => hit.downloadUrl.startsWith('/uploads/')).map(hit => ({
+  const online = result.results.filter(hit => hit.downloadUrl.startsWith('/uploads/')).map(hit => ({
     title: hit.name.replace(/\.midi?$/i, ''), composer: 'From BitMidi', file: searchOrigin + hit.downloadUrl
   }))
+  const picks = matchingPicks(query)
+  const known = new Set(picks.map(pick => pick.file))
+  return [...picks, ...online.filter(entry => !known.has(entry.file))]
 }
 
 export async function openSong(entry: Entry, signal: AbortSignal) {

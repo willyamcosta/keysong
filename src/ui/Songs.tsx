@@ -6,11 +6,9 @@ import repertoire from '../repertoire.json'
 import type { PanelProps } from './Panels'
 import { hands, iconButton } from './Controls'
 import type { Hands } from '../music/arrange'
-import discover from '../discover.json'
-import { searchOrigin } from '../../config/practice.json'
+import { collections } from '../music/collections'
 import './songs.css'
 
-const featured = discover.map(entry => ({ ...entry, file: searchOrigin + entry.file }))
 type Shelf = 'Discover' | 'My library' | 'Included'
 
 function useLibrary() {
@@ -48,7 +46,7 @@ function SearchBox({ onSearch, clear }: { onSearch: (query: string) => void, cle
     if (query.trim()) onSearch(query.trim())
   }
   return <form className="row search" onSubmit={submit}>
-    <input type="search" aria-label="Search BitMidi" placeholder="Song or artist on BitMidi" value={query}
+    <input type="search" aria-label="Search BitMidi" placeholder="Song or artist" value={query}
       onChange={e => { setQuery(e.target.value); clear() }}/>
     <button className="primary row" aria-label="Search" disabled={!query.trim()}><Search/><span>Search</span></button>
   </form>
@@ -119,11 +117,25 @@ function useCatalog(props: LibraryProps, part: Hands) {
 
 type Catalog = ReturnType<typeof useCatalog>
 
+type Collection = typeof collections[number]
+
+function CollectionPicker({ selection, change }: { selection: Collection, change: (value: Collection) => void }) {
+  return <div className="collection row">
+    <select aria-label="Song collection" value={selection.name}
+      onChange={e => change(collections[e.target.selectedIndex]!)}>
+      {collections.map(group => <option key={group.name}>{group.name}</option>)}
+    </select>
+    <small>BitMidi · Saves to My library when opened</small>
+  </div>
+}
+
 function Picks({ current, songs, choose }: Catalog) {
+  const active = collections.find(group => group.songs.some(entry => entry.file === current))
+  const [selection, change] = useState(active ?? collections[0]!)
   return <>
-    <p>From BitMidi · Open a song to save it in your library.</p>
+    <CollectionPicker {...{ selection, change }}/>
     <div className="picks">
-      {featured.map(entry => <button className="pick row" key={entry.file}
+      {selection.songs.map(entry => <button className="pick row" key={entry.file}
         onClick={() => choose(songs.find(s => s.file === entry.file) ?? entry)}>
         <span className="record" aria-hidden/>
         <span><strong>{entry.title}</strong><small>{entry.composer} · {entry.length}</small></span>

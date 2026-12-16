@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { openSong, rememberSong, restorePart, restoreSong } from '../src/music/library'
+import { findSongs, openSong, rememberSong, restorePart, restoreSong } from '../src/music/library'
 import { set, get } from 'idb-keyval'
 
 vi.mock('idb-keyval', () => ({ createStore: () => 'music', set: vi.fn(), get: vi.fn() }))
@@ -44,5 +44,23 @@ it('remembers a practiced hand without restoring a listen-only session', () => {
   expect(restorePart()).toBe('left')
   rememberSong('song', 'listen')
   expect(restorePart()).toBe('right')
+  vi.unstubAllGlobals()
+})
+
+it('finds curated artists even when BitMidi only lists a genre or title', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ result: { results: [] } })))
+  const hits = await findSongs('WoWaKa', new AbortController().signal)
+  expect(hits.map(hit => hit.title)).toContain('Rolling Girl')
+  vi.unstubAllGlobals()
+})
+
+it('combines the two catalogs without duplicating the same arrangement', async () => {
+  const results = [
+    { name: 'Vocaloid - Melt.mid', downloadUrl: '/uploads/108293.mid' },
+    { name: 'Another version.mid', downloadUrl: '/uploads/345.mid' }
+  ]
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ result: { results } })))
+  const hits = await findSongs('melt', new AbortController().signal)
+  expect(hits.map(hit => hit.title)).toEqual(['Melt', 'Another version'])
   vi.unstubAllGlobals()
 })
