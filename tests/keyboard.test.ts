@@ -53,3 +53,16 @@ it('leaves dialogs, composition and browser commands alone', () => {
     expect(player.down).not.toHaveBeenCalled()
   }
 })
+
+it('reports an unbound printable key once, then clears the hint on a mapped press', () => {
+  const { player } = input()
+  const hint = vi.fn()
+  const { down } = keyboardEvents(player, false, hint)
+  down(event('Quote', "'"))
+  down(event('Quote', "'", { repeat: true }))
+  down(event('Space', ' '))
+  down(event('Quote', "'", { ctrlKey: true }))
+  down(event('KeyQ', 'q'))
+  expect(hint.mock.calls).toEqual([["'"], ['']])
+  expect(player.down).toHaveBeenCalledOnce()
+})

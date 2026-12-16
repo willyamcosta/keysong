@@ -31,10 +31,10 @@ function App({ player }: { player: Player }) {
   const [view, change] = useState<View>('falling')
   const { panel, file, open, close, drop } = usePanels(player)
   useSyncExternalStore(player.subscribe, player.snapshot)
-  useKeyboard(player, !!panel)
+  const unmapped = useKeyboard(player, !!panel)
   useEffect(() => rememberSong(player.song.id, player.hands), [player.song.id, player.hands])
   return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={drop}>
-    <Header {...{ player, open }}/>
+    <Header {...{ player, open, unmapped }}/>
     {player.mode !== 'free' && <Timeline player={player}/>}
     <Stage {...{ player, view, open }}/>
     {player.mode === 'timed' && <Score player={player}/>}

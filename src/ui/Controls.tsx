@@ -41,14 +41,20 @@ export function Volume({ player }: { player: Player }) {
   </div>
 }
 
-function KeyboardSettings({ player, open }: Controls) {
+type HeaderProps = Controls & { unmapped: string }
+
+function KeyboardSettings({ player, open, unmapped }: HeaderProps) {
+  const mapping = player.layer === null ? 'QWERTY' : 'Layer ' + player.layer
   return <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
     title="Keyboard settings · active mapping in keysong">
-    <Keyboard/>{player.layer === null ? 'QWERTY' : 'Layer ' + player.layer}
+    <Keyboard/>{mapping}
+    {unmapped && <strong className="unmapped" role="status">
+      <kbd>{unmapped}</kbd> is unassigned in {mapping}. <u>Check keys</u>
+    </strong>}
   </button>
 }
 
-export function Header({ player, open }: Controls) {
+export function Header({ player, open, unmapped }: HeaderProps) {
   const { song, voice } = player
   const sound = voice === 'midi' ? 'Track sounds' : choices.find(c => c.value === voice)?.label
   return <header>
@@ -64,7 +70,7 @@ export function Header({ player, open }: Controls) {
         <Piano/><span>{sound}</span><ChevronDown className="chevron"/>
       </button>
       <Volume player={player}/>
-      <KeyboardSettings {...{ player, open }}/>
+      <KeyboardSettings {...{ player, open, unmapped }}/>
     </div>
   </header>
 }
