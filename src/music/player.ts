@@ -11,6 +11,7 @@ import config from '../../config/practice.json'
 export type Voice = Instrument | 'midi'
 type Input = 'keyboard' | 'button' | number
 type Held = { key: NoteKey, sources: Set<Input>, target?: Target, rejected?: boolean, release?: () => void }
+const sessionFields = ['mode', 'hands', 'roles', 'keys'] as const
 
 function sameFinger(a: NoteKey, b: NoteKey) {
   if (a.hand !== b.hand) return false
@@ -100,11 +101,13 @@ export class Player {
   configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'layer' | 'programs' | 'voice'>>, keepTime = false) {
     const previous = this.session
     if (previous) this.pause()
+    const reuse = keepTime && previous && sessionFields.every(key => changes[key] === undefined || changes[key] === this[key])
     Object.assign(this, changes)
+    this.loadSounds()
+    if (reuse) return this.update()
     const { chords, assisted } = arrange(this.song.notes, this.roles, this.hands, this.keys)
     this.assisted = assisted
     this.missingPart = this.hands !== 'listen' && !chords.some(chord => chord.targets.length)
-    this.loadSounds()
     this.session = new Session(chords, this.song.duration, this.mode, (tone, delay, duration) => {
       this.audio.start(tone.pitch, this.instruments[tone.track], tone.velocity, delay, duration)
     })

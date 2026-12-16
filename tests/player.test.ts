@@ -327,3 +327,19 @@ it('uses the split track program for either hand in Free play with track sounds'
     expect(events.start).toHaveBeenLastCalledWith(pitch, 11)
   }
 })
+
+it('keeps the real-time score and next beat when changing instruments or reselecting the current hand', () => {
+  const { player, first } = melody([60, 63])
+  player.configure({ mode: 'timed' })
+  player.session.start(0)
+  player.session.press(first.code)
+  expect(player.session.index).toBe(1)
+  player.configure({ voice: 11 }, true)
+  player.configure({ voice: 'midi', programs: [24, 'drums'] }, true)
+  player.configure({ hands: player.hands }, true)
+  expect(player.session.score).toMatchObject({ count: 1, hits: 1, points: 100 })
+  expect(player.session.index).toBe(1)
+  expect(events.load).toHaveBeenLastCalledWith([24, 'drums'])
+  player.configure({ hands: 'left' }, true)
+  expect(player.session.score.count).toBe(0)
+})
