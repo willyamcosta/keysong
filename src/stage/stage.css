@@ -155,7 +155,7 @@
 .symbol { fill: currentColor; font: 48px Bravura; }
 .notation-key { fill: currentColor; font: 600 18px var(--mono); }
 .staff .left, .staff .right { color: var(--hand); }
-@media (max-width: 580px) {
+@media (max-width: 580px),(max-height: 540px) {
   .stage { --gap: 1px; }
   .cap small { display: none; }
   .cap b { font-size: max(13px,.42em); }
@@ -168,6 +168,10 @@
   background: color-mix(in srgb, var(--hand) 8%, transparent);
   box-shadow: none;
   opacity: .7;
+}
+@media (max-height: 580px) and (min-width: 600px) {
+  .stage { --unit: max(24px,7.6dvh); }
+  .prompt { margin: 1vh 0; min-height: 26px; font-size: 14px; }
 }
 .staff { overflow: hidden; }
 .staff .ghost { color: #a5abb4; }

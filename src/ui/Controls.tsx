@@ -5,6 +5,7 @@ import {
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import type { Player } from '../music/player'
 import type { View } from '../stage/Stage'
+import { volume as initialVolume } from '../../config/practice.json'
 import { choices } from '../audio'
 
 export type Panel = 'songs' | 'sound' | 'keyboard' | 'tracks' | 'mode' | 'hands' | 'speed'
@@ -23,8 +24,8 @@ export function iconButton(title: string, action: () => void, child: ReactNode, 
   return <button type="button" className={style} title={title} aria-label={title} onClick={action}>{child}</button>
 }
 
-function Volume({ player }: { player: Player }) {
-  const last = useRef(player.volume)
+export function Volume({ player }: { player: Player }) {
+  const last = useRef(player.volume || initialVolume)
   const { volume } = player
   const toggle = () => {
     if (volume > 0) last.current = volume
@@ -109,13 +110,15 @@ export function Footer({ player, open, view, change }: FooterProps) {
   const song = mode !== 'free'
   return <footer>
     <div className="row practice">
-      <button className="pill" aria-label="Practice mode" onClick={() => open('mode')}><Icon/>{label}<ChevronDown className="chevron"/></button>
+      <button className="pill" aria-label="Practice mode" onClick={() => open('mode')}><Icon/><span>{label}</span><span className="short">{mode === 'tap' ? 'Tap' : label}</span><ChevronDown className="chevron"/></button>
       {song && <button className="plain" aria-label="Speed" onClick={() => open('speed')}><Gauge/>{session.speed * 100}%</button>}
-      {song && iconButton('Tracks', () => open('tracks'), <SlidersHorizontal/>)}
+      {song && <button className="plain tracks" title="Tracks" aria-label="Tracks" onClick={() => open('tracks')}>
+        <SlidersHorizontal/><span>Tracks</span>
+      </button>}
     </div>
     {song && <Transport player={player}/>}
     <div className="row options">
-      {song && <button aria-label="Hands" className="plain" onClick={() => open('hands')}><Hand/><span>{hands[player.hands]}</span><ChevronDown className="chevron"/></button>}
+      {song && <button aria-label="Hands" className="plain" onClick={() => open('hands')}><Hand/><span>{hands[player.hands]}</span><span className="short">{hands[player.hands].split(' ')[0]}</span><ChevronDown className="chevron"/></button>}
       {song && <Views view={view} change={change}/>}
     </div>
   </footer>

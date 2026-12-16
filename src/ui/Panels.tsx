@@ -5,7 +5,7 @@ import type { Player } from '../music/player'
 import { defaults, readBindings } from '../music/bindings'
 import { readLayout } from '../vial/import'
 import { MusicLayer } from './MusicLayer'
-import { hands, iconButton, modes, type Panel } from './Controls'
+import { Volume, hands, iconButton, modes, type Panel } from './Controls'
 import { speedOptions } from '../../config/practice.json'
 import type { Role } from '../music/midi'
 import './panels.css'
@@ -68,6 +68,7 @@ function HandList({ player, close }: PanelProps) {
 
 function SoundList({ player, close }: PanelProps) {
   return <>
+    <Volume player={player}/>
     {choices.map(({ value, label }) => <Choice active={player.voice === value} key={value}
       click={() => { player.configure({ voice: value }, true); close() }}>{label}</Choice>)}
     <Choice active={player.voice === 'midi'} detail="Use the General MIDI sounds selected in Tracks."
