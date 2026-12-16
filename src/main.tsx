@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
-import { restoreSong, restorePart, rememberSong } from './music/library'
+import { restoreSong, restorePart, wasFreePlay } from './music/library'
+import { restorePractice, watchPractice } from './music/practiceState'
 import { Player } from './music/player'
 import { restoreBindings } from './music/savedBindings'
 import '@fontsource-variable/dm-sans'
@@ -14,7 +15,7 @@ import { Songs } from './ui/Songs'
 import { useKeyboard } from './ui/keyboard'
 
 function usePanels(player: Player) {
-  const [panel, setPanel] = useState<Panel | undefined>(player.song.id ? undefined : 'songs')
+  const [panel, setPanel] = useState<Panel | undefined>(() => player.song.id || wasFreePlay() ? undefined : 'songs')
   const [file, setFile] = useState<File>()
   const open = (name: Panel) => { player.pause(); setPanel(name) }
   const close = () => { setPanel(undefined); setFile(undefined) }
@@ -27,12 +28,13 @@ function usePanels(player: Player) {
   return { panel, file, open, close, drop }
 }
 
-function App({ player }: { player: Player }) {
-  const [view, change] = useState<View>('falling')
+function App({ player, initialView }: { player: Player, initialView: View }) {
+  const [view, change] = useState(initialView)
   const { panel, file, open, close, drop } = usePanels(player)
   useSyncExternalStore(player.subscribe, player.snapshot)
   const unmapped = useKeyboard(player, !!panel)
-  useEffect(() => rememberSong(player.song.id, player.hands), [player.song.id, player.hands])
+  const practicing = !!player.song.id || panel !== 'songs'
+  useEffect(() => practicing ? watchPractice(player, view) : undefined, [player, practicing, view])
   return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={drop}>
     <Header {...{ player, open, unmapped }}/>
     {player.mode !== 'free' && <Timeline player={player}/>}
@@ -49,5 +51,5 @@ restoreSong().then(song => {
   const player = new Player(song, restorePart())
   const mapping = restoreBindings()
   if (mapping) player.setKeyboard(mapping)
-  root.render(<App player={player}/>)
+  root.render(<App player={player} initialView={restorePractice(player)}/>)
 })
