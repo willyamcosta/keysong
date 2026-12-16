@@ -1,11 +1,11 @@
-import { height, width, pitchName } from '../music/board'
+import { useMemo, type CSSProperties } from 'react'
+import { boardSize, pitchName } from '../music/board'
 import type { Open } from '../ui/Controls'
 import type { Player } from '../music/player'
 import { LearnCue } from './LearnCue'
 import { Keyboard } from './Keyboard'
 import { Falling } from './Falling'
 import { Staff } from './Staff'
-import type { CSSProperties } from 'react'
 import './stage.css'
 
 export type View = 'falling' | 'staff' | 'keyboard'
@@ -41,12 +41,13 @@ function completion({ session, mode }: Player) {
 }
 
 export function Stage({ player, view, open }: { player: Player, view: View, open: Open }) {
-  const { session, status } = player
+  const { session, status, keys } = player
+  const { width, height } = useMemo(() => boardSize(keys), [keys])
   const display = player.mode === 'free' ? 'keyboard' : view
   const style = { '--rows': height, '--cols': width } as CSSProperties
   return <main className={`stage ${display}-view`} style={style}>
     <div className="deck">
-      {display === 'falling' && <Falling session={session}/>}
+      {display === 'falling' && <Falling session={session} keys={keys}/>}
       {display === 'staff' && <Staff session={session} bpm={player.song.bpm}/>}
       <Keyboard player={player} />
     </div>

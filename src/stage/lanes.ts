@@ -1,19 +1,34 @@
 import { barGap, barHeight, fallSeconds, minimumFallRate } from '../../config/practice.json'
 import type { Chord, Target } from '../music/arrange'
+import { isNote, type BoundKey } from '../music/board'
 import { lowerBound, type Session } from '../music/session'
 import { positionAt } from './position'
 
 export type Beat = { time: number, notes: Target[] }
 
+function laneX(key: BoundKey) {
+  return key.lane ?? key.x
+}
+
+export function laneColumns(keys: BoundKey[]) {
+  const starts = [...new Set(keys.filter(isNote).map(laneX))]
+  return starts.sort((a, b) => a - b).map(x => {
+    // Inactive keys above the note rows also obstruct a falling bar.
+    const column = keys.filter(k => k.x < x + 1 && k.x + (k.w ?? 1) > x)
+    return { x, y: Math.min(...column.map(k => k.y)) }
+  })
+}
+
 export function groupLanes(chords: Chord[]) {
   const lanes = new Map<number, Beat[]>()
   for (const { targets, ghosts } of chords) {
     for (const note of [...targets, ...ghosts]) {
-      const lane = lanes.get(note.key.x) ?? []
+      const x = laneX(note.key)
+      const lane = lanes.get(x) ?? []
       const last = lane.at(-1)
       if (last?.time === note.time) last.notes.push(note)
       else lane.push({ time: note.time, notes: [note] })
-      lanes.set(note.key.x, lane)
+      lanes.set(x, lane)
     }
   }
   return lanes

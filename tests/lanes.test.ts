@@ -62,3 +62,16 @@ it('projects only the visible bars and keeps their positions stable across a see
   session.seek(.065)
   expect(bars()).toEqual(before)
 })
+
+it('groups staggered rows by their configured lane while keeping separate physical keys', () => {
+  const keys = defaults.map(key => {
+    if (key.pitch === 60) return { ...key, x: 4.25, lane: 3.5 }
+    if (key.pitch === 61) return { ...key, x: 3.75, lane: 3.5 }
+    return key
+  })
+  const notes = [60, 61].map((pitch, time) => ({ time, duration: .2, pitch, velocity: .8, track: 0 }))
+  const { chords } = arrange(notes, ['right'], 'right', keys)
+  const lanes = groupLanes(chords)
+  expect([...lanes.keys()]).toEqual([3.5])
+  expect(lanes.get(3.5)?.map(beat => beat.notes[0]?.key.x)).toEqual([4.25, 3.75])
+})

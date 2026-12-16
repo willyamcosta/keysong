@@ -1,0 +1,43 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, it } from 'vitest'
+import { defaults } from '../src/music/bindings'
+import type { BoundKey } from '../src/music/board'
+import type { Player } from '../src/music/player'
+import { Session } from '../src/music/session'
+import { Stage } from '../src/stage/Stage'
+import { laneColumns } from '../src/stage/lanes'
+
+function stage(keys: BoundKey[]) {
+  const session = new Session([], 5, 'learn', () => {})
+  const player = {
+    keys, session, mode: 'learn', status: { state: 'ready' },
+    held: new Map(), lift: [], holdRemaining: () => 0
+  } as unknown as Player
+  return renderToStaticMarkup(createElement(Stage, { player, view: 'falling', open: () => {} }))
+}
+
+const switchKey = defaults[0]!
+
+it('renders the current board including non-playing wide and tall keys', () => {
+  const keys = [
+    { ...switchKey, slot: 0, x: 0, y: 0, w: 2, pitch: null, label: 'Shift', code: 'ShiftLeft' },
+    { ...switchKey, slot: 1, x: .25, y: 1, lane: 0 },
+    { ...switchKey, slot: 2, x: 2, y: 0, h: 2, pitch: null, label: '+', code: 'NumpadAdd' }
+  ]
+  const markup = stage(keys)
+  expect(markup).toContain('viewBox="0 0 3 2"')
+  expect(markup).toContain('>Shift<')
+  expect(markup).toContain('>+<')
+  expect(markup.match(/class="cap [^"]*" data-code=/g)).toHaveLength(1)
+  expect(markup.match(/class="lane"/g)).toHaveLength(1)
+  expect(markup).toContain('left:0%')
+  expect(laneColumns(keys)).toEqual([{ x: 0, y: 0 }])
+})
+
+it('follows the active layer exit and keeps unused split thumbs blank', () => {
+  const keys = defaults.map(key => key.thumb && key.hand === 'left' ? { ...key, exit: true, exitLayer: 1 } : key)
+  const markup = stage(keys)
+  expect(markup).toContain('return to layer 1')
+  expect(markup.match(/class="cap blank"/g)).toHaveLength(2)
+})

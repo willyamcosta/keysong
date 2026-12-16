@@ -1,11 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { groupLanes, layoutLane, placeBars, type Beat } from './lanes'
-import { height, width, board } from '../music/board'
+import { groupLanes, laneColumns, layoutLane, placeBars, type Beat } from './lanes'
+import { boardSize, type BoundKey } from '../music/board'
 import type { Session } from '../music/session'
-
-const columns = [...new Set(board.filter(k => !k.thumb).map(k => k.x))].map(x => ({
-  x, y: Math.min(...board.filter(k => k.x === x).map(k => k.y))
-}))
 
 function Bars({ beats, session }: { beats: Beat[], session: Session }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -19,14 +15,17 @@ function Bars({ beats, session }: { beats: Beat[], session: Session }) {
   return <div ref={ref} className="bars">
     {placeBars(lane, session).map(({ time, bottom, height, notes }) => {
       const { key, ghost } = notes[0]!
+      const label = notes.map(note => note.key.label).join(' ')
       return <div className={`bar ${key.hand}${ghost ? ' ghost' : ''}`} key={time} style={{ bottom, height }}>
-        <b>{notes.map(note => note.key.label).join(' ')}</b>
+        <b style={{ fontSize: `min(1em, ${135 / label.length}cqw)` }}>{label}</b>
       </div>
     })}
   </div>
 }
 
-export function Falling({ session }: { session: Session }) {
+export function Falling({ session, keys }: { session: Session, keys: BoundKey[] }) {
+  const { width, height } = useMemo(() => boardSize(keys), [keys])
+  const columns = useMemo(() => laneColumns(keys), [keys])
   const lanes = useMemo(() => groupLanes(session.chords), [session.chords])
   return <div className="falling" aria-hidden>
     {columns.map(({ x, y }, i) => <div className="lane" key={x} style={{
