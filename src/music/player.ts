@@ -4,6 +4,7 @@ import { defaults } from './bindings'
 import { isNote, type BoundKey, type NoteKey } from './board'
 import type { Role, Song } from './midi'
 import { Session, type Mode } from './session'
+import { audio } from '../audio/config'
 import config from '../../config/practice.json'
 
 export type Voice = Instrument | 'midi'
@@ -52,7 +53,7 @@ export class Player {
     this.song = song
     this.roles = song.parts.map(part => part.role)
     this.programs = song.parts.map(part => part.drums ? 'drums' : part.program)
-    this.configure({ hands: 'both' })
+    this.configure({})
   }
 
   configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'programs' | 'voice'>>, keepTime = false) {
@@ -72,7 +73,7 @@ export class Player {
 
   private loadSounds() {
     const voice = this.voice
-    this.instruments = this.programs.map(program => voice === 'midi' ? program : voice)
+    this.instruments = this.programs.map(program => voice === 'midi' || program === 'drums' ? program : voice)
     const active = this.instruments.filter((_, i) => this.roles[i] !== 'mute')
     void this.audio.load(active)
   }
@@ -95,7 +96,11 @@ export class Player {
     if (this.session.running && this.mode !== 'tap') return this.pause()
     void this.audio.resume()
     if (this.mode === 'tap') this.session.tap()
-    else this.session.start()
+    else {
+      const seconds = audio.countIn.ticks * 60 / (this.song.bpm * this.session.speed)
+      this.session.start(seconds)
+      if (this.session.time < 0) this.audio.countIn(-this.session.time / this.session.speed)
+    }
     this.animate()
     this.update()
   }
@@ -126,11 +131,11 @@ export class Player {
     if (!isNote(key) || this.held.has(key.code)) return
     const held: Held = { key }
     this.held.set(key.code, held)
-    if (this.mode === 'tap') return this.play()
+    if (this.mode === 'tap' || (this.mode === 'timed' && !this.session.running)) return this.play()
     const ready = this.audio.resume()
     const target = this.session.press(key.code)
     const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
-    this.startNote(held, voice, ready)
+    void this.startNote(held, voice, ready)
     this.animate()
     this.update()
   }

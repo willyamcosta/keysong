@@ -18,8 +18,8 @@ function cue(player: Player) {
   if (!session.chords.length) return 'All tracks muted'
   if (mode === 'tap') return 'Tap any note key to advance'
   if (mode === 'timed') {
-    if (!session.running) return 'Press play for a count-in'
-    if (session.time < 0) return 'Get ready'
+    if (!session.running) return 'Press play or a note key for a count-in'
+    if (session.time < 0) return 'Get ready · ' + Math.ceil(-session.time * player.song.bpm / 60)
     return session.score.grade || 'Play in time'
   }
   if (!session.next?.targets.length) return session.running ? 'Listening' : 'Press play to listen'

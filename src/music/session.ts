@@ -63,10 +63,10 @@ export class Session {
     this.pause()
   }
 
-  start() {
+  start(countIn = timing.countIn) {
     if (this.mode === 'free' || this.running) return
     if (this.finished) this.seek(0)
-    if (this.mode === 'timed' && this.time === 0) this.time = -timing.countIn * this.speed
+    if (this.mode === 'timed' && this.time === 0) this.time = -countIn * this.speed
     this.running = true
   }
 
