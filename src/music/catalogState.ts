@@ -1,7 +1,7 @@
 import { songSource } from './sources'
 import { providers, type Provider, type SearchPage } from './search'
 import type { Hands } from './arrange'
-import { collections, groupMatches, picks } from './collections'
+import { collections, groupMatches, matchingPicks, picks } from './collections'
 import type { Entry } from './library'
 
 const storage = 'keysong.catalog'
@@ -40,6 +40,14 @@ function validProviders(list?: Provider[]) {
     && list.every(source => providers.includes(source))
 }
 
+function upgradeBitMidiResult(result: Result): Result {
+  const next: Provider[] = result.more ? ['BitMidi'] : []
+  if (result.extras) return { ...result, next }
+  const saved = new Set(result.entries.map(entry => entry.file))
+  const featured = matchingPicks(result.query).filter(entry => !saved.has(entry.file))
+  return { ...result, next, entries: [...featured, ...result.entries] }
+}
+
 function validResult(result: Result | null) {
   if (!result || typeof result.query !== 'string' || !result.query.trim()) return null
   if (!Number.isSafeInteger(result.page) || result.page < 0) return null
@@ -48,7 +56,7 @@ function validResult(result: Result | null) {
   if (!validProviders(result.next) || !validProviders(result.unavailable)) return null
   if (result.next && result.more !== (result.next.length > 0)) return null
   if (!Array.isArray(result.entries) || !result.entries.every(validEntry)) return null
-  return result.next ? result : { ...result, next: result.more ? ['BitMidi' as const] : [] }
+  return result.next ? result : upgradeBitMidiResult(result)
 }
 
 export function readCatalog(song: string, hands: Hands): CatalogState {

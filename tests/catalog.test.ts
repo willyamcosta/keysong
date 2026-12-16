@@ -132,3 +132,15 @@ it('only continues BitMidi when reopening a search saved before additional provi
   saveCatalog({ ...readCatalog('', 'right'), query: 'old', result })
   expect(readCatalog('', 'right').result?.next).toEqual(['BitMidi'])
 })
+
+it('finds newly featured arrangements in a saved BitMidi-only search without losing its older hits', () => {
+  const query = 'Boku no Sensou'
+  const old = { ...first, title: 'Boku-tachi' }
+  const result = mergePage(query, false, { entries: [old], more: false })
+  saveCatalog({ ...readCatalog('', 'right'), query, result })
+  const restored = readCatalog('', 'right').result!
+  const { matches, partial } = groupMatches(query, restored.entries)
+  expect(matches.map(hit => hit.title)).toEqual([query])
+  expect(partial.map(hit => hit.file)).toEqual([old.file])
+  expect(restored.next).toEqual([])
+})
