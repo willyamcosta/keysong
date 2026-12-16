@@ -1,0 +1,7 @@
+{
+  "xivOrigin": "https://xivmidi.com",
+  "xivRoute": "/api/xivmidi",
+  "searchTimeoutMs": 9000,
+  "downloadTimeoutMs": 20000,
+  "maxQueryLength": 200
+}
