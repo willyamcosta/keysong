@@ -44,7 +44,7 @@ export function Header({ player, open, unmapped }: HeaderProps) {
   const sound = voice === 'midi' ? 'Track sounds' : choices.find(c => c.value === voice)?.label
   return <header>
     <div className="row brand">
-      <div className="wordmark"><img width="35" height="33" src="/mark.svg" alt=""/>keysong</div>
+      <div className="wordmark"><img width="35" height="33" src={import.meta.env.BASE_URL + 'mark.svg'} alt=""/>keysong</div>
       <button className="pill" onClick={() => open('songs')} aria-label="Songs"><LibraryBig/><span>Songs</span></button>
     </div>
     <button className="title" onClick={() => open('songs')} title={song.title}>

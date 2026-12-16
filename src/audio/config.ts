@@ -7,7 +7,7 @@ export const audio = {
   countIn: { ticks: 3, note: 37, velocity: 55 },
   compressor: { threshold: -9, knee: 8, ratio: 8, attack: 0.003, release: 0.18 },
   piano: {
-    baseUrl: '/audio/grand',
+    baseUrl: import.meta.env.BASE_URL + 'audio/grand',
     roots: [29, 35, 40, 45, 48, 52, 55, 59, 62, 65, 69, 72, 76, 79, 83, 89, 93, 100],
     release: 0.32,
     sustain: { enabled: true, start: 0.46, minLength: 0.135, maxLength: 0.255, probes: 90, stride: 6 },
@@ -19,7 +19,7 @@ export const audio = {
     roots: [24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 92, 96, 100],
   },
   drums: {
-    baseUrl: '/audio/drums',
+    baseUrl: import.meta.env.BASE_URL + 'audio/drums',
     firstKey: 35,
     samples: [
       'kick-alt', 'kick', 'stick-m', 'snare-m', 'clap', 'snare-h', 'tom-ll',

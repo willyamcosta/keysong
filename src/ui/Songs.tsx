@@ -1,5 +1,7 @@
-import { Check, ChevronRight, Search, Trash2, Upload, Hand, ArrowLeft, ChevronDown } from 'lucide-react'
+import { Check, ChevronRight, Search, Trash2, Upload, Hand, ArrowLeft, ChevronDown, Download, ExternalLink } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { songSource } from '../music/sources'
+import { externalSearch, manualDownload, staticSite } from '../music/staticSite'
 import { maxQueryLength } from '../../config/catalog.json'
 import type { Entry } from '../music/library'
 import repertoire from '../repertoire.json'
@@ -13,6 +15,19 @@ import './songs.css'
 
 type ListProps = { entries: Entry[], current: string, choose: (entry: Entry) => void, remove?: (entry: Entry) => void }
 
+type ActionProps = Pick<ListProps, 'choose' | 'current'> & { entry: Entry, featured?: boolean, children: ReactNode }
+
+function SongAction({ entry, choose, current, featured, children }: ActionProps) {
+  const style = featured ? 'pick row' : 'choice row'
+  const link = !entry.data && manualDownload(entry.file)
+  if (link) return <a className={style} href={link} rel="noreferrer" target="_blank"
+    aria-label={'Download ' + entry.title + ' from XIVMIDI'}>{children}<Download/></a>
+  return <button className={style} onClick={() => choose(entry)}>
+    {children}
+    {current === entry.file ? <Check/> : !featured && <ChevronRight/>}
+  </button>
+}
+
 function SongLabel({ entry }: { entry: Entry }) {
   const artist = entry.composer === 'My library' || entry.composer === 'From BitMidi' ? '' : entry.composer
   const credit = [artist, entry.arrangement, songSource(entry.file)].filter(Boolean).join(' · ')
@@ -21,11 +36,10 @@ function SongLabel({ entry }: { entry: Entry }) {
 
 function SongList({ entries, current, choose, remove }: ListProps) {
   return entries.map(entry => <div className="song row" key={entry.file}>
-    <button className="choice row" onClick={() => choose(entry)}>
+    <SongAction {...{ entry, choose, current }}>
       <SongLabel entry={entry}/>
       <SongCover file={entry.file}/>
-      {current === entry.file ? <Check/> : <ChevronRight/>}
-    </button>
+    </SongAction>
     {remove && iconButton(`Remove ${entry.title}`, () => remove(entry), <Trash2/>)}
   </div>)
 }
@@ -62,15 +76,17 @@ function CollectionPicker({ collection, change, search, pending }: Catalog) {
 
 function Picks({ current, collection, choose }: Catalog) {
   const selected = collections.find(group => group.name === collection)!
+  const download = selected.songs.some(entry => manualDownload(entry.file))
   return <>
+    {download && <p>Download a MIDI from XIVMIDI, then drop it here or choose Open MIDI.</p>}
     <div className="picks">
-      {selected.songs.map(entry => <button className="pick row" key={entry.file} onClick={() => choose(entry)}>
+      {selected.songs.map(entry => <SongAction featured key={entry.file} {...{ entry, choose, current }}>
         <SongCover file={entry.file}/>
         <span><strong>{entry.title}</strong><small>{entry.composer}<span className="length"> · {entry.length}</span></small></span>
-        {current === entry.file && <Check/>}
-      </button>)}
+      </SongAction>)}
     </div>
-    <p className="library-hint">Search BitMidi and XIVMIDI. Open a song to save it to My library.</p>
+    <p className="library-hint">{staticSite ? 'Search BitMidi and featured music.' : 'Search BitMidi and XIVMIDI.'}
+      {' '}Open a song to save it to My library.</p>
   </>
 }
 
@@ -96,6 +112,10 @@ function ResultHeader({ catalog, count }: { catalog: Catalog, count: number }) {
       <button className="row" aria-label={'Back to ' + shelf} onClick={() => change({})}><ArrowLeft/>Back</button>
       <span role="status">{count} {count === 1 ? 'match' : 'matches'}{catalog.query !== query && ' for “' + query + '”'}</span>
     </div>
+    {staticSite && <p className="external-search">
+      <a href={externalSearch(query)} rel="noreferrer" target="_blank">Search XIVMIDI <ExternalLink/></a>
+      Drop a downloaded file here or choose Open MIDI.
+    </p>}
     {!!unavailable?.length && <p role="alert" className="warning">
       {unavailable.join(' and ')} unavailable. Search again to retry.
     </p>}

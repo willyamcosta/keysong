@@ -45,7 +45,8 @@ export async function restoreSong() {
   } catch { return undefined }
 }
 
-async function request(url: string, signal: AbortSignal) {
+async function request(file: string, signal: AbortSignal) {
+  const url = file.startsWith('/songs/') ? import.meta.env.BASE_URL + file.slice(1) : file
   const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`Couldn’t load music (HTTP ${response.status}). Please try again.`)
   return response

@@ -35,6 +35,11 @@
 .pick strong { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
 .pick small { display: block; color: #c1c2c9; font-size: 13px; margin-top: 2px; }
 .pick svg { color: var(--gold); }
+.catalog a.row { text-decoration: none; color: inherit; }
+.catalog .lucide-download { margin-left: auto; color: var(--gold); width: 17px; }
+.catalog .external-search { margin-bottom: 12px; }
+.external-search a { color: var(--gold); margin-right: 8px; white-space: nowrap; }
+.external-search a svg { width: 14px; height: 14px; margin: 0; }
 .cover {
   flex: none;
   width: 58px;

@@ -2,6 +2,7 @@ import { searchOrigin } from '../../config/practice.json'
 import { searchTimeoutMs, xivRoute } from '../../config/catalog.json'
 import { groupMatches, matchingPicks } from './collections'
 import { songSource } from './sources'
+import { staticSite } from './staticSite'
 import type { Entry } from './library'
 
 type Hit = { name: string, downloadUrl: string }
@@ -63,7 +64,8 @@ export async function findPage(
 ) {
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(searchTimeoutMs)])
   const search = { BitMidi: bitMidi, XIVMIDI: xivMidi }
-  const results = await Promise.allSettled(sources.map(source => search[source](query, deadline, page)))
+  const active = staticSite ? sources.filter(source => source !== 'XIVMIDI') : sources
+  const results = await Promise.allSettled(active.map(source => search[source](query, deadline, page)))
   signal.throwIfAborted()
-  return combine(page === 0 ? query : '', saved, sources, results)
+  return combine(page === 0 ? query : '', saved, active, results)
 }
