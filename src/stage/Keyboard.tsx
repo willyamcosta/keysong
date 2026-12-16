@@ -26,9 +26,10 @@ function position(key: BoundKey): CSSProperties {
   return { left, top }
 }
 
-type CapProps = { note: BoundKey, player: Player, state: string, pressed: boolean, remaining: number }
+const actions = { target: 'Play now', upcoming: 'Upcoming', lift: 'Lift', rejected: 'Release', '': '' }
+type CapProps = { note: BoundKey, player: Player, state: keyof typeof actions, pressed: boolean, remaining: number }
 
-function capState(player: Player, key: BoundKey, targets: Set<number>, lift: Set<number>) {
+function capState(player: Player, key: BoundKey, targets: Set<number>, lift: Set<number>): CapProps['state'] {
   const held = player.held.get(key.code)
   if (held?.rejected) return 'rejected'
   if (lift.has(key.slot)) return 'lift'
@@ -50,7 +51,8 @@ const Cap = memo(function Cap({ note, player, state, pressed, remaining }: CapPr
     <span><strong>Exit</strong></span>
   </div>
   if (!isNote(note)) return <div className="cap blank" style={style} aria-hidden><span/></div>
-  const title = `${note.label} · ${pitchName(note.pitch)} · ${note.hand} ${note.finger}`
+  const action = pressed ? actions[state] || 'Held' : actions[state]
+  const title = [note.label, pitchName(note.pitch), note.hand + ' ' + note.finger, action].filter(Boolean).join(' · ')
   return <button className={`cap ${note.hand} ${state} ${pressed ? 'pressed' : ''}`} data-code={note.code}
     aria-label={title} title={title} aria-pressed={pressed} style={style}
     onPointerDown={e => {

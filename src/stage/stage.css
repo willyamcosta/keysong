@@ -87,6 +87,17 @@
 }
 .cap.target span::before { border: 2px solid #fff9; background: none; }
 .cap.target small { color: inherit; }
+.cap.target span::after, .cap.pressed span::after {
+  content: '';
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: .15em;
+  height: .12em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.cap.pressed span::after { height: .15em; border-radius: 50%; clip-path: none; }
 .cap.pressed span {
   transform: translateY(.035em) scale(.965);
   background: #fff1c8;

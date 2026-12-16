@@ -1,3 +1,6 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Keyboard } from '../src/stage/Keyboard'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Player } from '../src/music/player'
 import type { Song } from '../src/music/midi'
@@ -234,4 +237,19 @@ it('discards time spent waiting for a key even when no frames ran', () => {
   expect(player.session.time).toBe(1)
   frame(now + 25)
   expect(player.session.time).toBeCloseTo(1.025)
+})
+
+it('distinguishes the next cue, a key to play now, and a physical hold', () => {
+  const { player, first, second } = melody([60, 67])
+  const markup = () => renderToStaticMarkup(createElement(Keyboard, { player }))
+  const cap = (code: string) => markup().split('data-code="' + code + '"')[1]!.split('>')[0]!
+  expect(cap(first.code)).toContain('Play now')
+  expect(cap(first.code)).toContain('aria-pressed="false"')
+  player.down(first)
+  expect(cap(first.code)).toContain('Held')
+  expect(cap(first.code)).toContain('aria-pressed="true"')
+  expect(cap(second.code)).toContain('Upcoming')
+  expect(cap(second.code)).toContain('aria-pressed="false"')
+  player.up(first.code)
+  expect(cap(first.code)).not.toContain('Held')
 })
