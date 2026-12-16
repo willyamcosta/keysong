@@ -42,12 +42,16 @@ function Level({ player, percent, last }: LevelProps) {
   </>
 }
 
-export function Volume({ player }: { player: Player }) {
-  const { open, setOpen, trigger, anchor } = useVolumeMenu()
-  const id = useId()
+function useLastVolume(player: Player) {
   const [initial] = useState(() => player.volume || restoreVolume())
   const last = useRef(initial)
-  const percent = Math.round(player.volume * 100)
+  return last
+}
+
+export function Volume({ player }: { player: Player }) {
+  const { open, setOpen, trigger, anchor } = useVolumeMenu()
+  const last = useLastVolume(player)
+  const id = useId(), percent = Math.round(player.volume * 100)
   function handleKey(event: KeyboardEvent) {
     if (open || event.key === ' ' || event.key === 'Enter') event.stopPropagation()
     if (event.key !== 'Escape' || !open) return

@@ -28,6 +28,15 @@ export function keyboardEvents(player: Instrument, blocked: boolean, hint?: (lab
   return { up, blur, down }
 }
 
+function listen({ down, up, blur }: ReturnType<typeof keyboardEvents>) {
+  const controller = new AbortController()
+  const { signal } = controller
+  window.addEventListener('keydown', down, { signal })
+  window.addEventListener('keyup', up, { signal })
+  window.addEventListener('blur', blur, { signal })
+  return controller
+}
+
 export function useKeyboard(player: Player, blocked: boolean) {
   const [unmapped, setUnmapped] = useState('')
   useEffect(() => {
@@ -37,16 +46,11 @@ export function useKeyboard(player: Player, blocked: boolean) {
       setUnmapped(label)
       if (label) timer = window.setTimeout(() => setUnmapped(''), mappingHintSeconds * 1000)
     }
-    const { up, blur, down } = keyboardEvents(player, blocked, hint)
     if (blocked) hint('')
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    window.addEventListener('blur', blur)
+    const controller = listen(keyboardEvents(player, blocked, hint))
     return () => {
       clearTimeout(timer)
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-      window.removeEventListener('blur', blur)
+      controller.abort()
     }
   }, [player, blocked])
   return unmapped
