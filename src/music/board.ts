@@ -1,8 +1,8 @@
-import qmk from '../../config/keyboard.json'
 import rules from '../../config/instrument.json'
 import overrides from '../../config/finger-overrides.json'
+import { geometry, type Hand } from './geometry'
 
-export type Hand = 'left' | 'right'
+export type { Hand }
 export type Binding = { label: string, code: string }
 export type Key = {
   slot: number
@@ -16,29 +16,23 @@ export type Key = {
 export type BoundKey = Key & Binding
 export type NoteKey = BoundKey & { pitch: number }
 
-const layout = qmk.layouts.LAYOUT_split_3x5_2.layout
-const matrix = qmk.matrix_pins.direct
-const rows = matrix.length
-const cols = matrix[0]!.length
-
-export function buildBoard(fingers: Record<string, string> = overrides, tuning = rules): Key[] {
-  return layout.map(({ x, y, matrix }) => {
-    const [row, col] = matrix as [number, number]
-    const slot = row * cols + col
-    const right = row >= rows
-    const names = right ? tuning.rightColumns : tuning.leftColumns
-    const thumb = row % rows === rows - 1
-    const finger = fingers[slot] ?? (thumb ? 'thumb' : names[col])
-    if (!finger) throw new Error(`Missing finger for slot ${slot}`)
-    const columnPitch = tuning.lowestPitch + (right ? cols + col : col) * tuning.columnStep
-    const height = rows - 2 - row % rows
-    const pitch = thumb ? null : columnPitch + height * tuning.rowStep
-    return { slot, x, y, hand: right ? 'right' : 'left', finger, pitch, thumb }
-  })
+export function buildBoard(fingers: Record<string, string> = overrides, tuning = rules, layout = geometry): Key[] {
+  const columns = [...tuning.leftColumns, ...tuning.rightColumns]
+  const notes = layout.rows.flatMap((row, index) => row.map((key, col) => {
+    const finger = fingers[key.slot] ?? columns[col]
+    if (!finger) throw new Error(`Missing finger for slot ${key.slot}`)
+    const height = layout.rows.length - 1 - index
+    const pitch = tuning.lowestPitch + col * tuning.columnStep + height * tuning.rowStep
+    return { ...key, finger, pitch, thumb: false }
+  }))
+  const thumbs = layout.thumbKeys.map(key => ({
+    ...key, finger: fingers[key.slot] ?? 'thumb', pitch: null, thumb: true
+  }))
+  return [...notes, ...thumbs]
 }
 
 export const board = buildBoard()
-export const slots = board.map(key => key.slot)
+export const { slots } = geometry
 export const width = 1 + Math.max(...board.map(key => key.x))
 export const height = 1 + Math.max(...board.map(key => key.y))
 
