@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, ChevronRight, FileMusic, Search, Trash2, Upload, Hand } from 'lucide-react'
+import { Check, ChevronRight, Search, Trash2, Upload, Hand } from 'lucide-react'
 import { findSongs, importSong, openSong, removeSong, savedSongs, type Entry } from '../music/library'
 import type { Song } from '../music/midi'
 import repertoire from '../repertoire.json'
@@ -7,6 +7,7 @@ import type { PanelProps } from './Panels'
 import { hands, iconButton } from './Controls'
 import type { Hands } from '../music/arrange'
 import { collections } from '../music/collections'
+import { SongCover } from './SongCover'
 import './songs.css'
 
 type Shelf = 'Discover' | 'My library' | 'Included'
@@ -32,7 +33,7 @@ type ListProps = { entries: Entry[], current: string, choose: (entry: Entry) => 
 function SongList({ entries, current, choose, remove }: ListProps) {
   return entries.map(entry => <div className="song row" key={entry.file}>
     <button className="choice row" onClick={() => choose(entry)}>
-      <FileMusic/><div><strong>{entry.title}</strong>{entry.composer !== 'My library' && <small>{entry.composer}</small>}</div>
+      <SongCover file={entry.file}/><div><strong>{entry.title}</strong>{entry.composer !== 'My library' && <small>{entry.composer}</small>}</div>
       {current === entry.file ? <Check/> : <ChevronRight/>}
     </button>
     {remove && iconButton(`Remove ${entry.title}`, () => remove(entry), <Trash2/>)}
@@ -137,7 +138,7 @@ function Picks({ current, songs, choose }: Catalog) {
     <div className="picks">
       {selection.songs.map(entry => <button className="pick row" key={entry.file}
         onClick={() => choose(songs.find(s => s.file === entry.file) ?? entry)}>
-        <span className="record" aria-hidden/>
+        <SongCover file={entry.file}/>
         <span><strong>{entry.title}</strong><small>{entry.composer} · {entry.length}</small></span>
         {current === entry.file && <Check/>}
       </button>)}
