@@ -1,8 +1,7 @@
-import type { PresetId } from './presets'
+import { initialPreset, presetFor, type PresetId } from './presets'
 import type { KeyboardChoice } from './savedBindings'
 import { AudioEngine, type AudioStatus, type Instrument } from '../audio'
 import { arrange, type Hands, type Target } from './arrange'
-import { defaults } from './bindings'
 import { isNote, type BoundKey, type NoteKey } from './board'
 import type { Role, Song } from './midi'
 import { Session, type Mode } from './session'
@@ -33,8 +32,8 @@ export class Player {
   status: AudioStatus = { state: 'loading', message: 'Loading samples…' }
   song: Song
   private keyboards = new Map<PresetId, KeyboardChoice>()
-  preset: PresetId = 'ferris'
-  keys = defaults
+  preset: PresetId = initialPreset.id
+  keys = initialPreset.keys
   layer: number | null = null
   hands: Hands = 'both'
   mode: Mode = 'learn'
@@ -71,6 +70,11 @@ export class Player {
     this.programs = song.parts.map(part => part.drums ? 'drums' : part.program)
     const mode = this.mode === 'free' ? 'learn' : this.mode
     this.configure({ mode: song.id ? mode : 'free', hands })
+  }
+
+  get keyboardName() {
+    const board = presetFor(this.preset).short
+    return this.layer === null ? board : board + ' · L' + this.layer
   }
 
   keyboardFor(preset: PresetId) {

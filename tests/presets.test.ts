@@ -10,6 +10,7 @@ function overlaps(a: BoundKey, b: BoundKey) {
 
 it('offers Ferris plus distinct notebook, full, TKL, 75% and 60% layouts', () => {
   expect(presetFor('ferris').keys).toBe(defaults)
+  expect(presets[0]!.id).toBe('notebook')
   expect(presetFor('full').keys).toHaveLength(104)
   expect(presetFor('tkl').keys).toHaveLength(87)
   expect(presetFor('75').keys).toHaveLength(84)
@@ -19,7 +20,7 @@ it('offers Ferris plus distinct notebook, full, TKL, 75% and 60% layouts', () =>
 })
 
 it('keeps all pitches in their familiar finger columns despite ANSI row stagger', () => {
-  for (const { keys } of presets.slice(1)) {
+  for (const { keys } of presets.filter(p => !p.matrix)) {
     const notes = keys.filter(isNote)
     expect(notes).toHaveLength(30)
     for (const { code, pitch, hand, finger } of defaults.filter(isNote)) {
@@ -32,7 +33,7 @@ it('keeps all pitches in their familiar finger columns despite ANSI row stagger'
 })
 
 it('gives every standard switch a unique position and every editable key a physical code', () => {
-  for (const { keys } of presets.slice(1)) {
+  for (const { keys } of presets.filter(p => !p.matrix)) {
     expect(new Set(keys.map(key => key.slot)).size).toBe(keys.length)
     const editable = keys.filter(key => !key.locked)
     expect(new Set(editable.map(key => key.code)).size).toBe(editable.length)
@@ -56,7 +57,7 @@ it('leaves number, arrow and numpad keys available for remapping', () => {
 })
 
 it('reserves non-overlapping lanes even when switching on extra rows or the numpad', () => {
-  for (const { keys } of presets.slice(1)) {
+  for (const { keys } of presets.filter(p => !p.matrix)) {
     const lanes = new Set(keys.filter(key => !key.locked).map(k => k.lane!))
     const sorted = [...lanes].sort((a, b) => a - b)
     expect(sorted[0]).toBeGreaterThanOrEqual(0)

@@ -282,3 +282,10 @@ it('keeps keyboard edits for this tab and uses them across song changes', () => 
   expect(player.keyboardFor('full')?.keys).toEqual(keys)
   expect(player.keyboardFor('60')).toBeUndefined()
 })
+
+it('starts with a standard notebook keyboard on first launch', () => {
+  const player = new Player()
+  expect(player.preset).toBe('notebook')
+  expect(player.keyboardName).toBe('Notebook')
+  expect(player.keys.some(k => k.code === 'ArrowRight')).toBe(true)
+})
