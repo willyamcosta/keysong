@@ -1,0 +1,74 @@
+import { useState, type ReactNode } from 'react'
+import { readBindings } from '../music/bindings'
+import { width, height, type BoundKey } from '../music/board'
+import { geometry } from '../music/geometry'
+import { rememberBindings, type LayerChoice } from '../music/savedBindings'
+import type { PanelProps } from './Panels'
+
+type PreviewProps = PanelProps & { layout: unknown, layer: number, children?: ReactNode }
+type KeysProps = { keys: BoundKey[], current: BoundKey[], generated: boolean }
+
+function keyName(key: BoundKey) {
+  if (!key.code) return 'Unassigned'
+  return key.code.startsWith('Key') ? key.label : key.code
+}
+
+function KeyPreview({ keys, current, generated }: KeysProps) {
+  return <svg viewBox={`0 0 ${width * 32} ${height * 32}`} className="mini" aria-label="Layout preview">
+    {keys.map((key, index) => {
+      const exit = generated && key.slot === geometry.exitSlot
+      const changed = current[index]?.code !== key.code
+      const label = exit ? 'Exit' : key.code ? key.label : ''
+      const fill = exit || changed ? 'var(--left)' : key.code ? 'var(--gold)' : 'var(--line)'
+      return <g key={key.slot} transform={`translate(${key.x * 32} ${key.y * 32})`}>
+        <title>{exit ? 'Exit music layer' : keyName(key)}</title>
+        <rect width="29" height="29" rx="5" fill={fill}/>
+        <text textAnchor="middle" x="14.5" y="19" fontSize={label.length > 2 ? 9 : 16}>{label}</text>
+      </g>
+    })}
+  </svg>
+}
+
+function Differences({ keys, current }: Pick<KeysProps, 'keys' | 'current'>) {
+  const changes = keys.flatMap((key, index) => {
+    const before = current[index]!
+    return before.code === key.code ? [] : [`${keyName(before)} → ${keyName(key)}`]
+  })
+  if (!changes.length) return null
+  return <p className="difference">{changes.length > 3 ? `${changes.length} changed keys` : changes.join(' · ')}</p>
+}
+
+function Apply({ player, close, choice, generated }: PanelProps & { choice: LayerChoice, generated: boolean }) {
+  const [remember, setRemember] = useState(false)
+  const [warning, setWarning] = useState(false)
+  function apply() {
+    player.configure(choice, true)
+    if (!rememberBindings(remember ? choice : undefined) && remember) return setWarning(true)
+    close()
+  }
+  return <>
+    <label className="remember"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/>
+      Remember keys in this browser</label>
+    <button className="primary apply" onClick={apply}>
+      {generated ? 'Use generated layer' : 'Use layer'} {choice.layer}
+    </button>
+    {warning && <p className="warning" role="alert">Applied in this tab. Browser storage is unavailable.</p>}
+  </>
+}
+
+export function LayerPreview({ layout, layer, player, close, children }: PreviewProps) {
+  try {
+    const { keys, count, warnings } = readBindings(layout, layer)
+    const preview = { keys, current: player.keys, generated: !!children }
+    return <>
+      <KeyPreview {...preview}/>
+      <p>{count} playable keys · Preview of layer {layer}</p>
+      <Differences {...preview}/>
+      {warnings.map(w => <p key={w} className="warning">{w}</p>)}
+      {children}
+      <Apply {...{ player, close }} choice={{ keys, layer }} generated={!!children}/>
+    </>
+  } catch (error) {
+    return <p className="error">{error instanceof Error ? error.message : 'Unreadable layer.'}</p>
+  }
+}
