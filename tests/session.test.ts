@@ -132,3 +132,11 @@ it('does not accept an immediate repeat when the next beat is very close', () =>
   session.tick(.05)
   expect(session.press('12')?.pitch).toBe(51)
 })
+
+it('skips the backing interlude when moving to the next practice cue', () => {
+  const { session } = setup('learn')
+  session.chords.splice(1, 0, { time: .25, targets: [], backing: [], ghosts: [] })
+  session.seek(.1)
+  session.move(1)
+  expect(session.time).toBe(1)
+})

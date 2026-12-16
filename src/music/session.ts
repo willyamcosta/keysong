@@ -91,10 +91,11 @@ export class Session {
   }
 
   move(step: number) {
-    const upcoming = lowerBound(this.chords, this.time)
-    const between = this.chords[upcoming]?.time !== this.time
+    const steps = this.mode === 'learn' && this.playable.length ? this.playable : this.chords
+    const upcoming = lowerBound(steps, this.time)
+    const between = steps[upcoming]?.time !== this.time
     const index = upcoming + step - Number(step > 0 && between)
-    const chord = this.chords[Math.max(0, index)]
+    const chord = steps[Math.max(0, index)]
     this.seek(chord?.time ?? this.duration)
   }
 

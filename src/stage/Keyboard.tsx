@@ -26,7 +26,7 @@ function position(key: BoundKey): CSSProperties {
   return { left, top }
 }
 
-type CapProps = { note: BoundKey, player: Player, state: string, pressed: boolean }
+type CapProps = { note: BoundKey, player: Player, state: string, pressed: boolean, remaining: number }
 
 function capState(player: Player, key: BoundKey, targets: Set<number>, lift: Set<number>) {
   const held = player.held.get(key.code)
@@ -44,8 +44,8 @@ function activate(e: React.KeyboardEvent, player: Player, key: BoundKey) {
   else if (!e.repeat) player.down(key, 'button')
 }
 
-const Cap = memo(function Cap({ note, player, state, pressed }: CapProps) {
-  const style = position(note)
+const Cap = memo(function Cap({ note, player, state, pressed, remaining }: CapProps) {
+  const style = { ...position(note), '--remaining': remaining } as CSSProperties
   if (!isNote(note)) return <div className="cap blank" style={style} aria-hidden><span/></div>
   const title = `${note.label} · ${pitchName(note.pitch)} · ${note.hand} ${note.finger}`
   return <button className={`cap ${note.hand} ${state} ${pressed ? 'pressed' : ''}`} data-code={note.code}
@@ -59,7 +59,7 @@ const Cap = memo(function Cap({ note, player, state, pressed }: CapProps) {
     onBlur={() => player.up(note.code, 'button')}
     onKeyDown={e => activate(e, player, note)}
     onKeyUp={e => activate(e, player, note)}>
-    <span><b>{note.label}</b><small>{pitchName(note.pitch)}</small></span>
+    <span><b>{note.label}</b><small>{pitchName(note.pitch)}</small>{remaining > 0 && <i className="sustain"/>}</span>
   </button>
 })
 
@@ -70,6 +70,6 @@ export function Keyboard({ player }: { player: Player }) {
   return <div className="keyboard" aria-label="Split keyboard">
     <Case/>
     {player.keys.map(note => <Cap key={note.slot} player={player} note={note}
-      state={capState(player, note, targets, lift)} pressed={player.held.has(note.code)}/>)}
+      state={capState(player, note, targets, lift)} remaining={player.holdRemaining(note.code)} pressed={player.held.has(note.code)}/>)}
   </div>
 }

@@ -177,3 +177,16 @@ it('starts without a preselected piece and enters Learn when the first song is p
   expect(player.mode).toBe('learn')
   expect(player.session.remaining).toHaveLength(1)
 })
+
+it('shows remaining note duration while a key is held without replaying the note', () => {
+  const { player, first } = melody([60, 60])
+  player.down(first)
+  expect(player.holdRemaining(first.code)).toEqual(1)
+  player.session.tick(.1)
+  expect(player.holdRemaining(first.code)).toBeCloseTo(.5)
+  player.session.tick(1)
+  expect(player.holdRemaining(first.code)).toBe(0)
+  expect(player.lift).toEqual([first])
+  player.up(first.code)
+  expect(player.lift).toEqual([])
+})

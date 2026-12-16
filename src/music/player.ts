@@ -1,5 +1,5 @@
 import { AudioEngine, type AudioStatus, type Instrument } from '../audio'
-import { arrange, type Hands } from './arrange'
+import { arrange, type Hands, type Target } from './arrange'
 import { defaults } from './bindings'
 import { isNote, type BoundKey, type NoteKey } from './board'
 import type { Role, Song } from './midi'
@@ -9,7 +9,7 @@ import config from '../../config/practice.json'
 
 export type Voice = Instrument | 'midi'
 type Input = 'keyboard' | 'button' | number
-type Held = { key: NoteKey, sources: Set<Input>, rejected?: boolean, release?: () => void }
+type Held = { key: NoteKey, sources: Set<Input>, target?: Target, rejected?: boolean, release?: () => void }
 
 function sameFinger(a: NoteKey, b: NoteKey) {
   if (a.hand !== b.hand) return false
@@ -140,6 +140,12 @@ export class Player {
     this.update()
   }
 
+  holdRemaining(code: string) {
+    const note = this.held.get(code)?.target
+    if (!note?.duration || this.mode !== 'learn') return 0
+    return Math.max(0, 1 - (this.session.time - note.time) / note.duration)
+  }
+
   get lift() {
     if (this.mode !== 'learn') return []
     const { remaining, approaching } = this.session
@@ -161,6 +167,7 @@ export class Player {
     if (this.mode === 'tap' || (this.mode === 'timed' && !this.session.running)) return this.play()
     const target = held.rejected ? undefined : this.session.press(key.code)
     if (target || this.mode === 'free') {
+      if (target) held.target = target
       const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
       void this.startNote(held, voice, this.audio.resume())
     } else held.rejected = true

@@ -1,5 +1,6 @@
 import type { NoteKey } from '../music/board'
 import type { Player } from '../music/player'
+import { restHintSeconds } from '../../config/practice.json'
 
 function Keys({ notes }: { notes: NoteKey[] }) {
   return <span className="cue-keys">
@@ -18,8 +19,15 @@ function instruction(player: Player) {
 
 function Release({ player }: { player: Player }) {
   const lift = player.lift
-  const repeat = lift.length === 1 && player.session.remaining.some(t => t.key.code === lift[0]!.code)
+  const repeat = !player.session.approaching && lift.length === 1 && player.session.remaining.some(t => t.key.code === lift[0]!.code)
   return <>Lift <Keys notes={lift}/>{repeat && ' and play again'}</>
+}
+
+function Rest({ player }: { player: Player }) {
+  const { session } = player
+  const seconds = Math.ceil((session.cue!.time - session.time) / session.speed)
+  if (!session.approaching || seconds < restHintSeconds) return null
+  return <><small>in {seconds}s</small><button onClick={() => player.move(1)}>Skip rest</button></>
 }
 
 export function LearnCue({ player }: { player: Player }) {
@@ -37,6 +45,6 @@ export function LearnCue({ player }: { player: Player }) {
   return <>
     {error && <span className="correction">{session.correction}</span>}
     {instruction(player)} <Keys notes={remaining}/>
-    {hint && <small>{hint.hand} {hint.finger}</small>}
+    {hint && <small>{hint.hand} {hint.finger}</small>}<Rest player={player}/>
   </>
 }
