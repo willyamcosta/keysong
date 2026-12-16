@@ -246,6 +246,7 @@
 }
 .staff .ghost { color: #a5abb4; }
 .prompt { flex-wrap: wrap; text-align: center; }
+.stage:has(+ .score) .prompt { margin-bottom: 0; min-height: 1.6em; }
 .prompt button { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .prompt small { color: var(--muted); font-size: .82em; }
 .prompt .sound-status { max-width: 100%; color: var(--gold); }
