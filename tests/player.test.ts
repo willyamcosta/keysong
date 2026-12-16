@@ -289,3 +289,20 @@ it('starts with a standard notebook keyboard on first launch', () => {
   expect(player.keyboardName).toBe('Notebook')
   expect(player.keys.some(k => k.code === 'ArrowRight')).toBe(true)
 })
+
+it('switches between copies without replacing their original preset', () => {
+  const player = new Player(song)
+  const { keys } = player
+  const profile = { id: 'user:studio' as const, name: 'Studio' }
+  const original = { preset: player.preset, keys, layer: null }
+  const copy = { ...original, profile, keys: moveNote(keys, keys.find(k => k.code === 'KeyQ')!.slot,
+    keys.find(k => k.code === 'Digit1')!.slot) }
+  player.setKeyboard(original)
+  player.setKeyboard(copy)
+  expect(player.keyboardName).toBe('Studio')
+  expect(player.keyboardFor(original.preset)).toEqual(original)
+  expect(player.keyboardFor(profile.id)).toEqual(copy)
+  player.setKeyboard(original, profile.id)
+  expect(player.keyboardFor(profile.id)).toBeUndefined()
+  expect(player.keyboardName).toBe('Notebook')
+})

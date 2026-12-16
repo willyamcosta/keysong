@@ -1,5 +1,5 @@
 import { initialPreset, presetFor, type PresetId } from './presets'
-import type { KeyboardChoice } from './savedBindings'
+import { layoutId, type KeyboardChoice, type LayoutId, type UserId } from './layoutCodec'
 import { AudioEngine, type AudioStatus, type Instrument } from '../audio'
 import { arrange, type Hands, type Target } from './arrange'
 import { isNote, type BoundKey, type NoteKey } from './board'
@@ -31,7 +31,8 @@ export class Player {
   private instruments: Instrument[] = []
   status: AudioStatus = { state: 'loading', message: 'Loading samples…' }
   song: Song
-  private keyboards = new Map<PresetId, KeyboardChoice>()
+  private keyboards = new Map<LayoutId, KeyboardChoice>()
+  activeLayout: LayoutId = initialPreset.id
   preset: PresetId = initialPreset.id
   keys = initialPreset.keys
   layer: number | null = null
@@ -73,18 +74,26 @@ export class Player {
   }
 
   get keyboardName() {
-    const board = presetFor(this.preset).short
+    const board = this.keyboards.get(this.activeLayout)?.profile?.name ?? presetFor(this.preset).short
     return this.layer === null ? board : board + ' · L' + this.layer
   }
 
-  keyboardFor(preset: PresetId) {
-    if (this.preset === preset) return { preset, keys: this.keys, layer: this.layer }
-    return this.keyboards.get(preset)
+  keyboardFor(id: LayoutId): KeyboardChoice | undefined {
+    const saved = this.keyboards.get(id)
+    if (saved || id !== this.activeLayout) return saved
+    return { preset: this.preset, keys: this.keys, layer: this.layer }
   }
 
-  setKeyboard(choice: KeyboardChoice) {
-    this.keyboards.set(choice.preset, choice)
+  get customLayouts() {
+    return [...this.keyboards.values()].filter(choice => choice.profile)
+  }
+
+  setKeyboard(choice: KeyboardChoice, remove?: UserId) {
+    if (remove) this.keyboards.delete(remove)
+    this.activeLayout = layoutId(choice)
+    this.keyboards.set(this.activeLayout, choice)
     this.preset = choice.preset
+    if (this.keys === choice.keys && this.layer === choice.layer) return this.update()
     this.configure({ keys: choice.keys, layer: choice.layer }, true)
   }
 
