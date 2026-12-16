@@ -63,7 +63,7 @@ export function LayerPreview({ layout, layer, player, close, children }: Preview
     const preview = { keys, current: player.keys, exits }
     return <>
       <KeyPreview {...preview}/>
-      <p>{count} playable keys · Preview of layer {layer}</p>
+      <p>Layer {layer} preview · {count} playable keys</p>
       <Differences {...preview}/>
       {!children && exits.length > 0 && <p>The marked exit returns your keyboard to layer 0.</p>}
       {warnings.map(w => <p key={w} className="warning">{w}</p>)}

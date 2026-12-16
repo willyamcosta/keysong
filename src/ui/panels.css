@@ -107,7 +107,7 @@ input::file-selector-button {
 .panel label.remember { display: flex; justify-content: flex-start; gap: 8px; margin: 12px 0; align-items: center; cursor: pointer; }
 .panel-body > label.remember,.reset { margin-inline: 10px; }
 .remember input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
-.panel .difference { color: var(--left); font-weight: 600; }
+.panel .difference { overflow-wrap: anywhere; color: var(--left); font-weight: 600; }
 .preview .apply,.panel details .apply,.download { width: 100%; }
 .panel details label select { max-width: 68%; text-overflow: ellipsis; }
 .mini { font-family: var(--mono); }
