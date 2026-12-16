@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { presetFor } from '../src/music/presets'
+import { moveNote } from '../src/music/remap'
 import { board, isNote } from '../src/music/board'
 import { readBindings } from '../src/music/bindings'
 import { rememberBindings, restoreBindings, suggestedLayer } from '../src/music/savedBindings'
@@ -48,7 +50,7 @@ it('stores only resolved bindings on request, restores them, then forgets them o
   expect(rememberBindings({ keys, layer: 2 })).toBe(true)
   const data = [...store.values()][0]!
   expect(data).not.toMatch(/KC_HOME|MOD_LCTL|macros|example|pitch|finger|TO\(/)
-  expect(restoreBindings()).toEqual({ keys, layer: 2 })
+  expect(restoreBindings()).toEqual({ keys, layer: 2, preset: 'ferris' })
   expect(rememberBindings()).toBe(true)
   expect(restoreBindings()).toBeUndefined()
 })
@@ -105,4 +107,30 @@ it('detects a music layer that exits to a nonzero typing layer', () => {
   expect(keys.find(k => k.exit)?.exitLayer).toBe(1)
   rememberBindings({ keys, layer: 2 })
   expect(restoreBindings()!.keys.find(k => k.exit)?.exitLayer).toBe(1)
+})
+
+it('remembers moves separately and removes only the unchecked keyboard', () => {
+  const { keys } = readBindings(generate(), 2)
+  rememberBindings({ keys, layer: 2 })
+  const base = presetFor('notebook').keys
+  const q = base.find(k => k.code === 'KeyQ')!
+  const one = base.find(k => k.code === 'Digit1')!
+  const moved = moveNote(base, q.slot, one.slot)
+  const choice = { keys: moved, layer: null, preset: 'notebook' as const }
+  rememberBindings(choice)
+  expect(restoreBindings()).toEqual(choice)
+  expect(restoreBindings('ferris')?.keys).toEqual(keys)
+  expect(restoreBindings('60')).toBeUndefined()
+  rememberBindings(choice, false)
+  expect(restoreBindings('notebook')).toBeUndefined()
+  expect(restoreBindings('ferris')?.keys).toEqual(keys)
+})
+
+it('reads older ferris bindings before and after saving a different preset', () => {
+  const { keys } = readBindings(generate(), 2)
+  const saved = keys.filter(k => !k.thumb).map(({ slot, code, label }) => ({ slot, code, label }))
+  store.set('keysong.bindings', JSON.stringify({ layer: 2, keys: saved, exits: [thumbs[0]] }))
+  expect(restoreBindings()).toEqual({ preset: 'ferris', layer: 2, keys })
+  rememberBindings({ preset: 'full', keys: presetFor('full').keys, layer: null })
+  expect(restoreBindings('ferris')?.keys).toEqual(keys)
 })

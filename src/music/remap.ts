@@ -50,4 +50,5 @@ export function captureKey({ code, key }: Pick<KeyboardEvent, 'code' | 'key'>): 
   if (/^Numpad\d$/.test(code)) return { code, label: code.replace('Numpad', 'N') }
   const label = code.startsWith('Numpad') || key.length !== 1 ? legends[code] : key.toUpperCase()
   if (label) return { code, label }
+  return undefined
 }
