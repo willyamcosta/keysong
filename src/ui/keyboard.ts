@@ -7,7 +7,7 @@ export function useKeyboard(player: Player, blocked: boolean) {
     const blur = () => player.pause()
     const down = (event: KeyboardEvent) => {
       if (blocked || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return
-      if (event.target instanceof HTMLElement && event.target.matches('input, select, textarea')) return
+      if (event.target instanceof HTMLElement && event.target.matches('input:not([type=range]), select, textarea')) return
       const key = player.keys.find(k => k.code === event.code && !k.thumb)
       if (!key) return
       event.preventDefault()

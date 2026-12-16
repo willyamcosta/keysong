@@ -1,5 +1,5 @@
 import { Check, Keyboard, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { choices, programName, type Instrument } from '../audio'
 import type { Player } from '../music/player'
 import { defaults, readBindings } from '../music/bindings'
@@ -17,10 +17,14 @@ const names = {
 
 export function Dialog({ name, close, children }: { name: Panel, close: () => void, children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!
+    const trigger = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      if (trigger instanceof HTMLElement) trigger.focus()
+    }
   }, [])
   return <dialog ref={ref} aria-label={names[name]} onCancel={close} onClick={e => {
     if (e.target === e.currentTarget) close()
