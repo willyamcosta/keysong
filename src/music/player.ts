@@ -130,6 +130,7 @@ export class Player {
   }
 
   pause() {
+    if (this.animation) this.advance(performance.now())
     this.generation++
     cancelAnimationFrame(this.animation)
     this.animation = 0
@@ -177,6 +178,7 @@ export class Player {
     const held: Held = { key, sources: new Set([source]), rejected: this.blocked(key) }
     this.held.set(key.code, held)
     if (this.mode === 'tap' || (this.mode === 'timed' && !this.session.running)) return this.play()
+    if (this.animation) this.advance(performance.now())
     const wasRunning = this.session.running
     const target = held.rejected ? undefined : this.session.press(key.code)
     if (target || this.mode === 'free') {
@@ -217,11 +219,15 @@ export class Player {
     this.animation = requestAnimationFrame(this.frame)
   }
 
-  private frame = (now: number) => {
-    const time = this.session.time
+  private advance(now: number) {
     const elapsed = Math.max(0, now - this.lastFrame)
     this.session.tick(elapsed / 1000)
     this.lastFrame += elapsed
+  }
+
+  private frame = (now: number) => {
+    const time = this.session.time
+    this.advance(now)
     if (time !== this.session.time || !this.session.running) this.update()
     this.animation = this.session.running && !this.session.waiting ? requestAnimationFrame(this.frame) : 0
   }

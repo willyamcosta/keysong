@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Player } from '../src/music/player'
 import type { Song } from '../src/music/midi'
 
@@ -25,6 +25,8 @@ const song: Song = {
     { time: 0, duration: .2, pitch: 36, track: 1, velocity: .8 }
   ]
 }
+
+afterEach(() => { vi.unstubAllGlobals() })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -200,4 +202,36 @@ it('uses the active layer code for the same pitch across song changes', () => {
   player.select(song)
   expect(player.layer).toBe(3)
   expect(player.session.remaining[0]?.key).toMatchObject({ pitch: 60, code: 'Digit7', label: '7' })
+})
+
+it('judges keys between frames at input time without advancing the next frame twice', () => {
+  let now = 500
+  let frame!: FrameRequestCallback
+  vi.stubGlobal('performance', { now: () => now })
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { frame = callback; return 1 })
+  const { player, first, second } = melody([60, 67])
+  player.down(first)
+  frame(now += 880)
+  now += 60
+  player.down(second)
+  expect(player.session.time).toBeCloseTo(.94)
+  expect(player.session.index).toBe(2)
+  frame(now - 5)
+  frame(now + 20)
+  expect(player.session.time).toBeCloseTo(.96)
+})
+
+it('discards time spent waiting for a key even when no frames ran', () => {
+  let now = 100
+  let frame!: FrameRequestCallback
+  vi.stubGlobal('performance', { now: () => now })
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { frame = callback; return 1 })
+  const { player, first, second } = melody([60, 67])
+  player.down(first)
+  frame(now += 1100)
+  now += 5000
+  player.down(second)
+  expect(player.session.time).toBe(1)
+  frame(now + 25)
+  expect(player.session.time).toBeCloseTo(1.025)
 })
