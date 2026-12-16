@@ -169,3 +169,5 @@
   box-shadow: none;
   opacity: .7;
 }
+.staff { overflow: hidden; }
+.staff .ghost { color: #a5abb4; }

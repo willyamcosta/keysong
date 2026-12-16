@@ -1,3 +1,4 @@
+import { useRef, useLayoutEffect, useState } from 'react'
 import '@vexflow-fonts/bravura/index.css'
 import { staffSeconds } from '../../config/practice.json'
 import { lowerBound, type Session } from '../music/session'
@@ -15,49 +16,80 @@ function Lines({ hand }: { hand: Hand }) {
   </g>
 }
 
-function Note({ note, x, labelY, beat }: { note: Target, x: number, labelY: number, beat: number }) {
+function position(note: Target) {
   const { pitch, key } = note
   const clef = clefs[key.hand]
   const steps = Math.floor(pitch / 12) * 7 + degree[pitch % 12]! - clef.middle
   const y = clef.y - steps * 6
   const sharp = degree[pitch % 12] === degree[(pitch - 1) % 12]
-  const ledgers = Math.max(0, Math.floor(Math.abs(steps) / 2) - 2)
-  return <g className={key.hand} transform={`translate(${x} 0)`}>
-    {Array.from({ length: ledgers }, (_, i) => <path key={i}
-      d={`M-5 ${clef.y - Math.sign(steps) * (i + 3) * 12} h24`} stroke="currentColor" />)}
-    <text className="symbol" y={y}>{glyph(note.duration / beat, steps >= 0)}</text>
-    {sharp && <text className="symbol" x="-14" y={y}>{'\uE262'}</text>}
-    <text className="notation-key" textAnchor="middle" x="7" y={labelY}>{key.label}</text>
+  return { y, sharp, label: key.label, steps }
+}
+
+type Head = ReturnType<typeof position>
+
+function HeadMark({ head, shift, open }: { head: Head, shift: number, open: boolean }) {
+  const { sharp, steps, y } = head
+  return <g transform={`translate(${shift} ${y})`}>
+    {Math.abs(steps) >= 6 && <path d="M-5 0h24" stroke="currentColor"/>}
+    <text className="symbol">{open ? '\uE0A3' : '\uE0A4'}</text>
+    {sharp && <text className="symbol" x="-14">{'\uE262'}</text>}
   </g>
 }
 
-function glyph(beats: number, down: boolean) {
-  if (beats >= 3.5) return '\uE1D2'
-  const up = beats >= 1.75 ? 0xe1d3 : beats >= .85 ? 0xe1d5 : beats >= .42 ? 0xe1d7 : 0xe1d9
-  return String.fromCodePoint(up + Number(down))
+function Stem({ low, high, beats }: { low: Head, high: Head, beats: number }) {
+  if (beats >= 3.5) return null
+  const up = low.steps + high.steps < 0
+  const x = up ? 13.6 : .6
+  const y = up ? low.y - 1 : high.y + 1
+  const end = up ? high.y - 38 : low.y + 38
+  const flag = beats < .42 ? 0xe242 : 0xe240
+  return <g>
+    <path d={`M${x} ${y}V${end}`} stroke="currentColor" strokeWidth={1.35}/>
+    {beats < .85 && <text className="symbol" x={x} y={end}>{String.fromCodePoint(flag + Number(!up))}</text>}
+  </g>
+}
+
+function Cluster({ notes, x, beat }: { notes: Target[], x: number, beat: number }) {
+  const { key, ghost } = notes[0]!
+  const heads = notes.map(position).sort((a, b) => a.steps - b.steps)
+  const beats = Math.min(...notes.map(n => n.duration)) / beat
+  const low = heads[0]!
+  const high = heads.at(-1)!
+  const labelY = clefs[key.hand].y + 58
+  return <g className={key.hand + (ghost ? ' ghost' : '')} transform={`translate(${x} 0)`}>
+    <Stem low={low} high={high} beats={beats}/>
+    {heads.map((head, i) => <HeadMark head={head} open={beats >= 1.75} key={i}
+      shift={heads[i-1]?.steps === head.steps - 1 ? 12 : 0}/>)}
+    <text className="notation-key" textAnchor="middle" x="7" y={labelY}>{heads.map(h => h.label).join(' ')}</text>
+  </g>
 }
 
 function symbols(session: Session, bpm: number) {
   const notes = []
-  const first = lowerBound(session.chords, session.time - .5)
+  const first = lowerBound(session.chords, session.time - .45)
   for (let i = first; i < session.chords.length; i++) {
     const chord = session.chords[i]!
     const distance = chord.time - session.time
     if (distance > staffSeconds) break
-    const counts = { left: 0, right: 0 }
-    for (const note of chord.targets) {
-      const hand = note.key.hand
-      const offset = counts[hand]++
-      const x = 158 + distance * 1000 / staffSeconds
-      notes.push(<Note key={`${i}-${note.key.slot}`} note={note} beat={60 / bpm}
-        x={x + offset * 16} labelY={clefs[hand].y + 57} />)
+    const x = 158 + distance * 1000 / staffSeconds
+    const visible = [...chord.targets, ...chord.ghosts]
+    for (const hand of ['left', 'right']) {
+      const group = visible.filter(note => note.key.hand === hand)
+      if (group.length) notes.push(<Cluster key={i + hand} notes={group} x={x} beat={60 / bpm}/>)
     }
   }
   return notes
 }
 
 export function Staff({ session, bpm }: { session: Session, bpm: number }) {
-  return <svg className="staff" viewBox="0 0 1200 256" aria-label="Treble and bass staves">
+  const ref = useRef<SVGSVGElement>(null)
+  const [span, setSpan] = useState(1200)
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setSpan(Math.max(420, Math.min(1200, entry!.contentRect.width * 1.2))))
+    observer.observe(ref.current!)
+    return () => observer.disconnect()
+  }, [])
+  return <svg ref={ref} className="staff" viewBox={`0 0 ${span} 256`} aria-label="Treble and bass staves">
     <Lines hand="right"/><Lines hand="left"/>
     <path d="M147 14v226" stroke="var(--gold)" strokeWidth={2}/>
     {symbols(session, bpm)}
