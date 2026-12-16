@@ -28,15 +28,22 @@ function usePanels(player: Player) {
   return { panel, file, open, close, drop }
 }
 
+function PracticeSave({ player, view }: { player: Player, view: View }) {
+  const [saved, setSaved] = useState(true)
+  useEffect(() => watchPractice(player, view, setSaved), [player, view])
+  if (saved) return null
+  return <small className="save-warning" role="status">Couldn’t save practice progress in this browser.</small>
+}
+
 function App({ player, initialView }: { player: Player, initialView: View }) {
   const [view, change] = useState(initialView)
   const { panel, file, open, close, drop } = usePanels(player)
   useSyncExternalStore(player.subscribe, player.snapshot)
   const unmapped = useKeyboard(player, !!panel)
   const practicing = !!player.song.id || panel !== 'songs'
-  useEffect(() => practicing ? watchPractice(player, view) : undefined, [player, practicing, view])
   return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={drop}>
     <Header {...{ player, open, unmapped }}/>
+    {practicing && <PracticeSave {...{ player, view }}/>}
     {player.mode !== 'free' && <Timeline player={player}/>}
     <Stage {...{ player, view, open }}/>
     {player.mode === 'timed' && <Score player={player}/>}

@@ -169,3 +169,28 @@ it('continues with the next group after a tap and stays complete after the last 
   restorePractice(done)
   expect(done.session.finished).toBe(true)
 })
+
+it('reports a failed position save even if preferences fit, then clears the warning on recovery', async () => {
+  const player = new Player(song)
+  const report = vi.fn()
+  const stop = watchPractice(player, 'falling', report)
+  const progress = 'keysong.progress.one'
+  write.mockImplementationOnce(() => { throw new DOMException('Quota exceeded', 'QuotaExceededError') })
+  player.seek(2)
+  await Promise.resolve()
+  expect(report).toHaveBeenLastCalledWith(false)
+  expect(JSON.parse(saved.get(progress)!).time).toBe(0)
+  player.seek(3)
+  await Promise.resolve()
+  expect(report).toHaveBeenLastCalledWith(true)
+  expect(JSON.parse(saved.get(progress)!).time).toBe(3)
+  stop()
+})
+
+it('reports when only the song selection cannot be saved', () => {
+  write.mockImplementationOnce(() => { throw new DOMException('Quota exceeded', 'QuotaExceededError') })
+  const report = vi.fn()
+  const stop = watchPractice(new Player(song), 'staff', report)
+  expect(report).toHaveBeenLastCalledWith(false)
+  stop()
+})

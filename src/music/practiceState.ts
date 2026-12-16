@@ -24,7 +24,8 @@ function write(key: string, value: object) {
   try {
     const data = JSON.stringify(value)
     if (localStorage.getItem(key) !== data) localStorage.setItem(key, data)
-  } catch { /* Keep the current session playable without local storage. */ }
+    return true
+  } catch { return false }
 }
 
 export function restoreVolume() {
@@ -35,10 +36,10 @@ export function restoreVolume() {
 
 function saveProgress(player: Player) {
   const { song, session, hands, roles, programs } = player
-  if (!song.id) return
+  if (!song.id) return true
   const { time, index, score, next, mode } = session
   const played = next?.targets.filter(t => session.played.has(t)).map(t => t.key.code)
-  write(progress(song.id), {
+  return write(progress(song.id), {
     time: Math.max(time, 0), roles, programs, duration: song.duration,
     // A complete chord advances Learn immediately, before the clock moves off the beat.
     completedBy: mode === 'learn' && session.chords[index - 1]?.time === time ? hands : undefined,
@@ -110,34 +111,34 @@ export function restorePractice(player: Player): View {
 
 function checkpoint(player: Player, view: View, audible: number) {
   const { song, hands, mode, volume, sustain, voice, session } = player
-  rememberSong(song.id, hands)
-  write(preferences, { mode, view, volume, audible, sustain, voice, speed: session.speed })
-  saveProgress(player)
+  const selection = rememberSong(song.id, hands)
+  const settings = write(preferences, { mode, view, volume, audible, sustain, voice, speed: session.speed })
+  return saveProgress(player) && settings && selection
 }
 
-export function watchPractice(player: Player, view: View) {
+export function watchPractice(player: Player, view: View, report?: (saved: boolean) => void) {
   let audible = player.volume || restoreVolume()
-  let savedAt = player.session.time
+  let savedAt = 0
   let pending = false
   function flush() {
     pending = false
-    savedAt = player.session.time
-    checkpoint(player, view, audible)
+    savedAt = Math.floor(player.session.time)
+    const saved = checkpoint(player, view, audible)
+    report?.(saved)
   }
   const unsubscribe = player.subscribe(() => {
-    const { session, volume } = player
-    if (volume > 0) audible = volume
-    if (pending) return
-    if (session.running && !session.waiting && session.mode !== 'tap' && Math.abs(session.time - savedAt) < 1) return
-    // Selecting a song emits updates while the old session is being torn down.
+    const { session } = player
+    audible = player.volume || audible
+    const playing = session.running && !session.waiting && session.mode !== 'tap'
+    if (pending || (playing && Math.floor(session.time) === savedAt)) return
     pending = true
     queueMicrotask(() => { if (pending) flush() })
   })
-  flush()
   return watchPage(flush, unsubscribe)
 }
 
 function watchPage(flush: () => void, unsubscribe: () => void) {
+  flush()
   window.addEventListener('pagehide', flush)
   document.addEventListener('visibilitychange', flush)
   return () => {

@@ -19,7 +19,8 @@ export function rememberSong(id: string, hands: Hands) {
   try {
     if (localStorage.getItem(lastSong) !== id) localStorage.setItem(lastSong, id)
     if (localStorage.getItem(lastPart) !== hands) localStorage.setItem(lastPart, hands)
-  } catch { /* Storage is optional for local practice. */ }
+    return true
+  } catch { return false }
 }
 
 export function wasFreePlay() {
