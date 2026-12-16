@@ -1,0 +1,173 @@
+import { AudioEngine, type AudioStatus, type Instrument } from '../audio'
+import { arrange, type Hands } from './arrange'
+import { defaults } from './bindings'
+import { isNote, type BoundKey, type NoteKey } from './board'
+import type { Role, Song } from './midi'
+import { Session, type Mode } from './session'
+import config from '../../config/practice.json'
+
+export type Voice = Instrument | 'midi'
+type Held = { key: NoteKey, release?: () => void }
+
+export class Player {
+  private listeners = new Set<() => void>()
+  private version = 0
+  private lastFrame = 0
+  private animation = 0
+  private audio = new AudioEngine(status => { this.status = status; this.update() })
+  private generation = 0
+  private instruments: Instrument[] = []
+  status: AudioStatus = { state: 'loading', message: 'Loading samples…' }
+  song: Song
+  keys = defaults
+  hands: Hands = 'both'
+  mode: Mode = 'learn'
+  volume = config.volume
+  voice: Voice = 'piano'
+  roles: Role[] = []
+  programs: Instrument[] = []
+  held = new Map<string, Held>()
+  session!: Session
+  assisted = 0
+
+  constructor(song: Song) {
+    this.song = song
+    this.audio.setVolume(this.volume)
+    this.select(song)
+  }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  snapshot = () => this.version
+
+  private update() {
+    this.version++
+    this.listeners.forEach(listener => listener())
+  }
+
+  select(song: Song) {
+    this.song = song
+    this.roles = song.parts.map(part => part.role)
+    this.programs = song.parts.map(part => part.drums ? 'drums' : part.program)
+    this.configure({ hands: 'both' })
+  }
+
+  configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'programs' | 'voice'>>, keepTime = false) {
+    const previous = this.session
+    if (previous) this.pause()
+    Object.assign(this, changes)
+    const { chords, assisted } = arrange(this.song.notes, this.roles, this.hands, this.keys)
+    this.assisted = assisted
+    this.loadSounds()
+    this.session = new Session(chords, this.song.duration, this.mode, (tone, delay, duration) => {
+      this.audio.start(tone.pitch, this.instruments[tone.track], tone.velocity, delay, duration)
+    })
+    this.session.speed = previous?.speed ?? config.initialSpeed
+    if (keepTime && previous) this.session.seek(previous.time)
+    this.update()
+  }
+
+  private loadSounds() {
+    const voice = this.voice
+    this.instruments = this.programs.map(program => voice === 'midi' ? program : voice)
+    const active = this.instruments.filter((_, i) => this.roles[i] !== 'mute')
+    void this.audio.load(active)
+  }
+
+  setSpeed(speed: number) {
+    const running = this.session.running
+    this.pause()
+    this.session.speed = speed
+    if (running) this.play()
+    this.update()
+  }
+
+  setVolume(volume: number) {
+    this.volume = volume
+    this.audio.setVolume(volume)
+    this.update()
+  }
+
+  play() {
+    if (this.session.running && this.mode !== 'tap') return this.pause()
+    void this.audio.resume()
+    if (this.mode === 'tap') this.session.tap()
+    else this.session.start()
+    this.animate()
+    this.update()
+  }
+
+  pause() {
+    this.generation++
+    cancelAnimationFrame(this.animation)
+    this.animation = 0
+    this.session.pause()
+    this.held.clear()
+    this.audio.stop()
+    this.update()
+  }
+
+  seek(time: number) {
+    this.pause()
+    this.session.seek(time)
+    this.update()
+  }
+
+  move(step: number) {
+    this.pause()
+    this.session.move(step)
+    this.update()
+  }
+
+  down(key: BoundKey) {
+    if (!isNote(key) || this.held.has(key.code)) return
+    const held: Held = { key }
+    this.held.set(key.code, held)
+    if (this.mode === 'tap') return this.play()
+    const ready = this.audio.resume()
+    const target = this.session.press(key.code)
+    const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
+    this.startNote(held, voice, ready)
+    this.animate()
+    this.update()
+  }
+
+  private defaultVoice(key: NoteKey) {
+    if (this.voice !== 'midi') return this.voice
+    const track = this.roles.indexOf(key.hand)
+    return this.programs[track] ?? 'piano'
+  }
+
+  private async startNote(held: Held, voice: Instrument | undefined, ready: Promise<void>) {
+    const generation = this.generation
+    await ready
+    if (this.generation !== generation) return
+    held.release = this.audio.start(held.key.pitch, voice)
+    if (this.held.get(held.key.code) !== held) held.release()
+  }
+
+  up(code: string) {
+    const held = this.held.get(code)
+    if (!held) return
+    held.release?.()
+    this.held.delete(code)
+    this.update()
+  }
+
+  private animate() {
+    if (this.animation || !this.session.running || this.mode === 'tap') return
+    this.lastFrame = performance.now()
+    this.animation = requestAnimationFrame(this.frame)
+  }
+
+  private frame = (now: number) => {
+    const time = this.session.time
+    this.session.tick(Math.max(0, now - this.lastFrame) / 1000)
+    this.lastFrame = now
+    if (time !== this.session.time || !this.session.running) this.update()
+    this.animation = this.session.running ? requestAnimationFrame(this.frame) : 0
+  }
+}
