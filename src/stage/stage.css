@@ -105,7 +105,7 @@
   top: 0;
   background: linear-gradient(90deg,#fff1 1px,transparent 1px), linear-gradient(transparent, #ffffff04);
 }
-.lane:is(:last-child, :nth-child(5)) { border-right: 1px solid #fff1; }
+.bars { position: absolute; inset: 0; }
 .bar {
   position: absolute;
   display: flex;
@@ -155,3 +155,10 @@
 .symbol { fill: currentColor; font: 48px Bravura; }
 .notation-key { fill: currentColor; font: 600 18px var(--mono); }
 .staff .left, .staff .right { color: var(--hand); }
+@media (max-width: 580px) {
+  .stage { --gap: 1px; }
+  .cap small { display: none; }
+  .cap b { font-size: max(13px,.42em); }
+  .cap.target span::before { border-width: 1px; }
+  .staff { left: 0; width: 100%; }
+}

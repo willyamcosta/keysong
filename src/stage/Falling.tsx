@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { placeBars } from './lanes'
 import { height, width, board } from '../music/board'
 import type { Session } from '../music/session'
 import type { Target } from '../music/arrange'
@@ -22,22 +24,30 @@ function lanes(session: Session) {
   return byColumn
 }
 
-function bar(note: Target, time: number, next?: Target) {
-  const scale = 100 / fallSeconds
-  const distance = Math.max(0, note.time - time)
-  const duration = Math.min(note.duration, next ? next.time - note.time : Infinity)
-  return <div className={`bar ${note.key.hand}`} key={note.time} style={{
-    bottom: distance * scale + '%', height: `calc(${duration * scale}% - 5px)`
-  }}><b>{note.key.label}</b></div>
+function Bars({ notes, time }: { notes: Target[], time: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [size, resize] = useState(0)
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) => resize(entry!.contentRect.height))
+    observer.observe(ref.current!)
+    return () => observer.disconnect()
+  }, [])
+  const bars = placeBars(notes, time, size)
+  return <div ref={ref} className="bars">
+    {notes.map((note, i) => <div className={`bar ${note.key.hand}`} key={note.time} style={bars[i]}>
+      <b>{note.key.label}</b>
+    </div>)}
+  </div>
 }
 
 export function Falling({ session }: { session: Session }) {
   const targets = lanes(session)
   return <div className="falling" aria-hidden>
-    {columns.map(({ x, y }) => <div className="lane" key={x} style={{
-      left: x / width * 100 + '%', bottom: `calc(var(--unit) * ${height - y + .19})`
+    {columns.map(({ x, y }, i) => <div className="lane" key={x} style={{
+      left: x / width * 100 + '%', bottom: `calc(var(--unit) * ${height - y + .19})`,
+      borderRight: columns[i + 1]?.x === x + 1 ? undefined : '1px solid #fff1'
     }}>
-      {targets.get(x)?.map((target, i, notes) => bar(target, session.time, notes[i + 1]))}
+      <Bars notes={targets.get(x) ?? []} time={session.time}/>
     </div>)}
   </div>
 }
