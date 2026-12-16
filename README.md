@@ -1,6 +1,6 @@
 # keysong
 
-Play real MIDI arrangements on a split 3×5 keyboard. The instrument opens in Learn mode with Brahms’ Lullaby. Press the highlighted key to begin. On a standard US keyboard that’s **J** for E4. The next note is another J. Release and press it again.
+Play real MIDI arrangements on a split 3×5 keyboard. On first launch, choose a song, search for an artist on BitMidi, open a MIDI file, or start in Free play. The **Songs** button stays in the header. Your last piece and practice hand reopen in this browser.
 
 ## Run locally
 
@@ -15,11 +15,13 @@ Open the local URL from Vite. Run `npm test` for the behavior suite and `npm run
 
 ## Practice
 
-- **Learn** waits for each group of highlighted keys. Chords can be played together or one note at a time. Blue is left, coral is right. Outlined bars show the other hand.
+- **Learn** waits for the highlighted keys. An outlined key is coming up. Press it when it fills with color. Blue is left, coral is right. Dashed bars show the other hand.
+- Play the indicated notes in order. Wrong and early presses stay silent. Release a repeated key before striking it again. For chords, keep each key down until all the keys overlap. The line on a pressed key shows the remaining written duration. Learn checks the attack and chord overlap without grading the release time.
+- Press the first highlighted key to start at your part, or use **Play** to hear the intro. **Skip rest** jumps to the next playable group during long breaks.
 - **Real time** starts with three sampled clicks at the practice tempo. A hit within 65 ms scores full credit. Within 180 ms it earns partial credit. Wrong and missed notes count toward the average. Seeking resets the score.
 - **Tap to advance** plays the next group with any note key. **Free play** lets you explore without a clock.
 - **Hands** lets the app cover a part. **Tracks** changes individual parts and instruments. A single melodic track defaults to a pitch split. For multiple melodic tracks the two busiest are assigned by average pitch. Adjust these guesses for the piece.
-- **Songs** opens the included music, searches BitMidi, and accepts MIDI files by drop or picker. Opened search results and local imports live in this browser’s IndexedDB. Removing one leaves the original file alone.
+- **Songs** starts with right-hand practice. Choose a different part before opening a song or change it under **Hands**. The eight **Discover** picks include both short riffs and full arrangements. **Included** holds ten offline pieces. **My library** stores opened online arrangements and imported MIDI files in this browser’s IndexedDB. Removing one leaves the original file alone.
 
 The chromatic map runs from A2 to D5. Moving up one row raises a note one semitone. Moving right one column raises it three. Out-of-range notes fold by octaves. The app covers notes that cannot fit a chord without reusing a finger, and shortens overlapping visual holds. The staff is a scrolling practice aid with simplified rhythm and accidentals. It does not reproduce a fully engraved score.
 
@@ -41,4 +43,4 @@ Omit the example override to keep the tap from the source key. The generator rej
 
 ## Sources
 
-The [five public-domain MIDI editions](public/songs/LICENSE.txt) and the [piano and percussion samples](public/audio/SOURCES.md) ship locally. Search requests go to BitMidi. Additional General MIDI sounds load from the FluidR3 soundfont host when selected. If a bank cannot load, the grand piano covers the pitched track. The sampled drum kit approximates percussion outside its range.
+The [ten public-domain MIDI editions](public/songs/LICENSE.txt) and the [piano and percussion samples](public/audio/SOURCES.md) ship locally. [Discover](src/discover.json) lists BitMidi references and durations. Searches and opening an uncached pick contact BitMidi. The online files depend on availability there. Additional General MIDI sounds load from the FluidR3 soundfont host when selected. If a bank cannot load, the grand piano covers the pitched track. The sampled drum kit approximates percussion outside its range.
