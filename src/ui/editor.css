@@ -44,6 +44,9 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   height: calc(var(--rows) * 1em);
 }
 .edit-board .cap { touch-action: manipulation; }
+.edit-board .cap[data-over=true] span { outline: 2px solid white; filter: brightness(1.2); }
+.edit-board .cap[draggable=true] { cursor: grab; }
+.edit-board .cap[draggable=true]:active { cursor: grabbing; }
 .edit-board .cap:disabled { opacity: .78; }
 .edit-board .cap:disabled b { color: #c6c7ce; }
 .edit-board .cap:disabled span { background: #2b2c30; }

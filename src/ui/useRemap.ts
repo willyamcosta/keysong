@@ -64,19 +64,19 @@ type Selection = ReturnType<typeof useSelection>
 type Edit = (keys: BoundKey[]) => void
 
 function actions(keys: BoundKey[], edit: Edit, { selected, mode, select, clear, say }: Selection) {
-  function bind(input: Binding) {
-    if (!selected || !input.code) return
-    const swap = keys.some(k => k !== selected && k.code === input.code)
-    edit(bindInput(keys, selected.slot, input))
-    const result = keyName(selected) + ' and ' + keyName(input)
+  function bind(input: Binding, position = selected) {
+    if (!position || !input.code) return
+    const swap = keys.some(k => k !== position && k.code === input.code)
+    edit(bindInput(keys, position.slot, input))
+    const result = keyName(position) + ' and ' + keyName(input)
     clear(swap ? 'Swapped inputs ' + result + '.' : 'Bound position to ' + keyName(input) + '.')
   }
-  function choose(key: BoundKey) {
-    if (selected === key) return clear()
-    if (!selected) { select(key.slot); return say('') }
-    if (mode === 'inputs') return key.code ? bind(key) : say('Press a key to bind this position.')
-    edit(moveNote(keys, selected.slot, key.slot))
-    clear(moved(selected, key))
+  function choose(key: BoundKey, source = selected) {
+    if (source === key) return clear()
+    if (!source) { select(key.slot); return say('') }
+    if (mode === 'inputs') return key.code ? bind(key, source) : say('Press a key to bind this position.')
+    edit(moveNote(keys, source.slot, key.slot))
+    clear(moved(source, key))
   }
   return { choose, bind }
 }
