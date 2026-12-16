@@ -1,6 +1,6 @@
 import {
   AudioLines, BookOpen, ChevronDown, Columns3, Gauge, Hand, Keyboard, LibraryBig, MousePointerClick,
-  Music2, Pause, Piano, Play, RotateCcw, Settings2, SkipForward, SlidersHorizontal, Timer, Volume2, VolumeX
+  Music2, Pause, Piano, Play, RotateCcw, SkipForward, SlidersHorizontal, Timer, Volume2, VolumeX
 } from 'lucide-react'
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import type { Player } from '../music/player'
@@ -57,7 +57,10 @@ export function Header({ player, open }: Controls) {
         <Piano/><span>{sound}</span><ChevronDown className="chevron"/>
       </button>
       <Volume player={player}/>
-      {iconButton('Keyboard settings', () => open('keyboard'), <Settings2/>)}
+      <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
+        title="Keyboard settings · active mapping in keysong">
+        <Keyboard/>{player.layer === null ? 'QWERTY' : 'Layer ' + player.layer}
+      </button>
     </div>
   </header>
 }

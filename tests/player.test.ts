@@ -190,3 +190,14 @@ it('shows remaining note duration while a key is held without replaying the note
   player.up(first.code)
   expect(player.lift).toEqual([])
 })
+
+it('uses the active layer code for the same pitch across song changes', () => {
+  const player = new Player(song)
+  const key = player.keys.find(k => k.pitch === 60)!
+  expect(player.layer).toBeNull()
+  const keys = player.keys.map(k => k === key ? { ...key, code: 'Digit7', label: '7' } : k)
+  player.configure({ keys, layer: 3 }, true)
+  player.select(song)
+  expect(player.layer).toBe(3)
+  expect(player.session.remaining[0]?.key).toMatchObject({ pitch: 60, code: 'Digit7', label: '7' })
+})

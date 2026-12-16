@@ -78,6 +78,9 @@ header { min-height: clamp(76px,10vh,106px); }
 .title strong { font-size: 21px; font-weight: 680; letter-spacing: -.035em; }
 .title span { color: var(--muted); line-height: 1.65; font-size: 14px; }
 .sound,.options { justify-content: flex-end; gap: clamp(6px,1.15vw,22px); }
+.keymap { flex: none; display: grid; justify-items: center; align-content: center; min-width: 52px;
+  min-height: 44px; color: #d6d7db; font-size: 11px; gap: 1px; border-radius: 8px; }
+.keymap:hover { background: var(--line); color: var(--cream); }
 .volume { gap: 2px; }
 input[type=range] {
   appearance: none;

@@ -31,6 +31,7 @@ export class Player {
   status: AudioStatus = { state: 'loading', message: 'Loading samples…' }
   song: Song
   keys = defaults
+  layer: number | null = null
   hands: Hands = 'both'
   mode: Mode = 'learn'
   volume = config.volume
@@ -68,7 +69,7 @@ export class Player {
     this.configure({ mode: song.id ? mode : 'free', hands })
   }
 
-  configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'programs' | 'voice'>>, keepTime = false) {
+  configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'layer' | 'programs' | 'voice'>>, keepTime = false) {
     const previous = this.session
     if (previous) this.pause()
     Object.assign(this, changes)
