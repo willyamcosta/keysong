@@ -62,6 +62,12 @@ nix develop path:. -c npm run vial -- "$INPUT" "$OUTPUT" "$ENTRY_LAYER" "$ENTRY_
 
 Omit `--from=1` to copy layer 0. Omit the example override to keep the tap from the source key. The generator rejects occupied destinations, reused entry keys, duplicate keycodes and existing output files.
 
+## License
+
+Copyright © 2026 keysong contributors. The original keysong code is licensed under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`). You may use, modify and share it under those terms. It comes without warranty.
+
+Third-party materials retain their own terms. The Ferris Sweep coordinates and matrix data are extracted from [QMK](https://github.com/qmk/qmk_firmware/blob/master/keyboards/ferris/sweep/keyboard.json), © QMK contributors, [GPL version 2](public/licenses/QMK-GPL-2.0.txt) or later. The build generates notices for the bundled libraries and fonts in `licenses/dependencies.txt`. The [smplr MIT grant](public/licenses/smplr.txt) and [Apache 2.0 terms for idb-keyval](public/licenses/Apache-2.0.txt) accompany those notices.
+
 ## Sources
 
 The [ten public-domain MIDI editions](public/songs/LICENSE.txt) and the [piano and percussion samples](public/audio/SOURCES.md) ship locally. [Discover](src/discover.json) lists BitMidi and XIVMIDI arrangements, their durations and links to song video thumbnails. Featured thumbnails load directly from YouTube and NicoNico without a referrer. When artwork is unavailable, the entry shows the MIDI duration. Imported file names and search text are never sent to the thumbnail hosts. Submitting a search sends the query to BitMidi and XIVMIDI. Opening an uncached arrangement contacts its source. The browser contacts BitMidi directly. The local Vite server reads the [XIVMIDI library](https://xivmidi.com/files) and fetches selected MIDI files because the service does not accept cross-origin browser requests. Online files depend on the providers’ availability and catalog formats. Keysong stores opened files in your browser and ships no copies of these online arrangements. Additional General MIDI sounds load from the FluidR3 soundfont host when selected. If a bank cannot load, the grand piano covers the pitched track. The sampled drum kit approximates percussion outside its range.

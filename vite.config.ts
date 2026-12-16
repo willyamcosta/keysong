@@ -7,5 +7,6 @@ function addCatalog(server: ViteDevServer | PreviewServer) {
 }
 
 export default defineConfig({
+  build: { license: { fileName: 'licenses/dependencies.txt' } },
   plugins: [{ name: 'xivmidi', configureServer: addCatalog, configurePreviewServer: addCatalog }]
 })
