@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { downloadFile } from './downloadFile'
 import { Download } from 'lucide-react'
 import { geometry } from '../music/geometry'
 import { LayerPreview, type LayerControls } from './LayerPreview'
@@ -8,16 +9,6 @@ import { entryChoices, layerChoices } from '../vial/layerChoices'
 
 type Layout = ReturnType<typeof readLayout>
 const { slots, exitSlot } = geometry
-
-function download(layout: unknown, extension: string) {
-  const data = new Blob([JSON.stringify(layout, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(data)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = 'music-layout.' + extension
-  anchor.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 
 type FileProps = LayerControls & { layout: Layout, extension: string }
 type Entry = ReturnType<typeof entryChoices>[number]
@@ -32,7 +23,7 @@ function Export({ layout, extension, sourceLayer, target, choice, ...panel }: Ex
     return <LayerPreview {...panel} layout={generated} layer={target}>
       <p>Switch to layer {choice.i} as usual, then press {choice.position}.
         Press the thumb marked Exit to return to layer {sourceLayer}. Other thumbs stay blank.</p>
-      <button className="pill row download" onClick={() => download(generated, extension)}>
+      <button className="pill row download" onClick={() => downloadFile(JSON.stringify(generated, null, 2), 'music-layout.' + extension)}>
         <Download/>Download a new layout
       </button>
       <p>Load the download in VIA or Vial for your keyboard. Load the same layer in keysong to match it.</p>

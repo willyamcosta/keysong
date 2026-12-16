@@ -1,20 +1,36 @@
 dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .keyboard-picker:has(.firmware) { width: min(490px,100% - 24px); }
-.keyboard-picker .panel { max-height: 94dvh; }
+.keyboard-picker .panel { max-height: min(94dvh, 100dvh - 40px); }
+.keyboard-picker .panel-body { scroll-padding-bottom: 16px; }
 .firmware { overflow-wrap: anywhere; }
 .editor { margin-inline: 10px; font-size: 14px; }
-.presets { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; }
-.presets button {
-  border: 1px solid #54565b;
-  border-radius: 9px;
-  padding: 12px 4px;
-  color: #d2d3da;
-  font-weight: 600;
+.layout-tools,.layout-name {
+  min-height: 56px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.presets button:hover { background: #ffffff08; }
-.presets button[aria-pressed=true] { border-color: var(--gold); background: #f6bf4514; color: var(--gold); }
-.edit-toolbar,.board-summary,.apply-keyboard { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.edit-toolbar { margin-top: 20px; }
+.layout-select { gap: 12px; font-weight: 600; }
+.layout-select select { width: min(215px,40vw); text-overflow: ellipsis; padding-inline: 12px; }
+.transfers { margin-left: auto; }
+.layout-import { position: relative; cursor: pointer; }
+.layout-import:focus-within { outline: 2px solid var(--gold); }
+.layout-import input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.delete-layout:hover { color: var(--right); }
+.layout-name input {
+  background: var(--ink);
+  border: 1px solid #707177;
+  color: var(--cream);
+  font: inherit;
+  border-radius: 8px;
+  padding: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.layout-name .primary { padding: 10px 14px; }
+.edit-toolbar,.apply-keyboard { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.edit-toolbar { margin-top: 14px; }
 .editor .plain { gap: 7px; min-height: 34px; border-radius: 7px; }
 .editor .lucide { width: 17px; height: 17px; }
 .modes { background: #17181b; padding: 3px; border-radius: 10px; }
@@ -61,23 +77,60 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .edit-board .cap.blank b { font-size: min(max(11px,.26em), 58cqh, 120cqw / var(--letters)); }
 .edit-board .cap small { display: block; margin-top: 0; font-size: max(10px,.19em); }
 @container cap (height < 26px) { .edit-board .cap small { display: none; } }
-.board-summary { margin: 6px 0 10px; color: #bdc0ca; min-height: 34px; }
-.board-summary button { color: var(--gold); }
-.apply-keyboard { border-top: 1px solid #44464a; padding-top: 14px; }
+.board-summary {
+  display: grid;
+  margin-right: auto;
+  font-size: 14px;
+  gap: 4px;
+}
+.apply-keyboard { padding-top: 16px; gap: 14px; }
+.apply-keyboard .row { color: #bfc1c9; gap: 6px; font-size: 13px; }
+.apply-keyboard .row svg { width: 15px; height: 15px; }
+.apply-keyboard .row svg,.apply-keyboard .plain { color: var(--gold); }
+.apply-keyboard .primary { min-width: 110px; }
+@media (max-height: 750px) {
+  .keyboard-picker .panel-head { padding-block: 10px 6px; }
+  .keyboard-picker .panel-body { padding-bottom: 12px; }
+  .layout-tools,.layout-name { padding-bottom: 9px; min-height: 50px; }
+  .edit-toolbar { margin-top: 9px; }
+  .instructions { min-height: 46px; }
+  .apply-keyboard { padding-top: 10px; }
+  .board-frame { max-width: calc(clamp(36px, 7.5vh, 54px) * var(--columns)); }
+}
+@media (max-width: 830px) {
+  .layout-select { flex-basis: 100%; }
+  .layout-select select { flex: 1; }
+}
 @media (max-width: 820px) {
-  .presets { grid-template-columns: repeat(3,1fr); }
-  .presets button { padding-block: 9px; }
+  .keyboard-picker .panel-head { padding-inline: 14px 10px; }
   .editor { margin-inline: 0; }
   .edit-toolbar { margin-top: 12px; }
   .board-scroll { padding: 10px; }
 }
 @media (max-width: 560px) {
   .editor { font-size: 13px; }
-  .edit-toolbar .plain { padding-inline: 8px; }
-  .edit-toolbar > .row:last-child { margin-left: auto; }
-  .instructions { flex-wrap: wrap; gap: 6px; min-height: 84px; align-content: center; }
+  .editor .plain { padding-inline: 7px; gap: 5px; }
+  .layout-tools { padding-bottom: 8px; gap: 4px; }
+  .layout-tools > .row:not(.layout-select) { justify-content: flex-start; }
+  .layout-tools > .row .plain:first-child { padding-left: 0; }
+  .layout-tools .transfers { margin-left: 0; }
+  .layout-tools { justify-content: space-between; }
+  .layout-name input { flex-basis: 100%; }
+  .layout-name { justify-content: flex-end; }
+  .layout-name .warning { margin-right: auto; }
+  .edit-toolbar { gap: 4px; }
+  .instructions { flex-wrap: wrap; gap: 6px; min-height: 50px; align-content: center; }
   .instructions span { flex-basis: 100%; order: 1; }
   .board-summary { margin-block: 10px; }
-  .apply-keyboard { padding-top: 4px; }
-  .apply-keyboard .primary { width: 100%; }
+  .apply-keyboard { padding-top: 2px; justify-content: space-between; gap: 4px; }
+  .apply-keyboard .primary { min-width: 80px; }
+  .apply-keyboard .plain { padding-left: 0; }
+  .board-summary { font-size: 13px; }
+  .apply-keyboard:has(.plain) .board-summary { flex-basis: 100%; }
+}
+@media (max-width: 415px) {
+  .keyboard-picker .panel-body { padding-inline: 10px; }
+  .keyboard-picker .panel-head { padding-inline: 10px; }
+  .layout-tools .plain { gap: 4px; padding-inline: 5px; }
+  .layout-tools .plain svg { width: 15px; height: 15px; }
 }

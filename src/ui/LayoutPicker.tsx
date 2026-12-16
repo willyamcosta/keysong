@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Upload } from 'lucide-react'
+import { matrixPreset } from '../music/presets'
 import { suggestedLayer } from '../music/savedBindings'
 import { readLayout } from '../vial/import'
 import { LayerPreview, type LayerControls } from './LayerPreview'
@@ -7,7 +8,7 @@ import { MusicLayer } from './MusicLayer'
 
 type UploadFile = { data: ReturnType<typeof readLayout>, extension: string, name: string }
 
-function useLayoutFile() {
+function useLayoutFile(initial: File | true) {
   const [file, setFile] = useState<UploadFile>()
   const [error, setError] = useState('')
   const current = useRef<File>(null)
@@ -24,6 +25,7 @@ function useLayoutFile() {
       if (current.current === input) setError('Choose a VIA .json or Vial .vil keyboard export.')
     }
   }
+  useEffect(() => { if (initial !== true) void pick(initial) }, [initial])
   return { file, error, pick }
 }
 
@@ -44,13 +46,13 @@ function FileLayers({ file, ...panel }: LayerControls & { file: UploadFile }) {
   </>
 }
 
-export function LayoutPicker({ back, ...panel }: LayerControls & { back: () => void }) {
-  const { file, error, pick } = useLayoutFile()
+export function LayoutPicker({ initial, back, ...panel }: LayerControls & { initial: File | true, back: () => void }) {
+  const { file, error, pick } = useLayoutFile(initial)
   return <div className="firmware">
     <button className="plain" onClick={back}><ArrowLeft/>Back to editor</button>
-    <h3>Ferris Sweep · VIA / Vial</h3>
+    <h3>{matrixPreset.name} · VIA / Vial</h3>
     <p>Home-row modifiers can delay or replace notes. Load an existing plain layer, or create one from a fresh export.</p>
-    <p>The file stays in this tab. Only VIA or Vial can apply the download to your keyboard.</p>
+    <p>Keysong saves the selected keys locally. Only VIA or Vial can apply a file to your keyboard.</p>
     <label className="upload row"><Upload/>{file?.name ?? 'Choose a keyboard layout'}
       <input type="file" aria-label="VIA or Vial layout" accept=".json,.vil"
         onChange={e => { void pick(e.target.files?.[0]); e.target.value = '' }}/>

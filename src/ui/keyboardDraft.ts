@@ -1,52 +1,96 @@
 import { useState } from 'react'
+import { undoLimit } from '../../config/keyboards.json'
+import { isNote } from '../music/board'
 import type { Player } from '../music/player'
-import { presetFor, type PresetId } from '../music/presets'
-import { rememberBindings, restoreBindings, type KeyboardChoice, type LayerChoice } from '../music/savedBindings'
+import { matrixPreset, presetFor, presets } from '../music/presets'
+import {
+  copyLayout, layoutId, rememberBindings, restoreBindings, restoreHistory, savedLayouts,
+  type KeyboardChoice, type LayerChoice, type LayoutId
+} from '../music/savedBindings'
 
-type Draft = { choice: KeyboardChoice, history: KeyboardChoice[], remember: boolean }
-type Drafts = Partial<Record<PresetId, Draft>>
+type State = { choice: KeyboardChoice, history: KeyboardChoice[] }
 
-function original(preset: PresetId): KeyboardChoice {
-  return { preset, keys: presetFor(preset).keys, layer: null }
+function boards(player: Player) {
+  const choices = new Map<LayoutId, KeyboardChoice>()
+  for (const { id, keys } of presets) {
+    choices.set(id, restoreBindings(id) ?? { preset: id, keys, layer: null })
+  }
+  for (const choice of [...savedLayouts(), ...player.customLayouts]) choices.set(layoutId(choice), choice)
+  for (const id of choices.keys()) {
+    const current = player.keyboardFor(id)
+    if (current) choices.set(id, current)
+  }
+  return choices
 }
 
-function initial(player: Player, preset: PresetId): Draft {
-  const saved = restoreBindings(preset)
-  const choice = player.keyboardFor(preset) ?? saved ?? original(preset)
-  return { choice, history: [], remember: !!saved }
+function useLayouts(player: Player) {
+  const [layouts, update] = useState(() => boards(player))
+  const [warning, warn] = useState('')
+  const [history, setHistory] = useState(() => restoreHistory(player.activeLayout))
+  const choice = layouts.get(player.activeLayout)!
+  function save(next: State, remove?: NonNullable<KeyboardChoice['profile']>) {
+    const options = remove ? { history: next.history, remove: remove.id } : { history: next.history }
+    const saved = rememberBindings(next.choice, options)
+    if (!saved && remove) return warn('Couldn’t delete the layout. Check browser storage.')
+    warn(saved ? '' : 'Only in this tab. Export your layout to keep it.')
+    const all = new Map(layouts)
+    if (remove) all.delete(remove.id)
+    update(all.set(layoutId(next.choice), next.choice))
+    setHistory(next.history)
+    player.setKeyboard(next.choice, remove?.id)
+  }
+  return { layouts, choice, history, warning, warn, save }
 }
 
-function useDrafts(player: Player) {
-  const [id, select] = useState(player.preset)
-  const [drafts, update] = useState<Drafts>(() => ({ [id]: initial(player, id) }))
-  const draft = drafts[id]!
-  function pick(preset: PresetId) {
-    if (!drafts[preset]) update({ ...drafts, [preset]: initial(player, preset) })
-    select(preset)
+type Layouts = ReturnType<typeof useLayouts>
+
+function selectLayout({ choice, layouts, save }: Layouts) {
+  function pick(id: LayoutId) {
+    const next = layouts.get(id)
+    if (next) save({ choice: next, history: restoreHistory(id) })
   }
-  function patch(change: Partial<Draft>) {
-    update({ ...drafts, [id]: { ...draft, ...change } })
+  function remove() {
+    const base = layouts.get(choice.preset)!
+    if (choice.profile) save({ choice: base, history: restoreHistory(choice.preset) }, choice.profile)
   }
-  return { draft, pick, patch }
+  function duplicate(name: string, source = choice) {
+    save({ choice: copyLayout(source, name), history: [] })
+  }
+  return { pick, remove, duplicate }
+}
+
+function editLayout({ choice, history, warn, save }: Layouts) {
+  function change(next: KeyboardChoice) {
+    if (!next.keys.some(isNote)) return warn('Keep at least one playable key. The last edit was cancelled.')
+    if (next.keys === choice.keys && next.layer === choice.layer) return
+    save({ choice: next, history: [...history, choice].slice(-undoLimit) })
+  }
+  function undo() {
+    const last = history.at(-1)
+    if (last) save({ choice: { ...choice, keys: last.keys, layer: last.layer }, history: history.slice(0, -1) })
+  }
+  function rename(name: string) {
+    if (choice.profile) save({ choice: { ...choice, profile: { ...choice.profile, name } }, history })
+  }
+  const reset = () => change({ ...choice, keys: presetFor(choice.preset).keys, layer: null })
+  return { change, undo, reset, rename }
 }
 
 export function useKeyboardDraft(player: Player) {
-  const { draft, pick, patch } = useDrafts(player)
-  const { choice, history, remember } = draft
-  function change(next: KeyboardChoice) {
-    if (next.keys === choice.keys && next.layer === choice.layer) return
-    patch({ choice: next, history: [...history, choice] })
-  }
+  const state = useLayouts(player)
+  const edit = editLayout(state)
+  const { choice, layouts, save } = state
+  const matrix = presetFor(choice.preset).matrix ? choice : layouts.get(matrixPreset.id)!
   function load({ keys, layer }: LayerChoice) {
-    const notes = new Map(choice.keys.map(k => [k.slot, k.pitch]))
+    const notes = new Map(matrix.keys.map(k => [k.slot, k.pitch]))
     const mapped = keys.map(k => ({ ...k, pitch: notes.get(k.slot)! }))
-    change({ ...choice, layer, keys: mapped })
+    const next = { ...matrix, layer, keys: mapped }
+    if (choice === matrix) return edit.change(next)
+    const history = [...restoreHistory(matrix.preset), matrix].slice(-undoLimit)
+    if (mapped.some(isNote)) save({ choice: next, history })
+    else state.warn('No playable notes remain on that layer. Check the assignments.')
   }
-  function apply() {
-    player.setKeyboard(choice)
-    return rememberBindings(choice, remember)
-  }
-  return { ...draft, pick, patch, change, load, apply,
-    reset: () => change(original(choice.preset)),
-    undo: () => patch({ choice: history.at(-1)!, history: history.slice(0, -1) }) }
+  return { ...state, ...selectLayout(state), ...edit, load, matrix }
 }
+
+export type KeyboardDraft = ReturnType<typeof useKeyboardDraft>

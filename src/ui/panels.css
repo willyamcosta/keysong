@@ -102,9 +102,6 @@ input::file-selector-button {
 .sustain-setting span::before { content: ''; display: block; width: 16px; height: 16px; background: white; border-radius: 50%; }
 .sustain-setting[aria-checked=true] span { background: var(--gold); }
 .sustain-setting[aria-checked=true] span::before { transform: translateX(14px); background: var(--ink); }
-.panel label.remember { display: flex; justify-content: flex-start; gap: 8px; margin: 12px 0; align-items: center; cursor: pointer; }
-.panel-body > label.remember,.reset { margin-inline: 10px; }
-.remember input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
 .panel .difference { overflow-wrap: anywhere; color: var(--left); font-weight: 600; }
 .preview .apply,.panel details .apply,.download { width: 100%; }
 .panel details label select { max-width: 68%; text-overflow: ellipsis; }

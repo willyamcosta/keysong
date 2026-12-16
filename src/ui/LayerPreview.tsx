@@ -35,7 +35,7 @@ function Differences({ keys, current }: Pick<KeysProps, 'keys' | 'current'>) {
     return before.code === key.code ? [] : [`${keyName(before)} → ${keyName(key)}`]
   })
   if (!changes.length) return null
-  return <p className="difference">{changes.length > 3 ? `${changes.length} changed keys` : changes.join(' · ')}</p>
+  return <p className="difference">Compared with the current keys in keysong · {changes.length > 3 ? `${changes.length} changed keys` : changes.join(' · ')}</p>
 }
 
 export function LayerPreview({ layout, layer, current, load, children }: PreviewProps) {
