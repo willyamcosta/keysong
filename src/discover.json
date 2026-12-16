@@ -1,22 +1,22 @@
 [
-  { "name": "Vocaloid", "songs": [
-    {"title":"Love Is War","composer":"ryo (supercell)","file":"/uploads/108290.mid","length":"3:57","tags":"Hatsune Miku 恋は戦争"},
-    {"title":"Just Be Friends","composer":"Dixie Flatline","file":"/uploads/108286.mid","length":"1:51","tags":"Megurine Luka"},
-    {"title":"Melt","composer":"ryo (supercell)","file":"/uploads/108293.mid","length":"4:12","tags":"Hatsune Miku メルト"},
-    {"title":"Rolling Girl","composer":"wowaka","file":"/uploads/108297.mid","length":"3:09","tags":"Hatsune Miku ローリンガール marasy8"},
-    {"title":"Cantarella","composer":"Kurousa-P","file":"/uploads/108282.mid","length":"1:53","tags":"KAITO Hatsune Miku カンタレラ"},
-    {"title":"Matryoshka","composer":"Hachi","file":"/uploads/108292.mid","length":"1:31","tags":"Hatsune Miku GUMI マトリョシカ"},
-    {"title":"Senbonzakura","composer":"Kurousa-P","file":"/uploads/55291.mid","length":"3:59","tags":"Hatsune Miku 千本桜"},
-    {"title":"Tell Your World","composer":"livetune","file":"/uploads/55292.mid","length":"4:05","tags":"Hatsune Miku kz"}
+  { "name": "Vocaloid", "more": ["Vocaloid"], "songs": [
+    {"title":"Love Is War","composer":"ryo (supercell)","file":"/uploads/108290.mid","length":"3:57","tags":"Hatsune Miku 恋は戦争","art":"heart"},
+    {"title":"Just Be Friends","composer":"Dixie Flatline","file":"/uploads/108286.mid","length":"1:51","tags":"Megurine Luka","art":"rings"},
+    {"title":"Melt","composer":"ryo (supercell)","file":"/uploads/108293.mid","length":"4:12","tags":"Hatsune Miku メルト","art":"drip"},
+    {"title":"Rolling Girl","composer":"wowaka","file":"/uploads/108297.mid","length":"3:09","tags":"Hatsune Miku ローリンガール marasy8","art":"spiral"},
+    {"title":"Cantarella","composer":"Kurousa-P","file":"/uploads/108282.mid","length":"1:53","tags":"KAITO Hatsune Miku カンタレラ","art":"potion"},
+    {"title":"Matryoshka","composer":"Hachi","file":"/uploads/108292.mid","length":"1:31","tags":"Hatsune Miku GUMI マトリョシカ","art":"doll"},
+    {"title":"Senbonzakura","composer":"Kurousa-P","file":"/uploads/55291.mid","length":"3:59","tags":"Hatsune Miku 千本桜","art":"cherry"},
+    {"title":"Tell Your World","composer":"livetune","file":"/uploads/55292.mid","length":"4:05","tags":"Hatsune Miku kz","art":"planet"}
   ] },
-  { "name": "Pop & games", "songs": [
-    {"title":"Feel Good Inc.","composer":"Gorillaz","file":"/uploads/50487.mid","length":"3:30"},
-    {"title":"Creep","composer":"Radiohead","file":"/uploads/87563.mid","length":"3:50"},
-    {"title":"Just Dance","composer":"Lady Gaga","file":"/uploads/67238.mid","length":"0:30"},
-    {"title":"Around the World","composer":"Daft Punk","file":"/uploads/37335.mid","length":"0:24"},
-    {"title":"The Real Slim Shady","composer":"Eminem","file":"/uploads/43377.mid","length":"4:25"},
-    {"title":"Lambada","composer":"Kaoma","file":"/uploads/65331.mid","length":"0:25"},
-    {"title":"Pokémon Center","composer":"Pokémon","file":"/uploads/85523.mid","length":"0:41"},
-    {"title":"Main Theme","composer":"Super Mario Bros.","file":"/uploads/98192.mid","length":"0:34"}
+  { "name": "Pop & games", "more": ["Daft Punk","Radiohead","Super Mario","Pokemon"], "songs": [
+    {"title":"Feel Good Inc.","composer":"Gorillaz","file":"/uploads/50487.mid","length":"3:30","art":"wind"},
+    {"title":"Creep","composer":"Radiohead","file":"/uploads/87563.mid","length":"3:50","art":"ghost"},
+    {"title":"Just Dance","composer":"Lady Gaga","file":"/uploads/67238.mid","length":"0:30","art":"mirror"},
+    {"title":"Around the World","composer":"Daft Punk","file":"/uploads/37335.mid","length":"0:24","art":"orbit"},
+    {"title":"The Real Slim Shady","composer":"Eminem","file":"/uploads/43377.mid","length":"4:25","art":"mic"},
+    {"title":"Lambada","composer":"Kaoma","file":"/uploads/65331.mid","length":"0:25","art":"sun"},
+    {"title":"Pokémon Center","composer":"Pokémon","file":"/uploads/85523.mid","length":"0:41","art":"pulse"},
+    {"title":"Main Theme","composer":"Super Mario Bros.","file":"/uploads/98192.mid","length":"0:34","art":"star"}
   ] }
 ]
