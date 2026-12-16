@@ -15,9 +15,9 @@ Open the local URL from Vite. Run `npm test` for the behavior suite and `npm run
 
 ## Practice
 
-- **Learn** waits for the highlighted keys. An outlined key is coming up. Press it when it fills with color. Blue is left, coral is right. Dashed bars show the other hand.
-- Play the indicated notes in order. Wrong and early presses stay silent. Release a repeated key before striking it again. For chords, keep each key down until all the keys overlap. The line on a pressed key shows the remaining written duration. Learn checks the attack and chord overlap without grading the release time.
-- Press the first highlighted key to start at your part, or use **Play** to hear the intro. **Skip rest** jumps to the next playable group during long breaks.
+- **Learn** waits for the highlighted keys. An outline means the key is coming up. A triangle means play now. Blue is left, coral is right. A dot marks a key you are holding. Dashed bars show the other hand.
+- Play the indicated notes in order. Wrong notes and presses before the timing window stay silent. A slightly early strike within the window sounds immediately while the backing keeps its beat. Release a repeated key before striking it again. For chords, keep each key down until all the keys overlap. The line on a pressed key shows the remaining written duration. Learn checks the attack and chord overlap without grading the release time.
+- **Play** or the first requested key starts the clock from the current position. If the song starts with an intro, play the key again when it lands. **Skip rest** jumps to the next playable group during long breaks.
 - **Real time** starts with three sampled clicks at the practice tempo. A hit within 65 ms scores full credit. Within 180 ms it earns partial credit. Wrong and missed notes count toward the average. Seeking resets the score.
 - **Tap to advance** plays the next group with any note key. **Free play** lets you explore without a clock.
 - **Instrument → Sustain piano keys** is on by default. The grand piano plays a single attack and blends a short section of the recorded tone into a continuous sustain until you release the key. Switch it off for natural decay. Accompaniment and other instruments keep their original sounds.
@@ -30,9 +30,15 @@ The chromatic map runs from A2 to D5. Moving up one row raises a note one semito
 
 The default [geometry](config/keyboard.json) comes from [QMK’s public Ferris Sweep definition](https://github.com/qmk/qmk_firmware/blob/master/keyboards/ferris/sweep/keyboard.json). [Instrument rules](config/instrument.json) choose the QMK layout name and each hand’s thumb slots. A slot is matrix row × matrix width + column. The remaining keys form equal-height columns by QMK x coordinate, ordered top to bottom by y. List each hand’s fingers from left to right across those columns. The [default keys](config/keys.json) follow physical rows across both hands. To change a single finger, map its slot number as a JSON string to a finger name in [finger overrides](config/finger-overrides.json).
 
-Keep private keyboard exports outside the project. Keyboard settings accepts a fresh VIA JSON or native Vial .vil file. Preview a layer before using it. The app only retains the resulting bindings in memory. Reload to reset them. Transparent keys are previewed against layer 0. Check the active firmware layers if they differ.
+Keep private keyboard exports outside the project. The keyboard button shows the mapping active in keysong. The app cannot read which layer is active on the device. If you see **QWERTY**, the app is using its default keys.
 
-To make a plain layer, expand **Create a music layer**, choose an empty destination and a free entry key on a reachable layer, then download the copy. The entry switches to the music layer. The outer left thumb exits to layer 0. The other three thumbs are blank. Review the copy in the keyboard configurator before applying it. The app never writes to the device.
+Open that button and choose a VIA JSON or native Vial .vil file. If you already have a generated layout, select that file and click **Use layer** with the correct number. Check the preview for changed punctuation. Transparent keys are previewed against layer 0.
+
+To make a plain layer, open **Create a music layer**, choose an empty destination and a free entry key on a reachable layer, then download the copy. Review and load the copy in VIA or Vial. On the keyboard, activate the entry layer as usual and press the chosen key. The marked thumb exits to layer 0. The other three thumbs are blank.
+
+Click **Use generated layer** to match keysong to the preview without importing the copy again. Downloading alone leaves keysong unchanged. The app never writes to the device.
+
+By default, reloading forgets the imported mapping. **Remember keys in this browser** saves the selected layer number, playable key bindings and exit positions in browser storage. The export and other layers stay out of storage. Open the keyboard button to turn off remembering or choose **Reset to QWERTY**.
 
 For keycode overrides, pass an input and a new destination outside the repository, followed by the entry layer, physical entry slot, destination layer, and optional overrides.
 
