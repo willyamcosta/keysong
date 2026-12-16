@@ -206,7 +206,28 @@
   .stage { --unit: max(24px,7.6dvh); }
   .prompt { margin: 1vh 0; min-height: 26px; font-size: 14px; }
 }
-.stage.staff-view { --unit: min(7.45vw, 7.65vh, 120px); }
+.stage.staff-view { container-type: size; }
+.staff-view .deck {
+  --room: calc((100cqh - 240px) / (var(--rows) + .66));
+  --unit: min(7.45vw, 7.65vh, max(26px, var(--room)), 120px);
+}
+@container (height < 445px) {
+  .staff-view .cap small { display: none; }
+  .staff-view .cap b { font-size: max(13px,.42em); }
+}
+@media (max-height: 540px) and (min-width: 600px) {
+  .staff-view .deck {
+    --unit: min(3.8vw, 8dvh);
+    width: 94vw;
+  }
+  .staff-view .staff { left: 0; width: 48%; height: 100%; }
+  .staff-view .keyboard {
+    width: calc(var(--unit) * var(--cols));
+    right: 1%;
+    bottom: 50%;
+    transform: translateY(50%);
+  }
+}
 .staff .ghost { color: #a5abb4; }
 .prompt { flex-wrap: wrap; text-align: center; }
 .prompt button { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
