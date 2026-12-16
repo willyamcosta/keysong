@@ -55,7 +55,6 @@ input[type=search],select {
 }
 .search input { width: 100%; }
 .search input:focus-visible { border-color: var(--gold); outline-offset: -2px; }
-.search .pill { min-height: 43px; }
 .upload {
   position: relative;
   justify-content: center;

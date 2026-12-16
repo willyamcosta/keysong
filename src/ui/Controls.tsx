@@ -72,11 +72,11 @@ export function Timeline({ player }: { player: Player }) {
   const elapsed = Math.max(0, session.time)
   const fill = elapsed / session.duration * 100
   return <div className="timeline row">
-    <time>{time(elapsed)}</time>
+    <time>{time(session.finished ? Math.round(elapsed) : elapsed)}</time>
     <input type="range" min={0} max={session.duration} step="any" aria-label="Song position"
       value={elapsed} aria-valuetext={time(elapsed)} onChange={e => player.seek(e.target.valueAsNumber)}
       style={{ '--fill': fill + '%' } as CSSProperties}/>
-    <time>{time(session.duration)}</time>
+    <time>{time(Math.round(session.duration))}</time>
   </div>
 }
 
@@ -106,12 +106,16 @@ function Views({ view, change }: { view: View, change: (view: View) => void }) {
 
 type FooterProps = Controls & { view: View, change: (view: View) => void }
 
+function EmptyFooter({ open }: { open: Open }) {
+  return <footer className="empty">
+    <button className="pill" onClick={() => open('songs')}><LibraryBig/>Choose a song</button>
+  </footer>
+}
+
 export function Footer({ player, open, view, change }: FooterProps) {
   const { session, mode } = player
   const { icon: Icon, label } = modes[mode]
-  if (!player.song.id) return <footer className="empty">
-    <button className="pill" onClick={() => open('songs')}><LibraryBig/>Choose a song</button>
-  </footer>
+  if (!player.song.id) return <EmptyFooter open={open}/>
   const song = mode !== 'free'
   return <footer>
     <div className="row practice">

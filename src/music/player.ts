@@ -60,12 +60,12 @@ export class Player {
     this.listeners.forEach(listener => listener())
   }
 
-  select(song: Song) {
+  select(song: Song, hands = this.hands) {
     this.song = song
     this.roles = song.parts.map(part => part.role)
     this.programs = song.parts.map(part => part.drums ? 'drums' : part.program)
     const mode = this.mode === 'free' ? 'learn' : this.mode
-    this.configure({ mode: song.id ? mode : 'free' })
+    this.configure({ mode: song.id ? mode : 'free', hands })
   }
 
   configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'programs' | 'voice'>>, keepTime = false) {

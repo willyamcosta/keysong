@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, ChevronRight, FileMusic, Search, Trash2, Upload } from 'lucide-react'
+import { Check, ChevronRight, FileMusic, Search, Trash2, Upload, Hand } from 'lucide-react'
 import { findSongs, importSong, openSong, rememberSong, removeSong, savedSongs, type Entry } from '../music/library'
 import type { Song } from '../music/midi'
 import repertoire from '../repertoire.json'
 import type { PanelProps } from './Panels'
-import { iconButton } from './Controls'
+import { hands, iconButton } from './Controls'
+import type { Hands } from '../music/arrange'
+import discover from '../discover.json'
+import { searchOrigin } from '../../config/practice.json'
+import './songs.css'
+
+const featured = discover.map(entry => ({ ...entry, file: searchOrigin + entry.file }))
+type Shelf = 'Discover' | 'My library' | 'Included'
 
 function useLibrary() {
   const [songs, setSongs] = useState<Entry[]>([])
@@ -41,9 +48,9 @@ function SearchBox({ onSearch, clear }: { onSearch: (query: string) => void, cle
     if (query.trim()) onSearch(query.trim())
   }
   return <form className="row search" onSubmit={submit}>
-    <input type="search" aria-label="Search BitMidi" placeholder="Search BitMidi" value={query}
+    <input type="search" aria-label="Search BitMidi" placeholder="Song or artist on BitMidi" value={query}
       onChange={e => { setQuery(e.target.value); clear() }}/>
-    <button className="pill" aria-label="Search" disabled={!query.trim()}><Search/></button>
+    <button className="primary row" aria-label="Search" disabled={!query.trim()}><Search/><span>Search</span></button>
   </form>
 }
 
@@ -76,11 +83,11 @@ function useRequest() {
   return { run, error, pending, cancel }
 }
 
-function useSongPicker({ player, close, file }: LibraryProps) {
+function useSongPicker({ player, close, file }: LibraryProps, part: Hands) {
   const request = useRequest()
   function select(song: Song, signal: AbortSignal) {
     if (signal.aborted) return
-    player.select(song)
+    player.select(song, part)
     rememberSong(song)
     close()
   }
@@ -97,9 +104,9 @@ function useSongPicker({ player, close, file }: LibraryProps) {
   return { ...request, choose, pick }
 }
 
-function useCatalog(props: LibraryProps) {
+function useCatalog(props: LibraryProps, part: Hands) {
   const { songs, remove, error } = useLibrary()
-  const { run, pending, error: issue, choose, pick, cancel } = useSongPicker(props)
+  const { run, pending, error: issue, choose, pick, cancel } = useSongPicker(props, part)
   const [results, setResults] = useState<Entry[]>()
   const current = props.player.song.id
   function search(query: string) {
@@ -111,22 +118,73 @@ function useCatalog(props: LibraryProps) {
   return { songs, remove, error: issue || error, choose, pick, current, results, search, pending, cancel, setResults }
 }
 
-export function Songs(props: LibraryProps) {
-  const { songs, remove, error, choose, pick, current, results, search, pending, cancel, setResults } = useCatalog(props)
+type Catalog = ReturnType<typeof useCatalog>
+
+function Picks({ current, songs, choose }: Catalog) {
   return <>
-    <SearchBox onSearch={search} clear={() => { cancel(); setResults(undefined) }}/>
-    <label className="upload row"><Upload/>Open or drop a MIDI file
+    <p>From BitMidi · Open a song to save it in your library.</p>
+    <div className="picks">
+      {featured.map(entry => <button className="pick row" key={entry.file}
+        onClick={() => choose(songs.find(s => s.file === entry.file) ?? entry)}>
+        <span className="record" aria-hidden/>
+        <span><strong>{entry.title}</strong><small>{entry.composer} · {entry.length}</small></span>
+        {current === entry.file && <Check/>}
+      </button>)}
+    </div>
+  </>
+}
+
+function Contents({ catalog, shelf }: { catalog: Catalog, shelf: Shelf }) {
+  const { results, current, choose, songs, remove } = catalog
+  if (results) return <>
+    <p>{results.length ? 'Opening a song saves a copy in your library on this device.' : 'No matches. Try another title or artist.'}</p>
+    <SongList {...{ current, choose }} entries={results}/>
+  </>
+  if (shelf === 'Discover') return <Picks {...catalog}/>
+  if (shelf === 'Included') return <SongList {...{ current, choose }} entries={repertoire}/>
+  if (!songs.length) return <p>Open a song from BitMidi or drop a MIDI file here to save it in this browser.</p>
+  return <SongList {...{ current, choose, remove }} entries={songs}/>
+}
+
+type TabsProps = { catalog: Catalog, shelf: Shelf, change: (shelf: Shelf) => void }
+
+function Shelves({ catalog, shelf, change }: TabsProps) {
+  const counts = { Discover: '', 'My library': catalog.songs.length, Included: repertoire.length }
+  return <div className="shelves row">
+    {(Object.keys(counts) as Shelf[]).map(label => <button key={label}
+      aria-pressed={!catalog.results && shelf === label} onClick={() => change(label)}>
+      {label} <span>{counts[label]}</span>
+    </button>)}
+  </div>
+}
+
+function SongActions({ part, setPart, pick }: { part: Hands, setPart: (part: Hands) => void, pick: Catalog['pick'] }) {
+  return <div className="song-actions row">
+    <label className="row"><Hand/>
+      <select aria-label="Choose your part" value={part} onChange={e => setPart(e.target.value as Hands)}>
+        {(Object.keys(hands) as Hands[]).map(key => <option key={key} value={key}>{hands[key]}</option>)}
+      </select>
+    </label>
+    <label className="upload row"><Upload/>Open MIDI<span> or drop a file</span>
       <input type="file" aria-label="Open MIDI file" accept=".mid,.midi" onChange={e => { pick(e.target.files?.[0]); e.target.value = '' }}/>
     </label>
+  </div>
+}
+
+export function Songs(props: LibraryProps) {
+  const [part, setPart] = useState<Hands>(props.player.song.id ? props.player.hands : 'right')
+  const [shelf, setShelf] = useState<Shelf>('Discover')
+  const catalog = useCatalog(props, part)
+  const { pending, error, pick, search, cancel, setResults } = catalog
+  const clear = () => { cancel(); setResults(undefined) }
+  const change = (tab: Shelf) => { clear(); setShelf(tab) }
+  return <>
+    <SearchBox key={shelf} onSearch={search} clear={clear}/>
+    <Shelves {...{ catalog, shelf, change }}/>
     {pending && <p role="status">{pending}</p>}
     {error && <p className="error" role="alert">{error}</p>}
-    {results ? <>
-      <h3>BitMidi</h3>{!!results.length && <p>Opening a song saves a copy in your library on this device.</p>}
-      {!results.length && <p>No matches. Try another title or composer.</p>}
-      <SongList {...{ current, choose }} entries={results}/>
-    </> : <>
-      {!!songs.length && <><h3>My library</h3><SongList {...{ current, choose, remove }} entries={songs}/></>}
-      <h3>Included songs</h3><SongList {...{ current, choose }} entries={repertoire}/>
-    </>}
+    <div key={catalog.results ? 'results' : shelf} className="catalog"><Contents {...{ catalog, shelf }}/></div>
+    <SongActions {...{ part, setPart, pick }}/>
+    {!props.player.song.id && <button className="play-freely" onClick={props.close}>Play freely without a song</button>}
   </>
 }

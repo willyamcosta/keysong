@@ -20,12 +20,13 @@ export function Dialog({ name, close, children }: { name: Panel, close: () => vo
     const dialog = ref.current!
     const trigger = document.activeElement
     dialog.showModal()
+    if (matchMedia('(pointer: fine)').matches) dialog.querySelector<HTMLInputElement>('input[type=search]')?.focus()
     return () => {
       dialog.close()
       if (trigger instanceof HTMLElement) trigger.focus()
     }
   }, [])
-  return <dialog ref={ref} aria-label={names[name]} onCancel={close} onClick={e => {
+  return <dialog className={name === 'songs' ? 'song-picker' : undefined} ref={ref} aria-label={names[name]} onCancel={close} onClick={e => {
     if (e.target === e.currentTarget) close()
   }}>
     <div className="panel">
