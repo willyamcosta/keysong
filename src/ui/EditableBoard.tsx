@@ -1,4 +1,5 @@
-import { useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { boardSize, isNote, pitchName, type BoundKey } from '../music/board'
 import { editable } from '../music/remap'
 
@@ -49,15 +50,51 @@ function EditableKey({ item, selected, choose, drag }: Cap) {
   </button>
 }
 
+function useBoardScroll() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [edges, set] = useState({ left: false, right: false })
+  function measure() {
+    const node = ref.current!
+    const remaining = node.scrollWidth - node.clientWidth - node.scrollLeft
+    set({ left: node.scrollLeft > 1, right: remaining > 1 })
+  }
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(measure)
+    observer.observe(ref.current!)
+    observer.observe(ref.current!.firstElementChild!)
+    return () => observer.disconnect()
+  }, [])
+  function pan(direction: number) {
+    ref.current!.scrollLeft += direction * ref.current!.clientWidth * .85
+    measure()
+  }
+  return { ref, measure, pan, ...edges }
+}
+
+function ScrollKeys({ pan, left, right }: ReturnType<typeof useBoardScroll>) {
+  if (!left && !right) return null
+  return <div className="row scroll-keys">
+    <button className="icon" aria-label="Show keys to the left" disabled={!left}
+      onClick={() => pan(-1)}><ChevronLeft/></button>
+    <span>Scroll to see more keys</span>
+    <button className="icon" aria-label="Show keys to the right" disabled={!right}
+      onClick={() => pan(1)}><ChevronRight/></button>
+  </div>
+}
+
 export function EditableBoard({ keys, ...props }: BoardProps) {
   const drag = useDrag(props.choose)
+  const scroll = useBoardScroll()
   const { height, width } = boardSize(keys)
   const style = { '--columns': width, '--rows': height } as CSSProperties
-  return <div className="board-scroll" style={style}>
-    <div className="board-frame">
-      <div className="edit-board" role="group" aria-label="Edit positions">
-        {keys.map(item => <EditableKey key={item.slot} item={item} drag={drag} {...props}/>)}
+  return <>
+    <div className="board-scroll" style={style} ref={scroll.ref} onScroll={scroll.measure}>
+      <div className="board-frame">
+        <div className="edit-board" role="group" aria-label="Edit positions">
+          {keys.map(item => <EditableKey key={item.slot} item={item} drag={drag} {...props}/>)}
+        </div>
       </div>
     </div>
-  </div>
+    <ScrollKeys {...scroll}/>
+  </>
 }

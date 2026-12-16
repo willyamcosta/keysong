@@ -134,3 +134,7 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   .layout-tools .plain { gap: 4px; padding-inline: 5px; }
   .layout-tools .plain svg { width: 15px; height: 15px; }
 }
+.scroll-keys { justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.scroll-keys .icon { background: var(--ink); min-height: 32px; width: 44px; color: var(--gold); }
+.scroll-keys .icon:disabled { color: var(--muted); }
+.scroll-keys .lucide { width: 20px; height: 20px; }
