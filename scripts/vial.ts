@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import keyboard from '../config/keyboard.json' with { type: 'json' }
+import { geometry } from '../src/music/geometry.ts'
 import { generateLayout } from '../src/vial/generate.ts'
 
 function parseOverrides(args: string[]) {
@@ -19,18 +19,13 @@ function run(args: string[]) {
   if (!source || !destination || !layer || !slot || !target) {
     throw new Error('Usage: npm run vial -- input.json output.json entryLayer entrySlot musicLayer [slot=KC_CODE ...]')
   }
-  const { layout } = keyboard.layouts.LAYOUT_split_3x5_2
-  const rows = keyboard.matrix_pins.direct
-  const cols = rows[0]!.length
-  const slots = layout.map(({ matrix }) => matrix[0]! * cols + matrix[1]!)
-  const thumbs = slots.filter(n => Math.floor(n / cols) % rows.length === rows.length - 1)
   const input = readFileSync(source, 'utf8')
-  const output = generateLayout(input, { slots, thumbs }, {
+  const output = generateLayout(input, geometry, {
     sourceLayer: 0, entryLayer: Number(layer), entrySlot: Number(slot),
-    musicLayer: Number(target), exitSlot: thumbs[0]!, overrides: parseOverrides(changes)
+    musicLayer: Number(target), exitSlot: geometry.exitSlot, overrides: parseOverrides(changes)
   })
   writeFileSync(destination, JSON.stringify(output, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
-  console.log(`Wrote layer ${target} to ${destination}. Exit at thumb slot ${thumbs[0]}.`)
+  console.log(`Wrote layer ${target} to ${destination}. Exit at thumb slot ${geometry.exitSlot}.`)
 }
 
 try {
