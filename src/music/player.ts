@@ -42,10 +42,10 @@ export class Player {
   assisted = 0
   missingPart = false
 
-  constructor(song: Song = freePlay) {
+  constructor(song: Song = freePlay, hands: Hands = 'both') {
     this.song = song
     this.audio.setVolume(this.volume)
-    this.select(song)
+    this.select(song, hands)
   }
 
   subscribe = (listener: () => void) => {

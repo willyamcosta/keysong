@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Check, ChevronRight, FileMusic, Search, Trash2, Upload, Hand } from 'lucide-react'
-import { findSongs, importSong, openSong, rememberSong, removeSong, savedSongs, type Entry } from '../music/library'
+import { findSongs, importSong, openSong, removeSong, savedSongs, type Entry } from '../music/library'
 import type { Song } from '../music/midi'
 import repertoire from '../repertoire.json'
 import type { PanelProps } from './Panels'
@@ -88,7 +88,6 @@ function useSongPicker({ player, close, file }: LibraryProps, part: Hands) {
   function select(song: Song, signal: AbortSignal) {
     if (signal.aborted) return
     player.select(song, part)
-    rememberSong(song)
     close()
   }
   function choose(entry: Entry) {
@@ -172,7 +171,7 @@ function SongActions({ part, setPart, pick }: { part: Hands, setPart: (part: Han
 }
 
 export function Songs(props: LibraryProps) {
-  const [part, setPart] = useState<Hands>(props.player.song.id ? props.player.hands : 'right')
+  const [part, setPart] = useState<Hands>(props.player.hands)
   const [shelf, setShelf] = useState<Shelf>('Discover')
   const catalog = useCatalog(props, part)
   const { pending, error, pick, search, cancel, setResults } = catalog

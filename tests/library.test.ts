@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { openSong, restoreSong } from '../src/music/library'
+import { openSong, rememberSong, restorePart, restoreSong } from '../src/music/library'
 import { set, get } from 'idb-keyval'
 
 vi.mock('idb-keyval', () => ({ createStore: () => 'music', set: vi.fn(), get: vi.fn() }))
@@ -34,5 +34,15 @@ it('reopens the last chosen song locally without fetching an arbitrary stored UR
   getItem.mockReturnValue('https://example.invalid/unknown.mid')
   expect(await restoreSong()).toBeUndefined()
   expect(fetch).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
+})
+
+it('remembers a practiced hand without restoring a listen-only session', () => {
+  const values = new Map<string, string>()
+  vi.stubGlobal('localStorage', { getItem: values.get.bind(values), setItem: values.set.bind(values) })
+  rememberSong('song', 'left')
+  expect(restorePart()).toBe('left')
+  rememberSong('song', 'listen')
+  expect(restorePart()).toBe('right')
   vi.unstubAllGlobals()
 })

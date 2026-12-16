@@ -1,5 +1,6 @@
 import { get, set, values, del, createStore } from 'idb-keyval'
-import { parseSong, type Song } from './midi'
+import type { Hands } from './arrange'
+import { parseSong } from './midi'
 import repertoire from '../repertoire.json'
 import { searchOrigin } from '../../config/practice.json'
 
@@ -12,9 +13,22 @@ export const removeSong = (song: Entry) => del(song.file, store)
 
 const lastSong = 'keysong.lastSong'
 
-export function rememberSong(song: Song) {
-  try { localStorage.setItem(lastSong, song.id) }
-  catch { /* Storage is optional for local practice. */ }
+const lastPart = 'keysong.lastPart'
+
+export function rememberSong(id: string, hands: Hands) {
+  if (!id) return
+  try {
+    localStorage.setItem(lastSong, id)
+    localStorage.setItem(lastPart, hands)
+  } catch { /* Storage is optional for local practice. */ }
+}
+
+export function restorePart(): Hands {
+  try {
+    const hand = localStorage.getItem(lastPart)
+    if (hand === 'left' || hand === 'both' || hand === 'right') return hand
+  } catch { return 'right' }
+  return 'right'
 }
 
 export async function restoreSong() {

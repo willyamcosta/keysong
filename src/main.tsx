@@ -1,6 +1,6 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
-import { restoreSong } from './music/library'
+import { restoreSong, restorePart, rememberSong } from './music/library'
 import { Player } from './music/player'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -31,6 +31,7 @@ function App({ player }: { player: Player }) {
   const { panel, file, open, close, drop } = usePanels(player)
   useSyncExternalStore(player.subscribe, player.snapshot)
   useKeyboard(player, !!panel)
+  useEffect(() => rememberSong(player.song.id, player.hands), [player.song.id, player.hands])
   return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={drop}>
     <Header {...{ player, open }}/>
     {player.mode !== 'free' && <Timeline player={player}/>}
@@ -43,4 +44,4 @@ function App({ player }: { player: Player }) {
 }
 
 const root = createRoot(document.getElementById('root')!)
-restoreSong().then(song => root.render(<App player={new Player(song)}/>))
+restoreSong().then(song => root.render(<App player={new Player(song, restorePart())}/>))
