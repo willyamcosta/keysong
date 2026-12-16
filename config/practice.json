@@ -1,5 +1,6 @@
 {
   "chordWindow": 0.04,
+  "learnEarlyWindow": 0.075,
   "timingWindow": 0.18,
   "perfectWindow": 0.065,
   "countIn": 1.5,

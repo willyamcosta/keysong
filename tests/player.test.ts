@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { Player } from '../src/music/player'
 import type { Song } from '../src/music/midi'
 
-const events = vi.hoisted(() => ({ start: vi.fn(), load: vi.fn(), countIn: vi.fn() }))
+const events = vi.hoisted(() => ({ start: vi.fn(() => vi.fn()), load: vi.fn(), countIn: vi.fn() }))
 vi.mock('../src/audio', () => ({
   AudioEngine: class {
     load = events.load
@@ -60,4 +60,42 @@ it('flags a hand with no playable notes so the player can reassign tracks', () =
   expect(player.missingPart).toBe(false)
   player.configure({ hands: 'listen' })
   expect(player.missingPart).toBe(false)
+})
+
+it('keeps out-of-sequence playing silent and does not start accompaniment', async () => {
+  const player = new Player(song)
+  const wrong = player.keys.find(k => k.pitch === 61)!
+  player.down(wrong)
+  await Promise.resolve()
+  expect(events.start).not.toHaveBeenCalled()
+  expect(player.session.running).toBe(false)
+  expect(player.session.index).toBe(0)
+  player.up(wrong.code)
+  player.down(player.keys.find(k => k.pitch === 60)!)
+  await Promise.resolve()
+  expect(events.start).toHaveBeenCalledTimes(2)
+  expect(player.session.index).toBe(1)
+})
+
+it('requires an overlapping chord even if the individual keys were all tapped', () => {
+  const player = new Player({ ...song, notes: [
+    { ...song.notes[0]!, pitch: 60 }, { ...song.notes[0]!, pitch: 67 }
+  ] })
+  const a = player.keys.find(k => k.pitch === 60)!
+  const b = player.keys.find(k => k.pitch === 67)!
+  player.down(a)
+  player.up(a.code)
+  player.down(b)
+  expect(player.session.index).toBe(0)
+  expect(player.session.remaining.map(t => t.pitch)).toEqual([60])
+  player.down(a)
+  expect(player.session.index).toBe(1)
+})
+
+it('lets the same unrelated key sound freely in free play', async () => {
+  const player = new Player(song)
+  player.configure({ mode: 'free' })
+  player.down(player.keys.find(k => k.pitch === 63)!)
+  await Promise.resolve()
+  expect(events.start).toHaveBeenCalledWith(63, 'piano')
 })

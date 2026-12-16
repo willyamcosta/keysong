@@ -8,7 +8,7 @@ import { audio } from '../audio/config'
 import config from '../../config/practice.json'
 
 export type Voice = Instrument | 'midi'
-type Held = { key: NoteKey, release?: () => void }
+type Held = { key: NoteKey, rejected?: boolean, release?: () => void }
 
 export class Player {
   private listeners = new Set<() => void>()
@@ -134,10 +134,11 @@ export class Player {
     const held: Held = { key }
     this.held.set(key.code, held)
     if (this.mode === 'tap' || (this.mode === 'timed' && !this.session.running)) return this.play()
-    const ready = this.audio.resume()
     const target = this.session.press(key.code)
-    const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
-    void this.startNote(held, voice, ready)
+    if (target || this.mode === 'free') {
+      const voice = target ? this.instruments[target.track] : this.defaultVoice(key)
+      void this.startNote(held, voice, this.audio.resume())
+    } else held.rejected = true
     this.animate()
     this.update()
   }
@@ -159,6 +160,7 @@ export class Player {
   up(code: string) {
     const held = this.held.get(code)
     if (!held) return
+    this.session.release(code)
     held.release?.()
     this.held.delete(code)
     this.update()

@@ -29,6 +29,7 @@ export class Session {
   running = false
   speed = timing.initialSpeed
   score = emptyScore()
+  correction = ''
   played = new Set<Target>()
   index = 0
   private scheduled = 0
@@ -76,6 +77,8 @@ export class Session {
   }
 
   pause() {
+    this.correction = ''
+    if (this.mode === 'learn') this.next?.targets.forEach(note => this.played.delete(note))
     this.running = false
     this.scheduled = lowerBound(this.chords, this.time)
   }
@@ -150,22 +153,10 @@ export class Session {
     if (points) this.score.hits++
   }
 
-  private nearest(code: string) {
-    const window = timing.timingWindow * this.speed
-    let best: Target | undefined
-    for (let i = this.index; i < this.chords.length; i++) {
-      const chord = this.chords[i]!
-      if (chord.time > this.time + window) break
-      const match = chord.targets.find(t => t.key.code === code && !this.played.has(t))
-      if (!match || Math.abs(match.time - this.time) > window) continue
-      if (!best || Math.abs(match.time - this.time) < Math.abs(best.time - this.time)) best = match
-    }
-    return best
-  }
-
   private scorePress(code: string) {
-    const note = this.nearest(code)
-    if (!note) {
+    while (this.next && !this.next.targets.length) this.index++
+    const note = this.remaining.find(t => t.key.code === code)
+    if (!note || Math.abs(note.time - this.time) > timing.timingWindow * this.speed) {
       this.grade('Wrong key', 0)
       return
     }
@@ -177,13 +168,28 @@ export class Session {
     return note
   }
 
+  get approaching() {
+    if (this.mode !== 'learn' || !this.next) return false
+    return this.next.time - this.time > timing.learnEarlyWindow * this.speed
+  }
+
+  release(code: string) {
+    if (this.mode !== 'learn') return
+    const note = this.next?.targets.find(t => t.key.code === code)
+    if (note && this.played.delete(note)) this.correction = 'Hold together'
+  }
+
   press(code: string) {
-    if (this.mode === 'learn' && !this.running && !this.finished) this.start()
-    if (!this.running) return
-    if (this.mode === 'timed') return this.scorePress(code)
+    if (this.finished) return
+    if (this.mode === 'timed' && this.running) return this.scorePress(code)
     if (this.mode !== 'learn' || !this.next) return
     const target = this.remaining.find(t => t.key.code === code)
-    if (!target) return
+    if (!target || this.approaching) {
+      this.correction = target ? 'Too early' : 'Wrong key'
+      return
+    }
+    this.start()
+    this.correction = ''
     this.played.add(target)
     this.advanceLearn(this.next.time)
     return target

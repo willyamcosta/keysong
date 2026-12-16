@@ -5,10 +5,10 @@ import { board } from '../src/music/board'
 import { countIn } from '../config/practice.json'
 
 const keys = board.map(k => ({ ...k, code: String(k.slot), label: String(k.slot) }))
-function setup(mode: Mode) {
+function setup(mode: Mode, nextBeat = 1) {
   const sound = vi.fn()
   const notes = [45, 48, 60, 51].map((pitch, i) => ({
-    pitch, velocity: .8, duration: .5, time: i === 3 ? 1 : 0, track: i === 2 ? 1 : 0
+    pitch, velocity: .8, duration: .5, time: i === 3 ? nextBeat : 0, track: i === 2 ? 1 : 0
   }))
   const { chords } = arrange(notes, ['left', 'app'], 'both', keys)
   return { session: new Session(chords, 1.5, mode, sound), sound }
@@ -65,10 +65,13 @@ it('never runs a song in free play', () => {
   expect(sound).not.toHaveBeenCalled()
 })
 
-it('accepts the next highlighted key immediately when the learner plays ahead', () => {
+it('rejects rushing ahead and waits for the next beat', () => {
   const { session } = setup('learn')
   session.press('10')
   session.press('11')
+  expect(session.press('12')).toBeUndefined()
+  expect(session.time).toBe(0)
+  session.tick(1)
   expect(session.press('12')?.pitch).toBe(51)
   expect(session.next).toBeUndefined()
 })
@@ -87,4 +90,12 @@ it('highlights the next chord as soon as every note has been scored', () => {
   session.press('10')
   session.press('11')
   expect(session.remaining.map(t => t.pitch)).toEqual([51])
+})
+
+it('does not award a later note while the previous beat is still due in real time', () => {
+  const { session } = setup('timed', .1)
+  session.start()
+  session.tick(countIn)
+  expect(session.press('12')).toBeUndefined()
+  expect(session.score.hits).toBe(0)
 })
