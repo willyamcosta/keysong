@@ -343,3 +343,12 @@ it('keeps the real-time score and next beat when changing instruments or reselec
   player.configure({ hands: 'left' }, true)
   expect(player.session.score.count).toBe(0)
 })
+
+it('tracks unsaved keyboard edits until a write succeeds', () => {
+  const player = new Player()
+  const layout = player.keyboardFor(player.activeLayout)!
+  player.setKeyboard(layout, undefined, false)
+  expect(player.layoutSaved).toBe(false)
+  player.setKeyboard(layout)
+  expect(player.layoutSaved).toBe(true)
+})

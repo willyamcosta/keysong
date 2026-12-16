@@ -33,6 +33,7 @@ export class Player {
   status: AudioStatus = { state: 'loading', message: 'Loading samples…' }
   song: Song
   private keyboards = new Map<LayoutId, KeyboardChoice>()
+  layoutSaved = true
   activeLayout: LayoutId = initialPreset.id
   preset: PresetId = initialPreset.id
   keys = initialPreset.keys
@@ -89,7 +90,8 @@ export class Player {
     return [...this.keyboards.values()].filter(choice => choice.profile)
   }
 
-  setKeyboard(choice: KeyboardChoice, remove?: UserId) {
+  setKeyboard(choice: KeyboardChoice, remove?: UserId, saved = true) {
+    this.layoutSaved = saved
     if (remove) this.keyboards.delete(remove)
     this.activeLayout = layoutId(choice)
     this.keyboards.set(this.activeLayout, choice)

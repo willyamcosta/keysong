@@ -8,6 +8,7 @@ import {
   type KeyboardChoice, type LayerChoice, type LayoutId
 } from '../music/savedBindings'
 
+const unsaved = 'Only in this tab. Export your layout to keep it.'
 type State = { choice: KeyboardChoice, history: KeyboardChoice[] }
 
 function boards(player: Player) {
@@ -25,19 +26,19 @@ function boards(player: Player) {
 
 function useLayouts(player: Player) {
   const [layouts, update] = useState(() => boards(player))
-  const [warning, warn] = useState('')
+  const [warning, warn] = useState(player.layoutSaved ? '' : unsaved)
   const [history, setHistory] = useState(() => restoreHistory(player.activeLayout))
   const choice = layouts.get(player.activeLayout)!
   function save(next: State, remove?: NonNullable<KeyboardChoice['profile']>) {
     const options = remove ? { history: next.history, remove: remove.id } : { history: next.history }
     const saved = rememberBindings(next.choice, options)
     if (!saved && remove) return warn('Couldn’t delete the layout. Check browser storage.')
-    warn(saved ? '' : 'Only in this tab. Export your layout to keep it.')
+    warn(saved ? '' : unsaved)
     const all = new Map(layouts)
     if (remove) all.delete(remove.id)
     update(all.set(layoutId(next.choice), next.choice))
     setHistory(next.history)
-    player.setKeyboard(next.choice, remove?.id)
+    player.setKeyboard(next.choice, remove?.id, saved)
   }
   return { layouts, choice, history, warning, warn, save }
 }
