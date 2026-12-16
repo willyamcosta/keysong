@@ -1,0 +1,15 @@
+{
+  "chordWindow": 0.04,
+  "earlyLearn": 0.12,
+  "timingWindow": 0.18,
+  "perfectWindow": 0.065,
+  "countIn": 1.5,
+  "lookAhead": 0.09,
+  "fallSeconds": 3.5,
+  "staffSeconds": 6,
+  "speedOptions": [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2],
+  "initialSpeed": 1,
+  "volume": 0.72,
+  "maxFileBytes": 5242880,
+  "searchOrigin": "https://bitmidi.com"
+}
