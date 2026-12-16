@@ -65,7 +65,8 @@ export function LayerPreview({ layout, layer, player, close, children }: Preview
       <KeyPreview {...preview}/>
       <p>Layer {layer} preview · {count} playable keys</p>
       <Differences {...preview}/>
-      {!children && exits.length > 0 && <p>The marked exit returns your keyboard to layer 0.</p>}
+      {!children && keys.filter(k => k.exit).map(k =>
+        <p key={k.slot}>The marked thumb returns your keyboard to layer {k.exitLayer}.</p>)}
       {warnings.map(w => <p key={w} className="warning">{w}</p>)}
       {children}
       <Apply {...{ player, close }} choice={{ keys, layer }} generated={!!children}/>

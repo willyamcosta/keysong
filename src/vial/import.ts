@@ -35,6 +35,16 @@ function preview(layer: string[], base: string[], slots: number[]) {
   return { keys, delayed, missing, transparent }
 }
 
+export function thumbExits(layers: string[][], index: number, thumbs: readonly number[]) {
+  const destinations = new Map<number, number>()
+  if (!index) return destinations
+  for (const slot of thumbs) {
+    const target = Number(/^TO\((\d+)\)$/.exec(layers[index]?.[slot] ?? '')?.[1])
+    if (layers[target] && target !== index) destinations.set(slot, target)
+  }
+  return destinations
+}
+
 export function importLayer(layout: unknown, index: number, slots: readonly number[], thumbs: readonly number[] = []) {
   const data = readLayout(layout)
   const playable = slots.filter(slot => !thumbs.includes(slot))
@@ -44,6 +54,6 @@ export function importLayer(layout: unknown, index: number, slots: readonly numb
   if (transparent.length) warnings.push(`Transparent keys use layer 0 at slots ${transparent.join(', ')}.`)
   if (delayed.length) warnings.push(`Tap-hold keys can lag at slots ${delayed.join(', ')}.`)
   if (missing.length) warnings.push(`No playable key at slots ${missing.join(', ')}.`)
-  const exits = thumbs.filter(slot => index > 0 && layer[slot] === 'TO(0)')
-  return { keys, warnings, exits }
+  const destinations = thumbExits(data.layers, index, thumbs)
+  return { keys, warnings, exits: [...destinations.keys()], destinations }
 }

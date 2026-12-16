@@ -96,3 +96,13 @@ it('retains the selected exit position without binding it to a musical note', ()
   expect(saved.filter(k => k.exit).map(k => k.slot)).toEqual([thumbs[0]])
   expect(saved.filter(k => k.exit).some(isNote)).toBe(false)
 })
+
+it('detects a music layer that exits to a nonzero typing layer', () => {
+  const layout = readLayout(generate())
+  layout.layers[2]![thumbs[0]!] = 'TO(1)'
+  expect(suggestedLayer(layout)).toBe(2)
+  const { keys } = readBindings(layout, 2)
+  expect(keys.find(k => k.exit)?.exitLayer).toBe(1)
+  rememberBindings({ keys, layer: 2 })
+  expect(restoreBindings()!.keys.find(k => k.exit)?.exitLayer).toBe(1)
+})

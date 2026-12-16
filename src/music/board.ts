@@ -17,7 +17,7 @@ export type Key = {
   pitch: number | null
   thumb: boolean
 }
-export type BoundKey = Key & Binding & { exit?: boolean }
+export type BoundKey = Key & Binding & { exit?: boolean, exitLayer?: number }
 export type NoteKey = BoundKey & { pitch: number }
 
 export function buildBoard(fingers: Record<string, string> = overrides, tuning = rules, layout = geometry): Key[] {

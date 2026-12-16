@@ -8,6 +8,7 @@ export function readBindings(layout: unknown, layer: number) {
   const keys = bindKeys(imported.keys, imported.exits)
   const codes = new Set<string>()
   for (const key of keys) {
+    if (key.exit) key.exitLayer = imported.destinations.get(key.slot)!
     if (key.thumb) continue
     if (codes.has(key.code)) key.code = ''
     codes.add(key.code)

@@ -62,7 +62,8 @@ function ActiveLayout({ player, close }: PanelProps) {
     close()
   }
   return <>
-    {player.keys.some(key => key.exit) && <p>Press the thumb marked Exit on your keyboard to return to layer 0.</p>}
+    {player.keys.filter(k => k.exit).map(k =>
+      <p key={k.slot}>Press the thumb marked Exit on your keyboard to return to layer {k.exitLayer}.</p>)}
     <label className="remember"><input type="checkbox" checked={saved} onChange={e => remember(e.target.checked)}/>
       Remember keys in this browser</label>
     {warning && <p className="warning" role="alert">Couldn’t update browser storage.</p>}

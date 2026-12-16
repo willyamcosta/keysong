@@ -1,14 +1,14 @@
 import { bindKeys, board, isNote, type Binding, type BoundKey } from './board'
 import { geometry } from './geometry'
-import type { readLayout } from '../vial/layout'
+import { thumbExits, type readLayout } from '../vial/import'
 
 const key = 'keysong.bindings'
 const playable = board.filter(k => !k.thumb)
 export type LayerChoice = { layer: number, keys: BoundKey[] }
 
 export function suggestedLayer({ layers }: ReturnType<typeof readLayout>) {
-  const exits = layers.flatMap((codes, index) => {
-    if (!index || !geometry.thumbs.some(slot => codes[slot] === 'TO(0)')) return []
+  const exits = layers.flatMap((_, index) => {
+    if (!thumbExits(layers, index, geometry.thumbs).size) return []
     const entry = layers.some((other, i) => i !== index && other.includes(`TO(${index})`))
     return entry ? [index] : []
   })
@@ -19,7 +19,7 @@ export function rememberBindings(choice?: LayerChoice) {
   try {
     if (choice) {
       const keys = choice.keys.filter(k => !k.thumb).map(({ slot, code, label }) => ({ slot, code, label }))
-      const exits = choice.keys.filter(k => k.exit).map(k => k.slot)
+      const exits = choice.keys.filter(k => k.exit).map(k => [k.slot, k.exitLayer ?? 0])
       localStorage.setItem(key, JSON.stringify({ layer: choice.layer, keys, exits }))
     } else localStorage.removeItem(key)
     return true
@@ -28,7 +28,13 @@ export function rememberBindings(choice?: LayerChoice) {
 
 function decode(keys: unknown, exits: unknown = []) {
   if (!Array.isArray(keys) || keys.length !== playable.length) return
-  if (!Array.isArray(exits) || exits.some(slot => !geometry.thumbs.includes(slot))) return
+  if (!Array.isArray(exits)) return
+  const targets = new Map<number, number>()
+  for (const exit of exits) {
+    const [slot, target] = Array.isArray(exit) ? exit : [exit, 0]
+    if (!geometry.thumbs.includes(slot) || !Number.isSafeInteger(target) || target < 0) return
+    targets.set(slot, target)
+  }
   const bindings = new Map<number, Binding>()
   const used = new Set<string>()
   for (const [i, item] of keys.entries()) {
@@ -39,7 +45,8 @@ function decode(keys: unknown, exits: unknown = []) {
     used.add(code)
     if (code) bindings.set(slot, { code, label })
   }
-  const result = bindKeys(bindings, exits)
+  const result = bindKeys(bindings, [...targets.keys()])
+  for (const note of result) if (note.exit) note.exitLayer = targets.get(note.slot)!
   return result.some(isNote) ? result : undefined
 }
 
