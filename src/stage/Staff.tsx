@@ -1,24 +1,27 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import '@vexflow-fonts/bravura/index.css'
 import { staffSeconds } from '../../config/practice.json'
 import { lowerBound, type Session } from '../music/session'
-import type { Hand } from '../music/board'
-import { clefs, engrave, scoreX, type Cluster, type Head } from './score'
+import { clefs, engrave, scoreX, type Cluster, type Head, type StaffId } from './score'
 
 const playhead = 155
-const hands = ['right', 'left'] as const
+const staves = ['right', 'left'] as const
 
-function Lines({ hand, span }: { hand: Hand, span: number }) {
-  const clef = clefs[hand]
+function Lines({ staff, span }: { staff: StaffId, span: number }) {
+  const clef = clefs[staff]
   return <g transform={`translate(0 ${clef.y})`}>
     {[-2, -1, 0, 1, 2].map(i => <path key={i} d={`M10 ${i * 12} H${span - 10}`} className="staff-line" />)}
-    <text className="symbol" x="20" y={hand === 'right' ? 12 : -12}>{clef.glyph}</text>
+    <text className="symbol" x="20" y={staff === 'right' ? 12 : -12}>{clef.glyph}</text>
   </g>
+}
+
+function noteClass({ hand, ghost }: Head) {
+  return ghost ? hand + ' ghost' : hand
 }
 
 function HeadMark({ head, open }: { head: Head, open: boolean }) {
   const { accidental, steps, y, shift, markX } = head
-  return <g transform={`translate(0 ${y})`}>
+  return <g className={noteClass(head)} transform={`translate(0 ${y})`}>
     {Math.abs(steps) >= 6 && <path d={`M${shift - 5} 0h24`} stroke="currentColor"/>}
     <text className="symbol" x={shift}>{open ? '\uE0A3' : '\uE0A4'}</text>
     {accidental && <text className="symbol" x={markX}>{'\uE262'}</text>}
@@ -39,12 +42,16 @@ function Stem({ heads, beats, up, center }: Cluster & { center: number }) {
   </g>
 }
 
-function Group({ cluster, hand }: { cluster: Cluster, hand: Hand }) {
-  const { heads, beats, ghost, label } = cluster
-  return <g className={hand + (ghost ? ' ghost' : '')}>
-    <Stem {...cluster} center={clefs[hand].y}/>
+function Group({ cluster, staff }: { cluster: Cluster, staff: StaffId }) {
+  const { heads, beats } = cluster
+  return <g className={noteClass(heads.find(h => !h.ghost) ?? heads[0]!)}>
+    <Stem {...cluster} center={clefs[staff].y}/>
     {heads.map((head, i) => <HeadMark head={head} open={beats >= 1.75} key={i}/>)}
-    <text className="notation-key" textAnchor="middle" x="7" y={clefs[hand].y + 66}>{label}</text>
+    <text className="notation-key" textAnchor="middle" x="7" y={clefs[staff].y + 66}>
+      {heads.map((head, i) => <Fragment key={i}>
+        {i > 0 && ' '}<tspan fill="currentColor" className={noteClass(head)}>{head.label}</tspan>
+      </Fragment>)}
+    </text>
   </g>
 }
 
@@ -60,7 +67,7 @@ function Symbols({ score, time, span }: { score: Score, time: number, span: numb
     if (x > span + 160) break
     if (x < -100) continue
     visible.push(<g key={i} transform={`translate(${x - 7} 0)`} opacity={x < playhead - 1 ? .42 : 1}>
-      {hands.map(hand => column[hand] && <Group key={hand} hand={hand} cluster={column[hand]}/>)}
+      {staves.map(staff => column[staff] && <Group key={staff} staff={staff} cluster={column[staff]}/>)}
     </g>)
   }
   return <g clipPath="url(#notation)">{visible}</g>
@@ -77,7 +84,7 @@ export function Staff({ session, bpm }: { session: Session, bpm: number }) {
   }, [])
   return <svg ref={ref} className="staff" viewBox={`0 0 ${span} 268`} aria-label="Treble and bass staves">
     <defs><clipPath id="notation"><rect x="65" width={span - 75} height="268"/></clipPath></defs>
-    {hands.map(hand => <Lines key={hand} hand={hand} span={span}/>)}
+    {staves.map(staff => <Lines key={staff} staff={staff} span={span}/>)}
     <path d={`M${playhead} 10V108 M${playhead} 140V234`} stroke="var(--gold)" strokeWidth={2}/>
     <Symbols {...{ score, span }} time={session.time}/>
   </svg>

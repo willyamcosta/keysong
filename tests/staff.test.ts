@@ -1,7 +1,12 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { arrange } from '../src/music/arrange'
 import { defaults } from '../src/music/bindings'
+import { moveNote } from '../src/music/remap'
+import { Session } from '../src/music/session'
 import { engrave, scoreX } from '../src/stage/score'
+import { Staff } from '../src/stage/Staff'
 
 function prepare(phrase: number[][], interval = .172) {
   const tones = phrase.flatMap((pitches, i) => pitches.map(pitch => ({
@@ -56,4 +61,28 @@ it('preserves the last label edge when the other hand plays between two wide cho
   expect(last.x - last.left!.before).toBeGreaterThan(first.x + first.left!.after)
   expect(score[1]!.x).toBeGreaterThan(first.x)
   expect(score[1]!.x).toBeLessThan(last.x)
+})
+
+function crossedChord() {
+  const low = defaults.find(k => k.pitch === 45)!
+  const high = defaults.find(k => k.pitch === 74)!
+  const board = moveNote(defaults, low.slot, high.slot)
+  const notes = [45, 48, 74].map(pitch => ({ time: 0, pitch, duration: .3, velocity: .8, track: 0 }))
+  return arrange(notes, ['split'], 'right', board).chords
+}
+
+it('keeps pitches on their original staves when their physical keys cross hands', () => {
+  const column = engrave(crossedChord(), 90)[0]!
+  expect(column.left!.label).toBe('P X')
+  expect(column.right!.label).toBe('Z')
+  expect(column.left!.heads[0]!.y).toBe(prepare([[45]])[0]!.left!.heads[0]!.y)
+  expect(column.right!.heads[0]!.y).toBe(prepare([[74]])[0]!.right!.heads[0]!.y)
+})
+
+it('shows played and accompanying keys in their own colors within a mixed staff', () => {
+  const session = new Session(crossedChord(), 5, 'learn', () => {})
+  const markup = renderToStaticMarkup(createElement(Staff, { session, bpm: 90 }))
+  expect(markup).toMatch(/<tspan [^>]*class="right"[^>]*>P<\/tspan>/)
+  expect(markup).toMatch(/<tspan [^>]*class="left ghost"[^>]*>X<\/tspan>/)
+  expect(markup).toMatch(/<tspan [^>]*class="left ghost"[^>]*>Z<\/tspan>/)
 })

@@ -1,5 +1,4 @@
 import type { Chord, Target } from '../music/arrange'
-import type { Hand } from '../music/board'
 import { staffSeconds, staffGap } from '../../config/practice.json'
 import { positionAt } from './position'
 
@@ -10,11 +9,19 @@ export const clefs = {
   left: { middle: 29, y: 190, glyph: '\uE062' }
 }
 
-function position({ pitch, key }: Target) {
-  const clef = clefs[key.hand]
-  const steps = Math.floor(pitch / 12) * 7 + degree[pitch % 12]! - clef.middle
+export type StaffId = keyof typeof clefs
+
+function position({ pitch, key, ghost, duration }: Target) {
+  const line = Math.floor(pitch / 12) * 7 + degree[pitch % 12]!
+  // A remapped key can put either hand on either staff. Middle C goes on the treble staff.
+  const staff: StaffId = line < (clefs.left.middle + clefs.right.middle) / 2 ? 'left' : 'right'
+  const clef = clefs[staff]
+  const steps = line - clef.middle
   const accidental = degree[pitch % 12] === degree[(pitch - 1) % 12]
-  return { y: clef.y - steps * 6, steps, accidental, label: key.label, shift: 0, markX: 0 }
+  return {
+    staff, hand: key.hand, label: key.label, ghost, duration,
+    y: clef.y - steps * 6, steps, accidental, shift: 0, markX: 0
+  }
 }
 
 export type Head = ReturnType<typeof position>
@@ -38,30 +45,30 @@ function stack(heads: Head[], up: boolean) {
   }
 }
 
-function cluster(notes: Target[], bpm: number) {
-  if (!notes.length) return
-  const heads = notes.map(position).sort((a, b) => a.steps - b.steps)
+function cluster(heads: Head[], bpm: number) {
+  if (!heads.length) return
+  heads.sort((a, b) => a.steps - b.steps)
   const up = heads[0]!.steps + heads.at(-1)!.steps < 0
   stack(heads, up)
   const label = heads.map(head => head.label).join(' ')
-  const beats = Math.min(...notes.map(n => n.duration)) * bpm / 60
+  const beats = Math.min(...heads.map(n => n.duration)) * bpm / 60
   const halfLabel = label.length * 6
   const before = Math.max(halfLabel, ...heads.map(h => 12 - Math.min(h.shift, h.markX)))
   const after = Math.max(halfLabel, ...heads.map(h => 12 + h.shift), up && beats < .85 ? 24 : 0)
-  return { heads, label, beats, up, before, after, ghost: notes[0]!.ghost }
+  return { heads, label, beats, up, before, after }
 }
 
 export type Cluster = NonNullable<ReturnType<typeof cluster>>
-type Column = { time: number, x: number } & Record<Hand, Cluster | undefined>
+type Column = { time: number, x: number } & Record<StaffId, Cluster | undefined>
 
 export function engrave(chords: Chord[], bpm: number) {
   const score: Column[] = []
   const edge = { right: -Infinity, left: -Infinity }
   for (const { time, targets, ghosts } of chords) {
     if (!targets.length && !ghosts.length) continue
-    const notes = [...targets, ...ghosts]
-    const left = cluster(notes.filter(n => n.key.hand === 'left'), bpm)
-    const right = cluster(notes.filter(n => n.key.hand === 'right'), bpm)
+    const notes = [...targets, ...ghosts].map(position)
+    const left = cluster(notes.filter(n => n.staff === 'left'), bpm)
+    const right = cluster(notes.filter(n => n.staff === 'right'), bpm)
     const last = score.at(-1)
     let x = last ? last.x + (time - last.time) * rate : time * rate
     if (left) x = Math.max(x, edge.left + left.before + staffGap)
