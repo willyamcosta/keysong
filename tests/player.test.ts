@@ -306,3 +306,24 @@ it('switches between copies without replacing their original preset', () => {
   expect(player.keyboardFor(profile.id)).toBeUndefined()
   expect(player.keyboardName).toBe('Notebook')
 })
+
+it('loads the selected instrument in Free play without a song or playable tracks', async () => {
+  for (const player of [new Player(), new Player(song)]) {
+    const roles = player.song.parts.map(() => 'mute' as const)
+    player.configure({ mode: 'free', voice: 11, roles })
+    expect(events.load).toHaveBeenLastCalledWith([11])
+    player.down(player.keys.find(k => k.pitch === 60)!)
+    await Promise.resolve()
+    expect(events.start).toHaveBeenLastCalledWith(60, 11)
+  }
+})
+
+it('uses the split track program for either hand in Free play with track sounds', async () => {
+  const player = new Player(song)
+  player.configure({ mode: 'free', voice: 'midi', programs: [11, 'drums'] })
+  for (const pitch of [45, 60]) {
+    player.down(player.keys.find(k => k.pitch === pitch)!)
+    await Promise.resolve()
+    expect(events.start).toHaveBeenLastCalledWith(pitch, 11)
+  }
+})

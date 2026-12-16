@@ -116,7 +116,9 @@ export class Player {
   private loadSounds() {
     const voice = this.voice
     this.instruments = this.programs.map(program => voice === 'midi' || program === 'drums' ? program : voice)
-    const active = this.instruments.filter((_, i) => this.roles[i] !== 'mute')
+    const active = this.mode === 'free'
+      ? [...new Set(this.keys.filter(isNote).map(key => this.defaultVoice(key)))]
+      : this.instruments.filter((_, i) => this.roles[i] !== 'mute')
     void this.audio.load(active)
   }
 
@@ -223,7 +225,7 @@ export class Player {
   private defaultVoice(key: NoteKey) {
     if (this.voice !== 'midi') return this.voice
     const track = this.roles.indexOf(key.hand)
-    return this.programs[track] ?? 'piano'
+    return this.programs[track] ?? this.programs[this.roles.indexOf('split')] ?? 'piano'
   }
 
   private async startNote(held: Held, voice: Instrument | undefined, ready: Promise<void>) {
