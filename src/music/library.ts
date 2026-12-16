@@ -1,5 +1,6 @@
-import { set, values, del, createStore } from 'idb-keyval'
-import { parseSong } from './midi'
+import { get, set, values, del, createStore } from 'idb-keyval'
+import { parseSong, type Song } from './midi'
+import repertoire from '../repertoire.json'
 import { searchOrigin } from '../../config/practice.json'
 
 export type Entry = { title: string, composer: string, file: string, data?: ArrayBuffer }
@@ -8,6 +9,24 @@ type Result = { name: string, downloadUrl: string }
 const store = createStore('keysong', 'music')
 export const savedSongs = () => values<Entry>(store)
 export const removeSong = (song: Entry) => del(song.file, store)
+
+const lastSong = 'keysong.lastSong'
+
+export function rememberSong(song: Song) {
+  try { localStorage.setItem(lastSong, song.id) }
+  catch { /* Storage is optional for local practice. */ }
+}
+
+export async function restoreSong() {
+  try {
+    const id = localStorage.getItem(lastSong)
+    if (!id) return
+    const bundled = repertoire.find(entry => entry.file === id)
+    const saved = bundled ? undefined : await get<Entry>(id, store)
+    const entry = saved?.data ? saved : bundled
+    return entry ? await openSong(entry, new AbortController().signal) : undefined
+  } catch { return undefined }
+}
 
 async function request(url: string, signal: AbortSignal) {
   const response = await fetch(url, { signal })

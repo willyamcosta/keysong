@@ -16,6 +16,10 @@ function sameFinger(a: NoteKey, b: NoteKey) {
   return a.finger === b.finger
 }
 
+const freePlay: Song = {
+  id: '', title: 'Free play', composer: '', bpm: 0, duration: 0, parts: [], notes: []
+}
+
 export class Player {
   private listeners = new Set<() => void>()
   private version = 0
@@ -38,7 +42,7 @@ export class Player {
   assisted = 0
   missingPart = false
 
-  constructor(song: Song) {
+  constructor(song: Song = freePlay) {
     this.song = song
     this.audio.setVolume(this.volume)
     this.select(song)
@@ -60,7 +64,8 @@ export class Player {
     this.song = song
     this.roles = song.parts.map(part => part.role)
     this.programs = song.parts.map(part => part.drums ? 'drums' : part.program)
-    this.configure({})
+    const mode = this.mode === 'free' ? 'learn' : this.mode
+    this.configure({ mode: song.id ? mode : 'free' })
   }
 
   configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'programs' | 'voice'>>, keepTime = false) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Check, ChevronRight, FileMusic, Search, Trash2, Upload } from 'lucide-react'
-import { findSongs, importSong, openSong, removeSong, savedSongs, type Entry } from '../music/library'
+import { findSongs, importSong, openSong, rememberSong, removeSong, savedSongs, type Entry } from '../music/library'
 import type { Song } from '../music/midi'
 import repertoire from '../repertoire.json'
 import type { PanelProps } from './Panels'
@@ -81,6 +81,7 @@ function useSongPicker({ player, close, file }: LibraryProps) {
   function select(song: Song, signal: AbortSignal) {
     if (signal.aborted) return
     player.select(song)
+    rememberSong(song)
     close()
   }
   function choose(entry: Entry) {

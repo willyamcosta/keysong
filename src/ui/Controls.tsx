@@ -109,6 +109,9 @@ type FooterProps = Controls & { view: View, change: (view: View) => void }
 export function Footer({ player, open, view, change }: FooterProps) {
   const { session, mode } = player
   const { icon: Icon, label } = modes[mode]
+  if (!player.song.id) return <footer className="empty">
+    <button className="pill" onClick={() => open('songs')}><LibraryBig/>Choose a song</button>
+  </footer>
   const song = mode !== 'free'
   return <footer>
     <div className="row practice">

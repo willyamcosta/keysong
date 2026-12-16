@@ -1,8 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
-import { openSong } from './music/library'
+import { restoreSong } from './music/library'
 import { Player } from './music/player'
-import repertoire from './repertoire.json'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
@@ -14,7 +13,7 @@ import { Songs } from './ui/Songs'
 import { useKeyboard } from './ui/keyboard'
 
 function usePanels(player: Player) {
-  const [panel, setPanel] = useState<Panel>()
+  const [panel, setPanel] = useState<Panel | undefined>(player.song.id ? undefined : 'songs')
   const [file, setFile] = useState<File>()
   const open = (name: Panel) => { player.pause(); setPanel(name) }
   const close = () => { setPanel(undefined); setFile(undefined) }
@@ -44,6 +43,4 @@ function App({ player }: { player: Player }) {
 }
 
 const root = createRoot(document.getElementById('root')!)
-openSong(repertoire[0]!, new AbortController().signal).then(song => {
-  root.render(<App player={new Player(song)}/>)
-}).catch(() => root.render(<p>Couldn’t open the first song. <button onClick={() => location.reload()}>Retry</button></p>))
+restoreSong().then(song => root.render(<App player={new Player(song)}/>))

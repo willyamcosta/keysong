@@ -168,3 +168,12 @@ it('keeps a physically held note sounding across focus changes and pointer relea
   expect(player.held.has(first.code)).toBe(false)
   expect(events.start.mock.results[0]!.value).toHaveBeenCalledOnce()
 })
+
+it('starts without a preselected piece and enters Learn when the first song is picked', () => {
+  const player = new Player()
+  expect(player.mode).toBe('free')
+  expect(player.song.notes).toHaveLength(0)
+  player.select(song)
+  expect(player.mode).toBe('learn')
+  expect(player.session.remaining).toHaveLength(1)
+})
