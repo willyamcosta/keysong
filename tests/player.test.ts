@@ -8,9 +8,9 @@ vi.mock('../src/audio', () => ({
     load = events.load
     start = events.start
     countIn = events.countIn
-    setVolume() {}
-    stop() {}
-    resume() { return Promise.resolve() }
+    setVolume = vi.fn()
+    stop = vi.fn()
+    resume = vi.fn().mockResolvedValue(undefined)
   }
 }))
 

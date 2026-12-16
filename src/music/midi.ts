@@ -16,7 +16,8 @@ export type Song = {
 }
 
 function register(track: Track) {
-  return track.notes.reduce((sum, note) => sum + note.midi, 0) / track.notes.length
+  const total = track.notes.reduce((sum, note) => sum + note.midi, 0)
+  return total / track.notes.length
 }
 
 function assignParts(tracks: Track[]): Part[] {

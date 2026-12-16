@@ -13,20 +13,26 @@ import { Dialog, Options } from './ui/Panels'
 import { Songs } from './ui/Songs'
 import { useKeyboard } from './ui/keyboard'
 
-function App({ player }: { player: Player }) {
-  const [view, change] = useState<View>('falling')
+function usePanels(player: Player) {
   const [panel, setPanel] = useState<Panel>()
   const [file, setFile] = useState<File>()
-  useSyncExternalStore(player.subscribe, player.snapshot)
-  useKeyboard(player, !!panel)
   const open = (name: Panel) => { player.pause(); setPanel(name) }
   const close = () => { setPanel(undefined); setFile(undefined) }
-  return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={e => {
+  function drop(e: React.DragEvent) {
     e.preventDefault()
     if (panel && panel !== 'songs') return
     setFile(e.dataTransfer.files[0])
     open('songs')
-  }}>
+  }
+  return { panel, file, open, close, drop }
+}
+
+function App({ player }: { player: Player }) {
+  const [view, change] = useState<View>('falling')
+  const { panel, file, open, close, drop } = usePanels(player)
+  useSyncExternalStore(player.subscribe, player.snapshot)
+  useKeyboard(player, !!panel)
+  return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={drop}>
     <Header {...{ player, open }}/>
     {player.mode !== 'free' && <Timeline player={player}/>}
     <Stage {...{ player, view, open }}/>

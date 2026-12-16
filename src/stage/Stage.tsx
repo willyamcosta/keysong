@@ -9,6 +9,13 @@ import './stage.css'
 
 export type View = 'falling' | 'staff' | 'keyboard'
 
+function timingCue(player: Player) {
+  const { session, song } = player
+  if (!session.running) return session.time > 0 ? 'Press play to resume' : 'Press play or a note key for a count-in'
+  if (session.time < 0) return 'Get ready · ' + Math.ceil(-session.time * song.bpm / 60)
+  return session.score.grade || 'Play in time'
+}
+
 function cue(player: Player, open: Open) {
   const { mode, session } = player
   if (mode === 'free') {
@@ -22,11 +29,7 @@ function cue(player: Player, open: Open) {
       <button onClick={() => open('tracks')}>Assign tracks</button></>
   }
   if (mode === 'tap') return 'Tap any note key to advance'
-  if (mode === 'timed') {
-    if (!session.running) return 'Press play or a note key for a count-in'
-    if (session.time < 0) return 'Get ready · ' + Math.ceil(-session.time * player.song.bpm / 60)
-    return session.score.grade || 'Play in time'
-  }
+  if (mode === 'timed') return timingCue(player)
   if (!session.next?.targets.length) return session.running ? 'Listening' : 'Press play to listen'
   return <>{session.running ? 'Play' : 'Start with'} {session.remaining.map(t =>
     <kbd key={t.key.slot} className={t.key.hand}>{t.key.label}</kbd>)}

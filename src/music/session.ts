@@ -8,7 +8,9 @@ export type Grade = 'Perfect' | 'Early' | 'Late' | 'Missed' | 'Wrong key' | ''
 export type Score = { hits: number, count: number, points: number, grade: Grade }
 
 function emptyScore(): Score {
-  return { hits: 0, count: 0, points: 0, grade: '' }
+  return {
+    hits: 0, count: 0, points: 0, grade: ''
+  }
 }
 
 export function lowerBound(chords: Chord[], time: number) {
@@ -44,15 +46,18 @@ export class Session {
   }
 
   get finished() {
-    return this.time >= this.duration
+    const { time, duration } = this
+    return time >= duration
   }
 
   get next() {
-    return this.chords[this.index]
+    const { chords, index } = this
+    return chords[index]
   }
 
   get remaining() {
-    return this.next?.targets.filter(t => !this.played.has(t)) ?? []
+    if (!this.next) return []
+    return this.next.targets.filter(t => !this.played.has(t))
   }
 
   seek(seconds: number) {

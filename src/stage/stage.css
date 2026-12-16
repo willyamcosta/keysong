@@ -179,3 +179,9 @@
 .prompt button { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .prompt small { color: var(--muted); font-size: .82em; }
 .prompt .sound-status { max-width: 100%; color: var(--gold); }
+.case use { fill: currentColor; stroke: currentColor; }
+.case .base { color: #0c0d0f; }
+.case .rim { color: #484a4e; }
+.case .plate { color: #2c2e32; }
+.case .wells { fill: #101113; }
+.staff-line { stroke: #707275; }

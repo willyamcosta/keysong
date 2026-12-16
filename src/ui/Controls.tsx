@@ -21,7 +21,9 @@ export const modes = {
 export const hands = { both: 'Both hands', left: 'Left hand', right: 'Right hand', listen: 'Listen' }
 
 export function iconButton(title: string, action: () => void, child: ReactNode, style = 'icon') {
-  return <button type="button" className={style} title={title} aria-label={title} onClick={action}>{child}</button>
+  return <button type="button" className={style} title={title} aria-label={title} onClick={action}>
+    {child}
+  </button>
 }
 
 export function Volume({ player }: { player: Player }) {

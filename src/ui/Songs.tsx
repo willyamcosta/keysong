@@ -49,6 +49,12 @@ function SearchBox({ onSearch, clear }: { onSearch: (query: string) => void, cle
 
 type LibraryProps = PanelProps & { file: File | undefined }
 
+function reportError(e: unknown) {
+  if (e instanceof TypeError) return 'Connection failed. Try again or open a MIDI file.'
+  if (e instanceof DOMException) return 'Couldn’t save this MIDI. Check site storage permissions and available space.'
+  return e instanceof Error ? e.message : 'Couldn’t open this song.'
+}
+
 function useRequest() {
   const active = useRef<AbortController | null>(null)
   const [pending, setPending] = useState('')
@@ -64,9 +70,8 @@ function useRequest() {
     const controller = active.current = new AbortController()
     setPending(label)
     try { await action(controller.signal) }
-    catch (e) {
-      if (!controller.signal.aborted) setError(e instanceof TypeError ? 'Connection failed. Try again or open a MIDI file.' : e instanceof Error ? e.message : 'Couldn’t open this song.')
-    } finally { if (!controller.signal.aborted) setPending('') }
+    catch (e) { if (!controller.signal.aborted) setError(reportError(e)) }
+    finally { if (!controller.signal.aborted) setPending('') }
   }
   return { run, error, pending, cancel }
 }
@@ -79,7 +84,9 @@ function useSongPicker({ player, close, file }: LibraryProps) {
     close()
   }
   function choose(entry: Entry) {
-    void request.run('Opening song…', async signal => select(await openSong(entry, signal), signal))
+    void request.run('Opening song…', async signal => {
+      select(await openSong(entry, signal), signal)
+    })
   }
   function pick(file?: File) {
     if (!file) return
@@ -89,7 +96,7 @@ function useSongPicker({ player, close, file }: LibraryProps) {
   return { ...request, choose, pick }
 }
 
-export function Songs(props: LibraryProps) {
+function useCatalog(props: LibraryProps) {
   const { songs, remove, error } = useLibrary()
   const { run, pending, error: issue, choose, pick, cancel } = useSongPicker(props)
   const [results, setResults] = useState<Entry[]>()
@@ -100,13 +107,18 @@ export function Songs(props: LibraryProps) {
       if (!signal.aborted) setResults(entries)
     })
   }
+  return { songs, remove, error: issue || error, choose, pick, current, results, search, pending, cancel, setResults }
+}
+
+export function Songs(props: LibraryProps) {
+  const { songs, remove, error, choose, pick, current, results, search, pending, cancel, setResults } = useCatalog(props)
   return <>
     <SearchBox onSearch={search} clear={() => { cancel(); setResults(undefined) }}/>
     <label className="upload row"><Upload/>Open or drop a MIDI file
       <input type="file" aria-label="Open MIDI file" accept=".mid,.midi" onChange={e => { pick(e.target.files?.[0]); e.target.value = '' }}/>
     </label>
     {pending && <p role="status">{pending}</p>}
-    {(issue || error) && <p className="error" role="alert">{issue || error}</p>}
+    {error && <p className="error" role="alert">{error}</p>}
     {results ? <>
       <h3>BitMidi</h3>{!!results.length && <p>Opening a song saves a copy in your library on this device.</p>}
       {!results.length && <p>No matches. Try another title or composer.</p>}

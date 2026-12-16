@@ -49,7 +49,8 @@ export function bindKeys(bindings: Map<number, Binding>): BoundKey[] {
 }
 
 export function isNote(key: BoundKey): key is NoteKey {
-  return key.pitch !== null && !!key.code
+  if (!key.code) return false
+  return key.pitch !== null
 }
 
 export function pitchName(pitch: number) {

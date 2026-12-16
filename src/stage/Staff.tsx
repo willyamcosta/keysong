@@ -11,7 +11,7 @@ const clefs = { right: { middle: 41, y: 64, glyph: '\uE050' }, left: { middle: 2
 function Lines({ hand }: { hand: Hand }) {
   const clef = clefs[hand]
   return <g transform={`translate(0 ${clef.y})`}>
-    {[-2, -1, 0, 1, 2].map(i => <path key={i} d={`M15 ${i * 12} h1170`} stroke="#707275" />)}
+    {[-2, -1, 0, 1, 2].map(i => <path key={i} d={`M15 ${i * 12} h1170`} className="staff-line" />)}
     <text className="symbol" x="25" y={hand === 'right' ? 12 : -12}>{clef.glyph}</text>
   </g>
 }

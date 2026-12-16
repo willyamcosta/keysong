@@ -13,15 +13,17 @@ const joins = board.filter(k => k.thumb).map(k => (
 const Case = memo(function Case() {
   return <svg className="case" viewBox={`0 0 ${width} ${height}`} aria-hidden>
     <defs><g id="shell">{joins}{plates}</g></defs>
-    <use href="#shell" fill="#0c0d0f" stroke="#0c0d0f" strokeWidth=".37" y=".07" />
-    <use href="#shell" fill="#484a4e" stroke="#484a4e" strokeWidth=".34" />
-    <use href="#shell" fill="#2c2e32" stroke="#2c2e32" strokeWidth=".31" y=".008" />
-    <g fill="#101113">{plates}</g>
+    <use href="#shell" className="base" strokeWidth=".37" y=".07" />
+    <use href="#shell" className="rim" strokeWidth=".34" />
+    <use href="#shell" className="plate" strokeWidth=".31" y=".008" />
+    <g className="wells">{plates}</g>
   </svg>
 })
 
 function position(key: BoundKey): CSSProperties {
-  return { left: key.x / width * 100 + '%', top: key.y / height * 100 + '%' }
+  const left = key.x / width * 100 + '%'
+  const top = key.y / height * 100 + '%'
+  return { left, top }
 }
 
 type CapProps = { note: BoundKey, player: Player, target: boolean, pressed: boolean }
