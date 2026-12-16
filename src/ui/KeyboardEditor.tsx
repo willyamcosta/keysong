@@ -63,10 +63,12 @@ function BoardSummary({ draft, firmware }: { draft: Draft, firmware: () => void 
   const { keys, preset, layer } = draft.choice
   const count = keys.filter(isNote).length
   const thumb = keys.find(key => key.exit)
+  const missing = keys.some(key => !key.code && key.pitch !== null)
   return <div className="row board-summary">
     <span>{layer !== null && 'Layer ' + layer + ' · '}{count} playable keys
       {thumb && ' · Exit thumb returns to layer ' + thumb.exitLayer}
-      {preset === 'ferris' && !thumb && ' · Thumbs free'}</span>
+      {preset === 'ferris' && !thumb && ' · Thumbs free'}
+      {missing && ' · Use Rebind keys for positions marked –'}</span>
     {preset === 'ferris' && <button className="plain" onClick={firmware}><Cable/>VIA / Vial layers</button>}
   </div>
 }

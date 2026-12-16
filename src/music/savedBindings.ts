@@ -88,7 +88,7 @@ function decode(original: BoundKey[], saved: Stored) {
     if (note !== null && (!pitches.includes(note) || notes.has(note))) return
     codes.add(code)
     if (note !== null) notes.add(note)
-    Object.assign(position, { code, label, pitch: note })
+    Object.assign(position, { code, label: code ? label : '–', pitch: note })
   }
   if (applyExits(keys, saved.exits) && keys.some(isNote)) return keys
   return undefined

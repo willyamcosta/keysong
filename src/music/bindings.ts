@@ -10,7 +10,10 @@ export function readBindings(layout: unknown, layer: number) {
   for (const key of keys) {
     if (key.exit) key.exitLayer = imported.destinations.get(key.slot)!
     if (key.thumb) continue
-    if (codes.has(key.code)) key.code = ''
+    if (codes.has(key.code)) {
+      key.code = ''
+      key.label = '–'
+    }
     codes.add(key.code)
   }
   const available = keys.filter(k => !k.thumb && k.code)

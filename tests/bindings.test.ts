@@ -13,5 +13,6 @@ it('does not create unreachable pitches when a layout has duplicates', () => {
   layer[0] = layer[1] = 'KC_P'
   const { keys, warnings } = readBindings({ layers: [layer] }, 0)
   expect(keys.filter(isNote)).toHaveLength(1)
+  expect(keys.filter(k => k.label === 'P')).toHaveLength(1)
   expect(warnings.join()).toMatch(/Duplicate P/)
 })

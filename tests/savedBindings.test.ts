@@ -65,6 +65,7 @@ it('leaves unassigned and duplicate keys out when reloading a partial layer', ()
   expect(saved.layer).toBe(0)
   expect(saved.keys.filter(isNote)).toHaveLength(notes.length - 2)
   expect(saved.keys.filter(k => k.code === 'Quote')).toHaveLength(1)
+  expect(saved.keys.filter(k => k.label === "'")).toHaveLength(1)
 })
 
 it('starts safely with storage unavailable or damaged', () => {
