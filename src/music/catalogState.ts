@@ -7,7 +7,7 @@ const storage = 'keysong.catalog'
 export const shelves = ['Discover', 'My library', 'Included'] as const
 export type Shelf = typeof shelves[number]
 type Page = { entries: Entry[], more: boolean }
-type Result = Page & { query: string, page: number, extras: boolean }
+type Result = Page & { query: string, page: number, extras: boolean, showPartial?: boolean }
 export type CatalogState = {
   shelf: Shelf, collection: string, part: Hands, base: Hands, query: string, result: Result | null
 }
@@ -18,7 +18,8 @@ export function mergePage(query: string, extras: boolean, { entries, more }: Pag
     if (extras && picks.has(entry.file)) continue
     if (!found.has(entry.file)) found.set(entry.file, entry)
   }
-  return { query, extras, entries: [...found.values()], more, page: last ? last.page + 1 : 0 }
+  const page = last ? last.page + 1 : 0
+  return { query, extras, entries: [...found.values()], more, page, showPartial: last?.showPartial ?? false }
 }
 
 function validEntry(entry: Entry) {
@@ -31,6 +32,7 @@ function validResult(result: Result | null) {
   if (!result || typeof result.query !== 'string' || !result.query.trim()) return null
   if (!Number.isSafeInteger(result.page) || result.page < 0) return null
   if (typeof result.more !== 'boolean' || typeof result.extras !== 'boolean') return null
+  if (result.showPartial !== undefined && typeof result.showPartial !== 'boolean') return null
   if (!Array.isArray(result.entries) || !result.entries.every(validEntry)) return null
   return result
 }

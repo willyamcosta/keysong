@@ -110,3 +110,7 @@
 @media (max-width: 420px) {
   .explore:has(span) svg { display: block; width: 14px; height: 14px; }
 }
+.catalog .no-match { margin-block: 16px 8px; font-size: 15px; overflow-wrap: anywhere; }
+.partial-results { margin: 4px 0; padding-inline: 4px; font-size: 14px; color: var(--muted); }
+.partial-results svg { width: 16px; height: 16px; transform: rotate(-90deg); }
+.partial-results[aria-expanded=true] svg { transform: none; }

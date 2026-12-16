@@ -1,9 +1,9 @@
-import { Check, ChevronRight, Search, Trash2, Upload, Hand, ArrowLeft } from 'lucide-react'
+import { Check, ChevronRight, Search, Trash2, Upload, Hand, ArrowLeft, ChevronDown } from 'lucide-react'
 import type { Entry } from '../music/library'
 import repertoire from '../repertoire.json'
 import { hands, iconButton } from './Controls'
 import type { Hands } from '../music/arrange'
-import { collections } from '../music/collections'
+import { collections, groupMatches } from '../music/collections'
 import { shelves } from '../music/catalogState'
 import { SongCover } from './SongCover'
 import { useCatalog, useCatalogScroll, type Catalog, type LibraryProps } from './useCatalog'
@@ -71,16 +71,32 @@ function Picks({ current, collection, choose }: Catalog) {
   </>
 }
 
-function Results({ result, current, choose, search, pending, change, shelf }: Catalog) {
+function PartialResults({ catalog, entries }: { catalog: Catalog, entries: Entry[] }) {
+  const { current, choose, change, result } = catalog
+  if (!entries.length || !result) return null
+  const { query, showPartial = false } = result
+  return <>
+    <button className="plain partial-results" aria-expanded={showPartial}
+      onClick={() => change({ query, result: { ...result, showPartial: !showPartial } })}>
+      <ChevronDown/>{entries.length} partial {entries.length === 1 ? 'match' : 'matches'}
+    </button>
+    {showPartial && <SongList {...{ current, choose, entries }}/>}
+  </>
+}
+
+function Results(catalog: Catalog) {
+  const { result, current, choose, search, pending, change, shelf } = catalog
   if (!result) return null
   const { query, extras, entries, more } = result
+  const { matches, partial } = groupMatches(query, entries)
   return <>
     <div className="row result-summary">
       <button className="row" aria-label={'Back to ' + shelf} onClick={() => change({})}><ArrowLeft/>Back</button>
-      <span role="status">{entries.length} {entries.length === 1 ? 'song' : 'songs'} from BitMidi</span>
+      <span role="status">{matches.length} {matches.length === 1 ? 'match' : 'matches'} on BitMidi</span>
     </div>
-    <SongList {...{ current, choose, entries }}/>
-    {!entries.length && !more && <p>Try a different title or artist.</p>}
+    <SongList entries={matches} {...{ current, choose }}/>
+    {!matches.length && <p className="no-match">No {more && 'loaded '}results match “{query}”. Try an artist or a different spelling.</p>}
+    <PartialResults catalog={catalog} entries={partial}/>
     {more && <button className="plain more-results" disabled={!!pending}
       onClick={() => search(query, extras, true)}>Load more results</button>}
   </>

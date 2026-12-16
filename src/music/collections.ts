@@ -1,5 +1,6 @@
 import discover from '../discover.json'
 import { searchOrigin } from '../../config/practice.json'
+import type { Entry } from './library'
 
 export const collections = discover.map(({ name, songs, more }) => ({
   name, more, songs: songs.map(song => ({ ...song, file: searchOrigin + song.file }))
@@ -7,10 +8,34 @@ export const collections = discover.map(({ name, songs, more }) => ({
 
 export const picks = new Map(collections.flatMap(group => group.songs.map(entry => [entry.file, entry] as const)))
 
+function words(value: string) {
+  const lower = value.toLowerCase().normalize('NFD').replace(/([a-z])\p{M}+/gu, '$1').normalize('NFC')
+  return lower.match(/[\p{L}\p{N}]+/gu) ?? []
+}
+
+function matchesText(query: string) {
+  const terms = words(query)
+  return (...fields: string[]) => {
+    const tokens = words(fields.join(' '))
+    return terms.length > 0 && terms.every(term =>
+      tokens.some(token => term.length <= 2 ? token === term : token.includes(term)))
+  }
+}
+
 export function matchingPicks(query: string) {
-  const terms = query.toLowerCase().trim().split(/\s+/)
-  return collections.flatMap(group => group.songs.filter(song => {
-    const fields = [group.name, song.title, song.composer, 'tags' in song ? song.tags : ''].join(' ').toLowerCase()
-    return terms.every(term => fields.includes(term))
-  }))
+  const match = matchesText(query)
+  return collections.flatMap(group => group.songs.filter(song =>
+    match(group.name, song.title, song.composer, 'tags' in song ? song.tags : '')))
+}
+
+export function groupMatches(query: string, entries: Entry[]) {
+  const known = new Set(matchingPicks(query).map(song => song.file))
+  const match = matchesText(query)
+  const matches: Entry[] = []
+  const partial: Entry[] = []
+  for (const entry of entries) {
+    if (known.has(entry.file) || match(entry.title)) matches.push(entry)
+    else partial.push(entry)
+  }
+  return { matches, partial }
 }

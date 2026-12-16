@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { collections } from '../src/music/collections'
+import { collections, groupMatches } from '../src/music/collections'
 import { readCatalog, saveCatalog, readScroll, saveScroll, mergePage, type CatalogState } from '../src/music/catalogState'
 
 const first = collections[0]!.songs[0]!
@@ -73,4 +73,22 @@ it('returns to the last scroll position of each shelf and ignores obsolete resul
   expect(readScroll('results', 'Radiohead')).toBe(260)
   expect(readScroll('results', 'Vocaloid')).toBe(0)
   expect(readScroll('Included', '')).toBe(0)
+})
+
+it('keeps partial BitMidi hits out of the main results for longer queries', () => {
+  const entry = (title: string) => ({ title, file: title, composer: 'From BitMidi' })
+  const loose = entry('Uragiri wa Boku no Namae wo Shitteiru')
+  const other = entry('Boku-tachi')
+  const hit = entry('Boku_No-Sensou')
+  expect(groupMatches('Boku no Sensou', [loose, other])).toEqual({ matches: [], partial: [loose, other] })
+  expect(groupMatches('Boku no Sensou', [loose, hit])).toEqual({ matches: [hit], partial: [loose] })
+  expect(groupMatches('my war', [entry('War Pigs')]).matches).toHaveLength(0)
+})
+
+it('checks known titles, artists and tags without treating service labels as music', () => {
+  const hit = { ...first, title: 'Love Is War' }
+  const other = { title: 'Pokémon Center', file: 'local', composer: 'From BitMidi' }
+  expect(groupMatches('Hatsune Miku', [hit]).matches).toEqual([hit])
+  expect(groupMatches('Pokemon', [other]).matches).toEqual([other])
+  expect(groupMatches('BitMidi', [other]).matches).toEqual([])
 })
