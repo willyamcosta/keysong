@@ -13,7 +13,7 @@ dialog::backdrop {
 }
 .panel { display: flex; flex-direction: column; max-height: 82dvh; }
 .panel-head { padding: 18px 20px 12px 24px; justify-content: space-between; }
-.panel-body { padding: 2px 14px 18px; overflow-y: auto; }
+.panel-body { padding: 6px 14px 18px; overflow-y: auto; scroll-padding-block: 6px; }
 .panel-body :is(h3,p) { margin: 10px 10px 14px; }
 h2 { font-size: 22px; letter-spacing: -.04em; margin: 0; }
 .panel h3 { color: var(--muted); font-size: 14px; margin-top: 20px; }
@@ -54,6 +54,7 @@ input[type=search],select {
   color: var(--cream);
 }
 .search input { width: 100%; }
+.search input:focus-visible { border-color: var(--gold); outline-offset: -2px; }
 .search .pill { min-height: 43px; }
 .upload {
   position: relative;
