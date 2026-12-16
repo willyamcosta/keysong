@@ -1,3 +1,5 @@
+import type { PresetId } from './presets'
+import type { KeyboardChoice } from './savedBindings'
 import { AudioEngine, type AudioStatus, type Instrument } from '../audio'
 import { arrange, type Hands, type Target } from './arrange'
 import { defaults } from './bindings'
@@ -30,6 +32,8 @@ export class Player {
   private instruments: Instrument[] = []
   status: AudioStatus = { state: 'loading', message: 'Loading samples…' }
   song: Song
+  private keyboards = new Map<PresetId, KeyboardChoice>()
+  preset: PresetId = 'ferris'
   keys = defaults
   layer: number | null = null
   hands: Hands = 'both'
@@ -67,6 +71,17 @@ export class Player {
     this.programs = song.parts.map(part => part.drums ? 'drums' : part.program)
     const mode = this.mode === 'free' ? 'learn' : this.mode
     this.configure({ mode: song.id ? mode : 'free', hands })
+  }
+
+  keyboardFor(preset: PresetId) {
+    if (this.preset === preset) return { preset, keys: this.keys, layer: this.layer }
+    return this.keyboards.get(preset)
+  }
+
+  setKeyboard(choice: KeyboardChoice) {
+    this.keyboards.set(choice.preset, choice)
+    this.preset = choice.preset
+    this.configure({ keys: choice.keys, layer: choice.layer }, true)
   }
 
   configure(changes: Partial<Pick<Player, 'mode' | 'hands' | 'roles' | 'keys' | 'layer' | 'programs' | 'voice'>>, keepTime = false) {

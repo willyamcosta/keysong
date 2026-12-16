@@ -1,3 +1,4 @@
+import { presetFor } from '../music/presets'
 import {
   AudioLines, BookOpen, ChevronDown, Columns3, Gauge, Hand, Keyboard, LibraryBig, MousePointerClick,
   Music2, Pause, Piano, Play, RotateCcw, SkipForward, SlidersHorizontal, Timer, Volume2, VolumeX
@@ -44,7 +45,7 @@ export function Volume({ player }: { player: Player }) {
 type HeaderProps = Controls & { unmapped: string }
 
 function KeyboardSettings({ player, open, unmapped }: HeaderProps) {
-  const mapping = player.layer === null ? 'QWERTY' : 'Layer ' + player.layer
+  const mapping = player.layer === null ? presetFor(player.preset).short : 'Layer ' + player.layer
   return <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
     title="Keyboard settings · active mapping in keysong">
     <Keyboard/>{mapping}

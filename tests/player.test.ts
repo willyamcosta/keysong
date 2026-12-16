@@ -1,3 +1,5 @@
+import { presetFor } from '../src/music/presets'
+import { moveNote } from '../src/music/remap'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Keyboard } from '../src/stage/Keyboard'
@@ -263,4 +265,20 @@ it('unlocks the backing audio when a key starts an intro without skipping to the
   player.session.tick(.05)
   expect(events.start).toHaveBeenCalledWith(36, 'drums', .8, 0, .2)
   expect(player.session.remaining).toHaveLength(1)
+})
+
+it('keeps keyboard edits for this tab and uses them across song changes', () => {
+  const player = new Player(song)
+  const base = presetFor('full').keys
+  const c = base.find(k => k.pitch === 60)!
+  const key = base.find(k => k.code === 'Numpad1')!
+  const keys = moveNote(base, c.slot, key.slot)
+  player.seek(1)
+  player.setKeyboard({ preset: 'full', keys, layer: null })
+  expect(player.session.time).toBe(1)
+  player.select(song)
+  expect(player.session.remaining[0]?.key.code).toBe('Numpad1')
+  player.setKeyboard({ preset: 'ferris', keys: presetFor('ferris').keys, layer: null })
+  expect(player.keyboardFor('full')?.keys).toEqual(keys)
+  expect(player.keyboardFor('60')).toBeUndefined()
 })

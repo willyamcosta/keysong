@@ -1,3 +1,4 @@
+import { defaults } from '../music/bindings'
 import { useState, type ReactNode } from 'react'
 import { readBindings } from '../music/bindings'
 import { width, height, type BoundKey } from '../music/board'
@@ -42,8 +43,9 @@ function Apply({ player, close, choice, generated }: PanelProps & { choice: Laye
   const [remember, setRemember] = useState(false)
   const [warning, setWarning] = useState(false)
   function apply() {
-    player.configure(choice, true)
-    if (!rememberBindings(remember ? choice : undefined)) return setWarning(true)
+    const keyboard = { ...choice, preset: 'ferris' as const }
+    player.setKeyboard(keyboard)
+    if (!rememberBindings(keyboard, remember)) return setWarning(true)
     close()
   }
   return <>
@@ -60,7 +62,7 @@ function Apply({ player, close, choice, generated }: PanelProps & { choice: Laye
 export function LayerPreview({ layout, layer, player, close, children }: PreviewProps) {
   try {
     const { keys, count, warnings, exits } = readBindings(layout, layer)
-    const preview = { keys, current: player.keys, exits }
+    const preview = { keys, current: player.keyboardFor('ferris')?.keys ?? defaults, exits }
     return <>
       <KeyPreview {...preview}/>
       <p>Layer {layer} preview · {count} playable keys</p>

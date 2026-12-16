@@ -48,6 +48,6 @@ const root = createRoot(document.getElementById('root')!)
 restoreSong().then(song => {
   const player = new Player(song, restorePart())
   const mapping = restoreBindings()
-  if (mapping) player.configure(mapping, true)
+  if (mapping) player.setKeyboard(mapping)
   root.render(<App player={player}/>)
 })
