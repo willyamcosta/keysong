@@ -8,7 +8,8 @@ import { audio } from '../audio/config'
 import config from '../../config/practice.json'
 
 export type Voice = Instrument | 'midi'
-type Held = { key: NoteKey, rejected?: boolean, release?: () => void }
+type Input = 'keyboard' | 'button' | number
+type Held = { key: NoteKey, sources: Set<Input>, rejected?: boolean, release?: () => void }
 
 function sameFinger(a: NoteKey, b: NoteKey) {
   if (a.hand !== b.hand) return false
@@ -146,9 +147,11 @@ export class Player {
     return [...this.held.values()].some(held => held.rejected || sameFinger(held.key, key))
   }
 
-  down(key: BoundKey) {
-    if (!isNote(key) || this.held.has(key.code)) return
-    const held: Held = { key, rejected: this.blocked(key) }
+  down(key: BoundKey, source: Input = 'keyboard') {
+    if (!isNote(key)) return
+    const existing = this.held.get(key.code)
+    if (existing) { existing.sources.add(source); return }
+    const held: Held = { key, sources: new Set([source]), rejected: this.blocked(key) }
     this.held.set(key.code, held)
     if (this.mode === 'tap' || (this.mode === 'timed' && !this.session.running)) return this.play()
     const target = held.rejected ? undefined : this.session.press(key.code)
@@ -174,9 +177,9 @@ export class Player {
     if (this.held.get(held.key.code) !== held) held.release()
   }
 
-  up(code: string) {
+  up(code: string, source: Input = 'keyboard') {
     const held = this.held.get(code)
-    if (!held) return
+    if (!held?.sources.delete(source) || held.sources.size) return
     this.session.release(code)
     held.release?.()
     this.held.delete(code)

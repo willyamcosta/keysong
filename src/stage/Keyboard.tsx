@@ -26,33 +26,50 @@ function position(key: BoundKey): CSSProperties {
   return { left, top }
 }
 
-type CapProps = { note: BoundKey, player: Player, target: boolean, pressed: boolean }
+type CapProps = { note: BoundKey, player: Player, state: string, pressed: boolean }
 
-const Cap = memo(function Cap({ note, player, target, pressed }: CapProps) {
+function capState(player: Player, key: BoundKey, targets: Set<number>, lift: Set<number>) {
+  const held = player.held.get(key.code)
+  if (held?.rejected) return 'rejected'
+  if (lift.has(key.slot)) return 'lift'
+  if (!targets.has(key.slot)) return ''
+  return player.session.approaching ? 'upcoming' : 'target'
+}
+
+function activate(e: React.KeyboardEvent, player: Player, key: BoundKey) {
+  if (e.code !== 'Enter' && e.code !== 'Space') return
+  if (player.keys.some(k => k.code === e.code)) return
+  e.preventDefault()
+  if (e.type === 'keyup') player.up(key.code, 'button')
+  else if (!e.repeat) player.down(key, 'button')
+}
+
+const Cap = memo(function Cap({ note, player, state, pressed }: CapProps) {
   const style = position(note)
   if (!isNote(note)) return <div className="cap blank" style={style} aria-hidden><span/></div>
   const title = `${note.label} · ${pitchName(note.pitch)} · ${note.hand} ${note.finger}`
-  const state = [target && 'target', pressed && 'pressed'].filter(Boolean).join(' ')
-  return <button className={`cap ${note.hand} ${state}`} data-code={note.code}
+  return <button className={`cap ${note.hand} ${state} ${pressed ? 'pressed' : ''}`} data-code={note.code}
     aria-label={title} title={title} aria-pressed={pressed} style={style}
     onPointerDown={e => {
       if (e.button !== 0) return
       e.currentTarget.setPointerCapture(e.pointerId)
-      player.down(note)
+      player.down(note, e.pointerId)
     }}
-    onLostPointerCapture={() => player.up(note.code)}
-    onKeyDown={e => { if (['Enter', 'Space'].includes(e.code)) player.down(note) }}
-    onKeyUp={e => { if (['Enter', 'Space'].includes(e.code)) player.up(note.code) }}>
+    onLostPointerCapture={e => player.up(note.code, e.pointerId)}
+    onBlur={() => player.up(note.code, 'button')}
+    onKeyDown={e => activate(e, player, note)}
+    onKeyUp={e => activate(e, player, note)}>
     <span><b>{note.label}</b><small>{pitchName(note.pitch)}</small></span>
   </button>
 })
 
 export function Keyboard({ player }: { player: Player }) {
   const { session, mode } = player
-  const next = mode === 'free' ? [] : session.remaining
+  const targets = new Set(mode === 'free' ? [] : session.remaining.map(t => t.key.slot))
+  const lift = new Set(player.lift.map(k => k.slot))
   return <div className="keyboard" aria-label="Split keyboard">
     <Case/>
     {player.keys.map(note => <Cap key={note.slot} player={player} note={note}
-      target={next.some(t => t.key.slot === note.slot)} pressed={player.held.has(note.code)}/>)}
+      state={capState(player, note, targets, lift)} pressed={player.held.has(note.code)}/>)}
   </div>
 }

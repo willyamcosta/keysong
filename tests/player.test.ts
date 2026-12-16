@@ -153,3 +153,18 @@ it('still allows legato across different fingers', () => {
   player.down(second)
   expect(player.session.index).toBe(2)
 })
+
+it('keeps a physically held note sounding across focus changes and pointer release', async () => {
+  const { player, first } = melody([60])
+  player.configure({ mode: 'free' })
+  player.down(first)
+  await Promise.resolve()
+  player.down(first, 5)
+  player.up(first.code, 'button')
+  player.up(first.code, 5)
+  expect(player.held.has(first.code)).toBe(true)
+  expect(events.start).toHaveBeenCalledOnce()
+  player.up(first.code)
+  expect(player.held.has(first.code)).toBe(false)
+  expect(events.start.mock.results[0]!.value).toHaveBeenCalledOnce()
+})

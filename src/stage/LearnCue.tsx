@@ -1,0 +1,42 @@
+import type { NoteKey } from '../music/board'
+import type { Player } from '../music/player'
+
+function Keys({ notes }: { notes: NoteKey[] }) {
+  return <span className="cue-keys">
+    {notes.map(key => <kbd key={key.slot} className={key.hand}>{key.label}</kbd>)}
+  </span>
+}
+
+function instruction(player: Player) {
+  const { session } = player
+  if (session.approaching) return 'Next'
+  if (session.correction === 'Hold together') return 'Hold together'
+  if (session.remaining.length > 1) return 'Play together'
+  if (!session.running) return session.time ? 'Resume with' : 'Start with'
+  return 'Play'
+}
+
+function Release({ player }: { player: Player }) {
+  const lift = player.lift
+  const repeat = lift.length === 1 && player.session.remaining.some(t => t.key.code === lift[0]!.code)
+  return <>Lift <Keys notes={lift}/>{repeat && ' and play again'}</>
+}
+
+export function LearnCue({ player }: { player: Player }) {
+  const { session } = player
+  if (!session.cue) return session.running ? 'Listening' : 'Press play to listen'
+  const remaining = session.remaining.map(t => t.key)
+  const down = session.cue.targets.filter(t => session.played.has(t)).map(t => t.key)
+  const hint = remaining.length === 1 ? remaining[0]! : undefined
+  const error = session.correction && session.correction !== 'Hold together'
+  if (player.lift.length) return <>
+    {error && <span className="correction">{session.correction}</span>}
+    <Release player={player}/>
+  </>
+  if (down.length) return <>Hold <Keys notes={down}/> and add <Keys notes={remaining}/></>
+  return <>
+    {error && <span className="correction">{session.correction}</span>}
+    {instruction(player)} <Keys notes={remaining}/>
+    {hint && <small>{hint.hand} {hint.finger}</small>}
+  </>
+}

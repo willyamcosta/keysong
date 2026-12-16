@@ -1,6 +1,7 @@
 import { height, width, pitchName } from '../music/board'
 import type { Open } from '../ui/Controls'
 import type { Player } from '../music/player'
+import { LearnCue } from './LearnCue'
 import { Keyboard } from './Keyboard'
 import { Falling } from './Falling'
 import { Staff } from './Staff'
@@ -22,7 +23,7 @@ function cue(player: Player, open: Open) {
     const pitches = Array.from(player.held.values(), h => pitchName(h.key.pitch))
     return pitches.join('  ·  ') || 'Play any key'
   }
-  if (session.finished) return 'Song complete'
+  if (session.finished) return <>{completion(player)}<button onClick={() => open('songs')}>Choose another song</button></>
   if (!session.chords.length || player.missingPart) {
     const part = player.hands === 'both' ? 'your hands' : 'the ' + player.hands + ' hand'
     return <>{!session.chords.length ? 'All tracks muted' : 'No notes for ' + part}
@@ -30,11 +31,13 @@ function cue(player: Player, open: Open) {
   }
   if (mode === 'tap') return 'Tap any note key to advance'
   if (mode === 'timed') return timingCue(player)
-  if (!session.next?.targets.length) return session.running ? 'Listening' : 'Press play to listen'
-  return <>{session.running ? 'Play' : 'Start with'} {session.remaining.map(t =>
-    <kbd key={t.key.slot} className={t.key.hand}>{t.key.label}</kbd>)}
-    {session.remaining.length === 1 && <small>{session.remaining[0]!.key.hand} {session.remaining[0]!.key.finger}</small>}
-  </>
+  return <LearnCue player={player}/>
+}
+
+function completion({ session, mode }: Player) {
+  const { hits, count, points } = session.score
+  if (mode !== 'timed' || !count) return 'Song complete'
+  return `Score ${Math.round(points / count)}% · ${hits} of ${count} hits`
 }
 
 export function Stage({ player, view, open }: { player: Player, view: View, open: Open }) {

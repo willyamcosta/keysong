@@ -91,6 +91,15 @@
   background: #fff1c8;
   box-shadow: inset 0 .035em .055em #0003, 0 0 .23em #fc94;
 }
+.cap.upcoming:not(.pressed) span {
+  background: #383a40;
+  color: var(--hand);
+  box-shadow: inset 0 0 0 2px var(--hand), inset 0 -.06em #1115;
+}
+.cap.upcoming:not(.pressed) small { color: inherit; }
+.cap.lift span { box-shadow: inset 0 0 0 .05em var(--hand), 0 0 .32em var(--hand); }
+.cap.rejected span { background: #6e3035; color: white; box-shadow: inset 0 0 0 2px #ff9289; }
+.cap.rejected small { color: inherit; }
 .cap:focus-visible { outline-offset: .01em; }
 @media (hover:hover) { button.cap:hover span { filter: brightness(1.1); } }
 .falling {
@@ -132,6 +141,8 @@
   color: var(--cream);
   font-size: clamp(15px,2vh,19px);
 }
+.cue-keys { display: inline-flex; justify-content: center; gap: 5px; flex-wrap: wrap; }
+.correction { color: #ffada5; padding-right: 8px; border-right: 1px solid #ffffff42; }
 .prompt kbd {
   display: inline-grid;
   place-items: center;

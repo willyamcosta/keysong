@@ -13,8 +13,8 @@ export type Open = (panel: Panel) => void
 type Controls = { player: Player, open: Open }
 
 export const modes = {
-  learn: { icon: BookOpen, label: 'Learn', help: 'The song waits for each highlighted key. Play chords together or one key at a time.' },
-  timed: { icon: Timer, label: 'Real time', help: 'Play in rhythm after a count-in. Get a timing score as you go.' },
+  learn: { icon: BookOpen, label: 'Learn', help: 'Press the lit keys when they land. Hold chord keys together. The song waits for you.' },
+  timed: { icon: Timer, label: 'Real time', help: 'Play the indicated notes in order after three clicks. Wrong and missed notes lower your score.' },
   tap: { icon: MousePointerClick, label: 'Tap to advance', help: 'Tap any note key to play the next group of notes at your own pace.' },
   free: { icon: AudioLines, label: 'Free play', help: 'Explore the full keyboard without a song or a score.' }
 }
