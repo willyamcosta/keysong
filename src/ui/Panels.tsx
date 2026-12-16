@@ -4,6 +4,7 @@ import { choices, programName, type Instrument } from '../audio'
 import type { Player } from '../music/player'
 import { defaults, readBindings } from '../music/bindings'
 import { readLayout } from '../vial/import'
+import { MusicLayer } from './MusicLayer'
 import { hands, iconButton, modes, type Panel } from './Controls'
 import { speedOptions } from '../../config/practice.json'
 import type { Role } from '../music/midi'
@@ -109,12 +110,14 @@ function Tracks({ player }: PanelProps) {
 function LayoutPicker({ player, close }: PanelProps) {
   const [data, setData] = useState<ReturnType<typeof readLayout>>()
   const [index, setIndex] = useState(0)
+  const [extension, setExtension] = useState('json')
   const [error, setError] = useState('')
   async function pick(file?: File) {
     if (!file) return
     setError('')
     setData(undefined)
     try {
+      setExtension(file.name.toLowerCase().endsWith('.vil') ? 'vil' : 'json')
       setData(readLayout(JSON.parse(await file.text())))
       setIndex(0)
     } catch { setError('Choose a VIA or Vial JSON export with a layers array.') }
@@ -127,6 +130,7 @@ function LayoutPicker({ player, close }: PanelProps) {
     <input type="file" aria-label="VIA or Vial layout" accept=".json,.vil" onChange={e => void pick(e.target.files?.[0])}/>
     {error && <p className="error" role="alert">{error}</p>}
     {data && <LayerPreview {...{ data, index, setIndex, player, close }}/>}
+    {data && <MusicLayer layout={data} extension={extension}/>}
     {player.keys !== defaults && <button className="pill" onClick={() => { player.configure({ keys: defaults }, true); close() }}>Reset to QWERTY</button>}
   </>
 }
