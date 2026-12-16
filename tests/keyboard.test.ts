@@ -66,3 +66,11 @@ it('reports an unbound printable key once, then clears the hint on a mapped pres
   expect(hint.mock.calls).toEqual([["'"], ['']])
   expect(player.down).toHaveBeenCalledOnce()
 })
+
+it('leaves navigation alone for displayed keys that have no note', () => {
+  const { player, down } = input([{ ...defaults[0]!, code: 'Tab', pitch: null }])
+  const tab = event('Tab', 'Tab')
+  down(tab)
+  expect(tab.defaultPrevented).toBe(false)
+  expect(player.down).not.toHaveBeenCalled()
+})

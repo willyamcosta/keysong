@@ -43,3 +43,15 @@ it('splits a single piano part across the configured boundary and shows the unpl
   expect(listen.chords[0]!.ghosts).toHaveLength(2)
   expect(listen.chords[0]!.targets).toHaveLength(0)
 })
+
+it('ignores inactive keyboard positions when splitting a piano part', () => {
+  const inactive = { ...keys[0]!, pitch: null, hand: 'right' as const }
+  const result = arrange([note(48)], ['split'], 'both', [...keys, inactive])
+  expect(result.chords[0]!.targets[0]!.key.hand).toBe('left')
+})
+
+it('follows the physical hand of a moved note without reassigning nearby pitches', () => {
+  const moved = keys.map(key => key.pitch === 48 ? { ...key, hand: 'right' as const } : key)
+  const result = arrange([note(48), note(51, 1)], ['split'], 'both', moved)
+  expect(result.chords.map(chord => chord.targets[0]?.key.hand)).toEqual(['right', 'left'])
+})

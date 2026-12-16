@@ -1,11 +1,13 @@
 import { isNote, type BoundKey, type Hand, type NoteKey } from './board'
 import type { Role, Tone } from './midi'
 import { chordWindow } from '../../config/practice.json'
+import rules from '../../config/instrument.json'
 
 export type Hands = Hand | 'both' | 'listen'
 export type Target = Tone & { key: NoteKey, ghost?: boolean }
 export type Chord = { time: number, targets: Target[], ghosts: Target[], backing: Tone[] }
 export type Arrangement = { chords: Chord[], assisted: number }
+const split = rules.lowestPitch + rules.leftColumns.length * rules.columnStep
 
 function candidates(keys: NoteKey[], pitch: number, hand: Hand) {
   const distance = (k: NoteKey) => Math.abs(k.pitch - pitch)
@@ -53,7 +55,7 @@ function trimOverlaps(chords: Chord[]) {
 
 export function arrange(notes: Tone[], roles: Role[], hands: Hands, board: BoundKey[]): Arrangement {
   const keys = board.filter(isNote)
-  const split = Math.min(...board.filter(k => k.hand === 'right' && !k.thumb).map(k => k.pitch!))
+  const mappedHands = new Map(keys.map(key => [key.pitch, key.hand]))
   const chords: Chord[] = []
   let assisted = 0
   for (const tone of notes) {
@@ -64,7 +66,7 @@ export function arrange(notes: Tone[], roles: Role[], hands: Hands, board: Bound
       chord = { time: tone.time, targets: [], ghosts: [], backing: [] }
       chords.push(chord)
     }
-    const part = role === 'split' ? (tone.pitch < split ? 'left' : 'right') : role
+    const part = role === 'split' ? mappedHands.get(tone.pitch) ?? (tone.pitch < split ? 'left' : 'right') : role
     assisted += route(tone, part, hands, keys, chord)
   }
   trimOverlaps(chords)

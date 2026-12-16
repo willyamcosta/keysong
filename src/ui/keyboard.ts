@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Player } from '../music/player'
+import { isNote } from '../music/board'
 import { mappingHintSeconds } from '../../config/practice.json'
 
 type Instrument = Pick<Player, 'keys' | 'down' | 'up' | 'pause'>
@@ -14,7 +15,7 @@ function reserved(event: KeyboardEvent) {
 export function keyboardEvents(player: Instrument, blocked: boolean, hint?: (label: string) => void) {
   function down(event: KeyboardEvent) {
     if (blocked || reserved(event)) return
-    const note = player.keys.find(k => k.code && k.code === event.code && !k.thumb)
+    const note = player.keys.find(k => k.code === event.code && isNote(k))
     // Firefox sends these characters to Quick Find even on layouts without a matching note.
     if (note || event.key === "'" || event.key === '/') event.preventDefault()
     if (event.repeat) return
