@@ -95,3 +95,7 @@ input::file-selector-button {
   .track .row { flex-direction: column; }
   .track select:first-child,.track select:last-child { width: 100%; flex: auto; }
 }
+.upload { overflow-wrap: anywhere; }
+.mini { width: 100%; margin-top: 10px; fill: var(--ink); font-weight: 700; }
+.preview .row,.preview label { display: flex; align-items: center; justify-content: space-between; }
+.preview p { margin-inline: 0; }

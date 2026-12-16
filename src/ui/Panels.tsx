@@ -1,10 +1,8 @@
-import { Check, Keyboard, X } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Check, X } from 'lucide-react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { choices, programName, type Instrument } from '../audio'
 import type { Player } from '../music/player'
-import { defaults, readBindings } from '../music/bindings'
-import { readLayout } from '../vial/import'
-import { MusicLayer } from './MusicLayer'
+import { LayoutPicker } from './LayoutPicker'
 import { Volume, hands, iconButton, modes, type Panel } from './Controls'
 import { speedOptions } from '../../config/practice.json'
 import type { Role } from '../music/midi'
@@ -106,53 +104,6 @@ function Tracks({ player }: PanelProps) {
     </div>)}
     {!!player.assisted && <p>The app covers {player.assisted} notes that would need a busy finger or an unavailable key.</p>}
   </>
-}
-
-function LayoutPicker({ player, close }: PanelProps) {
-  const [data, setData] = useState<ReturnType<typeof readLayout>>()
-  const [index, setIndex] = useState(0)
-  const [extension, setExtension] = useState('json')
-  const [error, setError] = useState('')
-  async function pick(file?: File) {
-    if (!file) return
-    setError('')
-    setData(undefined)
-    try {
-      setExtension(file.name.toLowerCase().endsWith('.vil') ? 'vil' : 'json')
-      setData(readLayout(await file.text()))
-      setIndex(0)
-    } catch { setError('Choose a VIA .json or Vial .vil keyboard export.') }
-  }
-  return <>
-    <p><Keyboard/> {player.keys === defaults ? 'Standard QWERTY' : 'Imported layout'} · Split 3×5 + 2</p>
-    <p>Each column rises three semitones to the right. Move up a row for one semitone. The four thumbs are free.</p>
-    <h3>Import a VIA or Vial layout</h3>
-    <p>Use a fresh export. Only this tab uses the file. Reload to return to QWERTY.</p>
-    <input type="file" aria-label="VIA or Vial layout" accept=".json,.vil" onChange={e => void pick(e.target.files?.[0])}/>
-    {error && <p className="error" role="alert">{error}</p>}
-    {data && <LayerPreview {...{ data, index, setIndex, player, close }}/>}
-    {data && <MusicLayer layout={data} extension={extension}/>}
-    {player.keys !== defaults && <button className="pill" onClick={() => { player.configure({ keys: defaults }, true); close() }}>Reset to QWERTY</button>}
-  </>
-}
-
-type LayerProps = PanelProps & { data: ReturnType<typeof readLayout>, index: number, setIndex: (layer: number) => void }
-
-function LayerPreview({ data, index, setIndex, player, close }: LayerProps) {
-  let result
-  try {
-    const { keys, warnings, count } = readBindings(data, index)
-    result = <>
-      <p>{count} playable keys</p>
-      {warnings.map(w => <p key={w} className="warning">{w}</p>)}
-      <button className="primary" onClick={() => { player.configure({ keys }, true); close() }}>Use layer {index}</button>
-    </>
-  } catch (error) { result = <p className="error">{String(error)}</p> }
-  return <div className="preview">
-    <label>Layer <select aria-label="Layer" value={index} onChange={e => setIndex(Number(e.target.value))}>
-      {data.layers.map((_, i) => <option key={i} value={i}>{i}</option>)}
-    </select></label>{result}
-  </div>
 }
 
 export function Options({ player, close, name }: PanelProps & { name: Exclude<Panel, 'songs'> }) {

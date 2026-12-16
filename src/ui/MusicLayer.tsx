@@ -48,7 +48,7 @@ function Export({ layout, musicLayer, entrySlot, entryLayer, extension }: Export
       </button>
     </>
   } catch (error) {
-    return <p className="warning">{String(error)} Use the command line tool for keycode overrides.</p>
+    return <p className="warning">{error instanceof Error ? error.message : "Invalid layout."} Use the command line tool for keycode overrides.</p>
   }
 }
 
