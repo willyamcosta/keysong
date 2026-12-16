@@ -1,0 +1,123 @@
+{
+  "layouts": {
+    "notebook": {
+      "name": "Notebook", "short": "Notebook",
+      "sections": [
+        {"name": "notebookFunction", "x": 0, "y": 0, "laneOffset": -0.5},
+        {"name": "number", "x": 0, "y": 0.75},
+        {"name": "letters", "x": 0, "y": 1.75},
+        {"name": "wideShift", "x": 0, "y": 3.75},
+        {"name": "notebookBottom", "x": 0, "y": 4.75, "laneOffset": -0.5}
+      ]
+    },
+    "full": {
+      "name": "100% Full size", "short": "100%",
+      "sections": [
+        {"name": "function", "x": 0, "y": 0},
+        {"name": "number", "x": 0, "y": 1.5},
+        {"name": "letters", "x": 0, "y": 2.5},
+        {"name": "wideShift", "x": 0, "y": 4.5},
+        {"name": "bottom", "x": 0, "y": 5.5},
+        {"name": "navigation", "x": 15.25, "y": 0},
+        {"name": "keypad", "x": 18.5, "y": 1.5}
+      ]
+    },
+    "tkl": {
+      "name": "80% Tenkeyless", "short": "80% TKL",
+      "sections": [
+        {"name": "function", "x": 0, "y": 0},
+        {"name": "number", "x": 0, "y": 1.5},
+        {"name": "letters", "x": 0, "y": 2.5},
+        {"name": "wideShift", "x": 0, "y": 4.5},
+        {"name": "bottom", "x": 0, "y": 5.5},
+        {"name": "navigation", "x": 15.25, "y": 0}
+      ]
+    },
+    "75": {
+      "name": "75% Compact", "short": "75%",
+      "sections": [
+        {"name": "compactFunction", "x": 0, "y": 0, "laneOffset": -0.5},
+        {"name": "number", "x": 0, "y": 1},
+        {"name": "letters", "x": 0, "y": 2},
+        {"name": "compactShift", "x": 0, "y": 4, "laneOffset": -0.5},
+        {"name": "compactBottom", "x": 0, "y": 5, "laneOffset": -0.5},
+        {"name": "compactNavigation", "x": 15, "y": 1, "laneOffset": -0.5}
+      ]
+    },
+    "60": {
+      "name": "60% Mini", "short": "60%",
+      "sections": [
+        {"name": "miniNumber", "x": 0, "y": 0},
+        {"name": "letters", "x": 0, "y": 1},
+        {"name": "wideShift", "x": 0, "y": 3},
+        {"name": "miniBottom", "x": 0, "y": 4}
+      ]
+    }
+  },
+  "sections": {
+    "function": [
+      {"x": 0, "y": 0, "keys": ["Escape"]},
+      {"x": 2, "y": 0, "keys": ["F1", "F2", "F3", "F4"]},
+      {"x": 6.5, "y": 0, "keys": ["F5", "F6", "F7", "F8"]},
+      {"x": 11, "y": 0, "keys": ["F9", "F10", "F11", "F12"]}
+    ],
+    "notebookFunction": [
+      {"x": 0, "y": 0, "h": 0.75, "keys": ["Escape", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "PrintScreen", "Delete"]}
+    ],
+    "compactFunction": [
+      {"x": 0, "y": 0, "keys": ["Escape", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "PrintScreen", "Insert", "Delete"]}
+    ],
+    "number": [
+      {"x": 0, "y": 0, "keys": ["Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal", {"code": "Backspace", "w": 2}]}
+    ],
+    "miniNumber": [
+      {"x": 0, "y": 0, "keys": ["Escape", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal", {"code": "Backspace", "w": 2}]}
+    ],
+    "letters": [
+      {"x": 0, "y": 0, "keys": [{"code": "Tab", "w": 1.5}, "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft", "BracketRight", {"code": "Backslash", "w": 1.5}]},
+      {"x": 0, "y": 1, "keys": [{"code": "CapsLock", "w": 1.75}, "KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote", {"code": "Enter", "w": 2.25}]}
+    ],
+    "wideShift": [
+      {"x": 0, "y": 0, "keys": [{"code": "ShiftLeft", "w": 2.25}, "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash", {"code": "ShiftRight", "w": 2.75}]}
+    ],
+    "compactShift": [
+      {"x": 0, "y": 0, "keys": [{"code": "ShiftLeft", "w": 2.25}, "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash", {"code": "ShiftRight", "w": 1.75}, "ArrowUp"]}
+    ],
+    "bottom": [
+      {"x": 0, "y": 0, "w": 1.25, "keys": ["ControlLeft", "MetaLeft", "AltLeft", {"code": "Space", "w": 6.25}, "AltRight", "MetaRight", "ContextMenu", "ControlRight"]}
+    ],
+    "miniBottom": [
+      {"x": 0, "y": 0, "w": 1.25, "keys": ["ControlLeft", "MetaLeft", "AltLeft", {"code": "Space", "w": 6.25}, "AltRight", "Fn", "ContextMenu", "ControlRight"]}
+    ],
+    "compactBottom": [
+      {"x": 0, "y": 0, "w": 1.25, "keys": ["ControlLeft", "MetaLeft", "AltLeft", {"code": "Space", "w": 6.25}]},
+      {"x": 10, "y": 0, "keys": ["AltRight", "Fn", "ControlRight", "ArrowLeft", "ArrowDown", "ArrowRight"]}
+    ],
+    "notebookBottom": [
+      {"x": 0, "y": 0, "keys": ["ControlLeft", "Fn", "MetaLeft", "AltLeft", {"code": "Space", "w": 6}, "AltRight", "ControlRight", "ArrowLeft"]},
+      {"x": 13, "y": 0, "h": 0.5, "keys": ["ArrowUp"]},
+      {"x": 13, "y": 0.5, "h": 0.5, "keys": ["ArrowDown"]},
+      {"x": 14, "y": 0, "keys": ["ArrowRight"]}
+    ],
+    "navigation": [
+      {"x": 0, "y": 0, "keys": ["PrintScreen", "ScrollLock", "Pause"]},
+      {"x": 0, "y": 1.5, "keys": ["Insert", "Home", "PageUp"]},
+      {"x": 0, "y": 2.5, "keys": ["Delete", "End", "PageDown"]},
+      {"x": 1, "y": 4.5, "keys": ["ArrowUp"]},
+      {"x": 0, "y": 5.5, "keys": ["ArrowLeft", "ArrowDown", "ArrowRight"]}
+    ],
+    "compactNavigation": [
+      {"x": 0, "y": 0, "keys": ["Home"]},
+      {"x": 0, "y": 1, "keys": ["End"]},
+      {"x": 0, "y": 2, "keys": ["PageUp"]},
+      {"x": 0, "y": 3, "keys": ["PageDown"]}
+    ],
+    "keypad": [
+      {"x": 0, "y": 0, "keys": ["NumLock", "NumpadDivide", "NumpadMultiply", "NumpadSubtract"]},
+      {"x": 0, "y": 1, "keys": ["Numpad7", "Numpad8", "Numpad9", {"code": "NumpadAdd", "h": 2}]},
+      {"x": 0, "y": 2, "keys": ["Numpad4", "Numpad5", "Numpad6"]},
+      {"x": 0, "y": 3, "keys": ["Numpad1", "Numpad2", "Numpad3", {"code": "NumpadEnter", "h": 2}]},
+      {"x": 0, "y": 4, "keys": [{"code": "Numpad0", "w": 2}, "NumpadDecimal"]}
+    ]
+  }
+}

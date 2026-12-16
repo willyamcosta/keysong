@@ -1,0 +1,43 @@
+{
+  "columns": [
+    {"hand": "left",  "finger": "pinky",  "lane": 0.5, "codes": ["Backquote", "Tab", "CapsLock", "ShiftLeft", "ControlLeft", "Escape"]},
+    {"hand": "left",  "finger": "pinky",  "lane": 1.5, "codes": ["Digit1", "KeyQ", "KeyA", "KeyZ", "F1"]},
+    {"hand": "left",  "finger": "ring",   "lane": 2.5, "codes": ["Digit2", "KeyW", "KeyS", "KeyX", "F2"]},
+    {"hand": "left",  "finger": "middle", "lane": 3.5, "codes": ["Digit3", "KeyE", "KeyD", "KeyC", "F3"]},
+    {"hand": "left",  "finger": "index",  "lane": 4.5, "codes": ["Digit4", "KeyR", "KeyF", "KeyV", "F4"]},
+    {"hand": "left",  "finger": "index",  "lane": 5.5, "codes": ["Digit5", "KeyT", "KeyG", "KeyB", "F5"]},
+    {"hand": "right", "finger": "index",  "lane": 6.5, "codes": ["Digit6", "KeyY", "KeyH", "KeyN", "F6"]},
+    {"hand": "right", "finger": "index",  "lane": 7.5, "codes": ["Digit7", "KeyU", "KeyJ", "KeyM", "F7"]},
+    {"hand": "right", "finger": "middle", "lane": 8.5, "codes": ["Digit8", "KeyI", "KeyK", "Comma", "F8"]},
+    {"hand": "right", "finger": "ring",   "lane": 9.5, "codes": ["Digit9", "KeyO", "KeyL", "Period", "F9"]},
+    {"hand": "right", "finger": "pinky", "lane": 10.5, "codes": ["Digit0", "KeyP", "Semicolon", "Slash", "F10"]},
+    {"hand": "right", "finger": "pinky", "lane": 11.5, "codes": ["Minus", "BracketLeft", "Quote", "F11"]},
+    {"hand": "right", "finger": "pinky", "lane": 12.5, "codes": ["Equal", "BracketRight", "Enter", "F12"]},
+    {"hand": "right", "finger": "pinky", "lane": 13.5, "codes": ["Backspace", "Backslash", "ShiftRight", "ControlRight"]},
+    {"hand": "left",  "finger": "thumb", "codes": ["MetaLeft", "AltLeft", "Fn"]},
+    {"hand": "right", "finger": "thumb", "lane": 6.5, "codes": ["Space", "AltRight", "MetaRight", "ContextMenu"]},
+    {"hand": "right", "finger": "index", "codes": ["PrintScreen", "Insert", "Delete", "ArrowLeft", "NumLock", "Numpad7", "Numpad4", "Numpad1"]},
+    {"hand": "right", "finger": "middle", "codes": ["ScrollLock", "Home", "End", "ArrowUp", "ArrowDown", "NumpadDivide", "Numpad8", "Numpad5", "Numpad2"]},
+    {"hand": "right", "finger": "ring", "codes": ["Pause", "PageUp", "PageDown", "ArrowRight", "NumpadMultiply", "Numpad9", "Numpad6", "Numpad3", "NumpadDecimal"]},
+    {"hand": "right", "finger": "pinky", "codes": ["NumpadSubtract", "NumpadAdd", "NumpadEnter"]},
+    {"hand": "right", "finger": "thumb", "codes": ["Numpad0"]}
+  ],
+  "locked": [
+    "ControlLeft", "MetaLeft", "AltLeft", "AltRight", "MetaRight", "ControlRight",
+    "ShiftLeft", "ShiftRight", "CapsLock", "Fn", "ContextMenu", "Escape", "Tab",
+    "NumLock", "ScrollLock", "Pause", "PrintScreen",
+    "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"
+  ],
+  "labels": {
+    "Backquote": "`", "Minus": "-", "Equal": "=", "Backspace": "⌫",
+    "BracketLeft": "[", "BracketRight": "]", "Backslash": "\\", "CapsLock": "Caps",
+    "Semicolon": ";", "Quote": "'", "Enter": "↵", "Comma": ",", "Period": ".", "Slash": "/",
+    "ShiftLeft": "Shift", "ShiftRight": "Shift", "ControlLeft": "Ctl", "ControlRight": "Ctl",
+    "MetaLeft": "◆", "MetaRight": "◆", "AltLeft": "Alt", "AltRight": "Alt", "ContextMenu": "☰",
+    "Escape": "Esc", "PrintScreen": "Prt", "ScrollLock": "Scr", "Pause": "Pau",
+    "Insert": "Ins", "Home": "↖", "PageUp": "Pg↑", "Delete": "Del", "PageDown": "Pg↓",
+    "ArrowLeft": "←", "ArrowUp": "↑", "ArrowDown": "↓", "ArrowRight": "→",
+    "NumLock": "Num", "NumpadDivide": "N/", "NumpadMultiply": "N*", "NumpadSubtract": "N−",
+    "NumpadAdd": "N+", "NumpadEnter": "N↵", "NumpadDecimal": "N."
+  }
+}
