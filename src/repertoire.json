@@ -28,5 +28,35 @@
     "composer": "Erik Satie",
     "file": "/songs/gymnopedie-1.mid",
     "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37"
+  },
+  {
+    "title": "Ode to Joy",
+    "composer": "Ludwig van Beethoven",
+    "file": "/songs/ode-to-joy.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528"
+  },
+  {
+    "title": "Greensleeves",
+    "composer": "Traditional English",
+    "file": "/songs/greensleeves.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1265"
+  },
+  {
+    "title": "Soldier’s Joy",
+    "composer": "Traditional fiddle tune",
+    "file": "/songs/soldiers-joy.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=510"
+  },
+  {
+    "title": "The Entertainer",
+    "composer": "Scott Joplin",
+    "file": "/songs/the-entertainer.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=263"
+  },
+  {
+    "title": "Maple Leaf Rag",
+    "composer": "Scott Joplin",
+    "file": "/songs/maple-leaf-rag.mid",
+    "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=23"
   }
 ]

@@ -30,3 +30,28 @@ gymnopedie-1.mid
 Erik Satie — Gymnopédie No. 1
 Edition maintained by Evin Robertson
 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37
+
+ode-to-joy.mid
+Ludwig van Beethoven — Ode to Joy
+Edition maintained by Peter Chubb
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528
+
+greensleeves.mid
+Traditional English — Greensleeves
+Edition maintained by Ralf Axel Gehlert
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1265
+
+soldiers-joy.mid
+Traditional fiddle tune — Soldier’s Joy
+Edition maintained by Taj Morton
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=510
+
+the-entertainer.mid
+Scott Joplin — The Entertainer
+Edition maintained by Chris Sawer
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=263
+
+maple-leaf-rag.mid
+Scott Joplin — Maple Leaf Rag
+Edition maintained by Chris Sawer
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=23
