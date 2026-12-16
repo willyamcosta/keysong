@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { barWidth, staggeredBarWidth } from '../../config/practice.json'
 import { barCenter, laneGuides, groupLanes, laneColumns, layoutLane, placeBars, type Beat } from './lanes'
-import { boardSize, type BoundKey } from '../music/board'
+import type { BoardFrame } from './surface'
 import type { Session } from '../music/session'
 
 type LaneProps = { beats: Beat[], session: Session, guide: number }
@@ -34,14 +34,15 @@ function Bars({ beats, session, guide }: LaneProps) {
   </div>
 }
 
-export function Falling({ session, keys }: { session: Session, keys: BoundKey[] }) {
-  const { width, height } = useMemo(() => boardSize(keys), [keys])
+export function Falling({ session, frame }: { session: Session, frame: BoardFrame }) {
+  const { width, height, keys } = frame
   const columns = useMemo(() => laneColumns(keys), [keys])
   const guides = useMemo(() => laneGuides(keys, columns), [keys, columns])
   const lanes = useMemo(() => groupLanes(session.chords), [session.chords])
   return <div className="falling" aria-hidden>
     {columns.map(({ x, y }, i) => <div className="lane" key={x} style={{
-      left: (guides.get(x)! - .5) / width * 100 + '%', bottom: `calc(var(--unit) * ${height - y + .19})`,
+      left: (guides.get(x)! - frame.x - .5) / width * 100 + '%',
+      bottom: `calc(var(--unit) * ${height - (y - frame.y) + .19})`,
       boxShadow: columns[i + 1]?.x === x + 1 ? undefined : 'inset -1px 0 #fff1'
     }}>
       {lanes.has(x) && <Bars beats={lanes.get(x)!} guide={guides.get(x)!} session={session}/>}

@@ -1,18 +1,19 @@
 import { memo, useId, type CSSProperties } from 'react'
-import { boardSize, isNote, pitchName, type BoundKey } from '../music/board'
+import { isNote, pitchName, type BoundKey } from '../music/board'
+import { boardFrame, type BoardFrame } from './surface'
 import type { Player } from '../music/player'
 import { KeyLegend } from '../ui/KeyLegend'
 
-const Case = memo(function Case({ keys }: { keys: BoundKey[] }) {
+const Case = memo(function Case({ frame }: { frame: BoardFrame }) {
   const shell = useId()
-  const { width, height } = boardSize(keys)
+  const { keys, x, y, width, height } = frame
   const plates = keys.map(k => (
     <rect key={k.slot} x={k.x} y={k.y} width={k.w ?? 1} height={k.h ?? 1} rx=".14" />
   ))
   const joins = keys.filter(k => k.thumb).map(k => (
     <rect key={k.slot} x={k.x} y={k.y - .55} width="1" height="1.3" rx=".28"/>
   ))
-  return <svg className="case" viewBox={`0 0 ${width} ${height}`} aria-hidden>
+  return <svg className="case" viewBox={`${x} ${y} ${width} ${height}`} aria-hidden>
     <defs><g id={shell}>{joins}{plates}</g></defs>
     <use href={'#' + shell} className="base" strokeWidth=".37" y=".07" />
     <use href={'#' + shell} className="rim" strokeWidth=".34" />
@@ -21,15 +22,15 @@ const Case = memo(function Case({ keys }: { keys: BoundKey[] }) {
   </svg>
 })
 
-function position({ x, y, w = 1, h = 1, label }: BoundKey, remaining: number) {
+function position({ x, y, w = 1, h = 1, label }: BoundKey, remaining: number, frame: BoardFrame) {
   return {
-    left: x + 'em', top: y + 'em', width: w + 'em', height: h + 'em',
+    left: x - frame.x + 'em', top: y - frame.y + 'em', width: w + 'em', height: h + 'em',
     '--remaining': remaining, '--letters': Math.max(1, label.length)
   } as CSSProperties
 }
 
 const actions = { target: 'Play now', upcoming: 'Upcoming', lift: 'Lift', rejected: 'Release', '': '' }
-type CapProps = { note: BoundKey, player: Player, state: keyof typeof actions, pressed: boolean, remaining: number }
+type CapProps = { note: BoundKey, player: Player, frame: BoardFrame, state: keyof typeof actions, pressed: boolean, remaining: number }
 
 function capState(player: Player, key: BoundKey, targets: Set<number>, lift: Set<number>): CapProps['state'] {
   const held = player.held.get(key.code)
@@ -57,8 +58,8 @@ function InactiveCap({ note, style }: { note: BoundKey, style: CSSProperties }) 
   </div>
 }
 
-const Cap = memo(function Cap({ note, player, state, pressed, remaining }: CapProps) {
-  const style = position(note, remaining)
+const Cap = memo(function Cap({ note, player, state, pressed, remaining, frame }: CapProps) {
+  const style = position(note, remaining, frame)
   if (!isNote(note)) return <InactiveCap note={note} style={style}/>
   const action = pressed ? actions[state] || 'Held' : actions[state]
   const title = [note.label, pitchName(note.pitch), note.hand + ' ' + note.finger, action].filter(Boolean).join(' · ')
@@ -77,13 +78,13 @@ const Cap = memo(function Cap({ note, player, state, pressed, remaining }: CapPr
   </button>
 })
 
-export function Keyboard({ player }: { player: Player }) {
+export function Keyboard({ player, frame = boardFrame(player.keys) }: { player: Player, frame?: BoardFrame }) {
   const { session, mode } = player
   const targets = new Set(mode === 'free' ? [] : session.remaining.map(t => t.key.slot))
   const lift = new Set(player.lift.map(k => k.slot))
   return <div className="keyboard" aria-label="Playable keyboard">
-    <Case keys={player.keys}/>
-    {player.keys.map(note => <Cap key={note.slot} player={player} note={note}
+    <Case frame={frame}/>
+    {frame.keys.map(note => <Cap key={note.slot} player={player} note={note} frame={frame}
       state={capState(player, note, targets, lift)} remaining={player.holdRemaining(note.code)} pressed={player.held.has(note.code)}/>)}
   </div>
 }

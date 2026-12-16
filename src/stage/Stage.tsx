@@ -1,5 +1,6 @@
-import { useMemo, type CSSProperties } from 'react'
-import { boardSize, pitchName } from '../music/board'
+import type { CSSProperties } from 'react'
+import { pitchName } from '../music/board'
+import { useBoardFrame } from './surface'
 import type { Open } from '../ui/Controls'
 import type { Player } from '../music/player'
 import { LearnCue } from './LearnCue'
@@ -43,14 +44,14 @@ function completion({ session }: Player) {
 
 export function Stage({ player, view, open }: { player: Player, view: View, open: Open }) {
   const { session, status, keys } = player
-  const { width, height } = useMemo(() => boardSize(keys), [keys])
+  const frame = useBoardFrame(keys)
   const display = player.mode === 'free' ? 'keyboard' : view
-  const style = { '--rows': height, '--cols': width } as CSSProperties
+  const style = { '--rows': frame.height, '--cols': frame.width } as CSSProperties
   return <main className={`stage ${display}-view`} style={style}>
     <div className="deck">
-      {display === 'falling' && <Falling session={session} keys={keys}/>}
+      {display === 'falling' && <Falling session={session} frame={frame}/>}
       {display === 'staff' && <Staff session={session} bpm={player.song.bpm}/>}
-      <Keyboard player={player} />
+      <Keyboard player={player} frame={frame}/>
     </div>
     <div className="prompt" role="status">
       {status.state === 'error' ? status.message : cue(player, open)}

@@ -198,11 +198,14 @@
 .notation-key { fill: currentColor; font: 600 20px var(--mono); }
 .staff .left, .staff .right { color: var(--hand); }
 @media (max-width: 580px),(max-height: 540px) {
-  .stage { --gap: 1px; }
+  .stage { --gap: 1px; --fit-width: min(9vw, 94vw / var(--cols)); }
   .cap small { display: none; }
   .cap { --label-size: max(13px,.42em); }
   .cap.target span::before { border-width: 1px; }
   .staff { width: 100%; }
+}
+@media (max-width: 599px) and (max-height: 620px) {
+  .prompt { margin: 4px 0; min-height: 36px; gap: 5px; font-size: 14px; }
 }
 .bar.ghost {
   color: var(--hand);
