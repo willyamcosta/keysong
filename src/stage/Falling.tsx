@@ -14,7 +14,7 @@ function lanes(session: Session) {
   for (let i = session.index; i < session.chords.length; i++) {
     const chord = session.chords[i]!
     if (chord.time > session.time + fallSeconds) break
-    for (const target of chord.targets) {
+    for (const target of [...chord.targets, ...chord.ghosts]) {
       if (session.played.has(target)) continue
       const notes = byColumn.get(target.key.x) ?? []
       notes.push(target)
@@ -34,7 +34,7 @@ function Bars({ notes, time }: { notes: Target[], time: number }) {
   }, [])
   const bars = placeBars(notes, time, size)
   return <div ref={ref} className="bars">
-    {notes.map((note, i) => <div className={`bar ${note.key.hand}`} key={note.time} style={bars[i]}>
+    {notes.map((note, i) => <div className={`bar ${note.key.hand}${note.ghost ? ' ghost' : ''}`} key={note.time} style={bars[i]}>
       <b>{note.key.label}</b>
     </div>)}
   </div>

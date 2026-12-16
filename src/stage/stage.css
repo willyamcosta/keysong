@@ -162,3 +162,10 @@
   .cap.target span::before { border-width: 1px; }
   .staff { left: 0; width: 100%; }
 }
+.bar.ghost {
+  color: var(--hand);
+  border: 1px dashed currentColor;
+  background: color-mix(in srgb, var(--hand) 8%, transparent);
+  box-shadow: none;
+  opacity: .7;
+}

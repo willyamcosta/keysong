@@ -31,3 +31,15 @@ it('leaves other hands to the app and drops muted notes', () => {
   expect(chords[0]!.backing.map(t => t.pitch)).toEqual([52, 88])
   expect(chords[0]!.targets.map(t => t.pitch)).toEqual([68])
 })
+
+it('splits a single piano part across the configured boundary and shows the unplayed hand', () => {
+  const notes = [note(40), note(64)]
+  const both = arrange(notes, ['split'], 'both', keys)
+  expect(both.chords[0]!.targets.map(t => t.key.hand)).toEqual(['left', 'right'])
+  const left = arrange(notes, ['split'], 'left', keys)
+  expect(left.chords[0]!.backing[0]!.pitch).toBe(64)
+  expect(left.chords[0]!.ghosts[0]!.key.hand).toBe('right')
+  const listen = arrange(notes, ['split'], 'listen', keys)
+  expect(listen.chords[0]!.ghosts).toHaveLength(2)
+  expect(listen.chords[0]!.targets).toHaveLength(0)
+})

@@ -2,7 +2,7 @@ import { Midi, type Track } from '@tonejs/midi'
 import type { Hand } from './board'
 import config from '../../config/practice.json'
 
-export type Role = Hand | 'app' | 'mute'
+export type Role = Hand | 'split' | 'app' | 'mute'
 export type Part = { name: string, program: number, drums: boolean, role: Role }
 export type Tone = { time: number, duration: number, pitch: number, velocity: number, track: number }
 export type Song = {
@@ -19,13 +19,14 @@ function register(track: Track) {
 }
 
 function assignParts(tracks: Track[]): Part[] {
-  const melodic = tracks.filter(t => !t.instrument.percussion).slice(0, 2)
+  const melodic = tracks.filter(t => !t.instrument.percussion)
+    .sort((a, b) => b.notes.length - a.notes.length).slice(0, 2)
   melodic.sort((a, b) => register(b) - register(a))
   return tracks.map((track, index) => ({
     name: track.name.replace(/:.*$/, '').trim() || `Track ${index + 1}`,
     program: track.instrument.number,
     drums: track.instrument.percussion,
-    role: track === melodic[0] ? 'right' : track === melodic[1] ? 'left' : 'app'
+    role: track === melodic[0] ? (melodic.length === 1 ? 'split' : 'right') : track === melodic[1] ? 'left' : 'app'
   }))
 }
 

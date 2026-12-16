@@ -89,7 +89,7 @@ function Program({ value, onChange, name }: { value: Instrument, onChange: (valu
 }
 
 function Tracks({ player }: PanelProps) {
-  const roles: Record<Role, string> = { left: 'Left hand', right: 'Right hand', app: 'App plays', mute: 'Muted' }
+  const roles: Record<Role, string> = { split: 'Split by pitch', left: 'Left hand', right: 'Right hand', app: 'App plays', mute: 'Muted' }
   return <>
     <p>Choose who plays each part. Changing an instrument turns on General MIDI track sounds.</p>
     {player.song.parts.map((part, i) => <div className="track" key={i}>

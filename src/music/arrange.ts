@@ -3,8 +3,8 @@ import type { Role, Tone } from './midi'
 import { chordWindow } from '../../config/practice.json'
 
 export type Hands = Hand | 'both' | 'listen'
-export type Target = Tone & { key: NoteKey }
-export type Chord = { time: number, targets: Target[], backing: Tone[] }
+export type Target = Tone & { key: NoteKey, ghost?: boolean }
+export type Chord = { time: number, targets: Target[], ghosts: Target[], backing: Tone[] }
 export type Arrangement = { chords: Chord[], assisted: number }
 
 function candidates(keys: NoteKey[], pitch: number, hand: Hand) {
@@ -22,14 +22,21 @@ function assign(chord: Chord, tone: Tone, hand: Hand, keys: NoteKey[]) {
   return true
 }
 
-function route(tone: Tone, role: Role, hands: Hands, keys: NoteKey[], chord: Chord) {
+function route(tone: Tone, role: Exclude<Role, 'mute' | 'split'>, hands: Hands, keys: NoteKey[], chord: Chord) {
   if (role === 'app' || (hands !== 'both' && hands !== role)) {
     chord.backing.push(tone)
+    if (role !== 'app') addGhost(tone, role, keys, chord)
     return 0
   }
-  if (role === 'mute' || assign(chord, tone, role, keys)) return 0
+  if (assign(chord, tone, role, keys)) return 0
   chord.backing.push(tone)
   return 1
+}
+
+function addGhost(tone: Tone, hand: Hand, keys: NoteKey[], chord: Chord) {
+  const key = candidates(keys, tone.pitch, hand)[0]
+  if (!key || chord.ghosts.some(t => t.key.x === key.x)) return
+  chord.ghosts.push({ ...tone, key, pitch: key.pitch, time: chord.time, ghost: true })
 }
 
 function trimOverlaps(chords: Chord[]) {
@@ -46,6 +53,7 @@ function trimOverlaps(chords: Chord[]) {
 
 export function arrange(notes: Tone[], roles: Role[], hands: Hands, board: BoundKey[]): Arrangement {
   const keys = board.filter(isNote)
+  const split = Math.min(...board.filter(k => k.hand === 'right' && !k.thumb).map(k => k.pitch!))
   const chords: Chord[] = []
   let assisted = 0
   for (const tone of notes) {
@@ -53,10 +61,11 @@ export function arrange(notes: Tone[], roles: Role[], hands: Hands, board: Bound
     if (role === 'mute') continue
     let chord = chords.at(-1)
     if (!chord || tone.time - chord.time > chordWindow) {
-      chord = { time: tone.time, targets: [], backing: [] }
+      chord = { time: tone.time, targets: [], ghosts: [], backing: [] }
       chords.push(chord)
     }
-    assisted += route(tone, role, hands, keys, chord)
+    const part = role === 'split' ? (tone.pitch < split ? 'left' : 'right') : role
+    assisted += route(tone, part, hands, keys, chord)
   }
   trimOverlaps(chords)
   return { chords, assisted }
