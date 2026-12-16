@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { board, slots } from '../src/music/board'
 import { generateLayout, type LayerOptions } from '../src/vial/generate.ts'
-import { importLayer } from '../src/vial/import.ts'
+import { importLayer, readLayout } from '../src/vial/import.ts'
+import { entryChoices, layerChoices } from '../src/vial/layerChoices'
 
 const thumbs = board.filter(key => key.thumb).map(key => key.slot)
 const exampleBoard = { slots, thumbs }
@@ -50,6 +51,38 @@ it('changes only the requested slot and layer, with no thumb action except exit'
   expect(result).toEqual(expected)
   expect(input).toEqual(example())
   expect(importLayer(result, 3, slots, thumbs).warnings).toEqual([])
+})
+
+it('offers occupied sources and separate free entry keys named for the selected typing layer', () => {
+  const { layers } = example()
+  layers[1] = [...layers[0]!]
+  layers[1]![0] = 'MT(MOD_LALT,KC_QUOT)'
+  layers[2]![1] = 'KC_UP'
+  expect(layerChoices(layers, slots)).toEqual({ sources: [0, 1, 2], destinations: [3] })
+  const choices = entryChoices(layers, slots, 1, 3)
+  expect(choices.every(choice => choice.i === 2 && choice.slot !== 1)).toBe(true)
+  expect(choices[0]).toEqual({ i: 2, slot: 0, position: "' (slot 0)" })
+  expect(entryChoices(layers, slots, 0, 3)[0]?.position).toBe('A (slot 0)')
+  layers[0]!.fill('KC_NO')
+  expect(layerChoices(layers, slots)).toEqual({ sources: [1, 2], destinations: [3] })
+})
+
+it('copies plain typing keys from layer one and sends the exit thumb back to that layer', () => {
+  const { layers } = example()
+  layers[1] = [...layers[0]!]
+  layers[1]![0] = 'MT(MOD_LALT,KC_QUOT)'
+  layers[1]![thumbs[0]!] = 'LT(2,KC_SPC)'
+  layers[2]![1] = 'KC_UP'
+  layers.push([...layers[3]!], [...layers[3]!])
+  const generated = generateLayout({ layers }, exampleBoard, {
+    ...options, sourceLayer: 1, entryLayer: 2, musicLayer: 5
+  })
+  const result = readLayout(generated).layers
+  expect(result[5]![0]).toBe('KC_QUOT')
+  expect(result[5]![1]).toBe('KC_B')
+  expect(result[2]![options.entrySlot]).toBe('TO(5)')
+  expect(thumbs.map(slot => result[5]![slot])).toEqual(['TO(1)', 'KC_NO', 'KC_NO', 'KC_NO'])
+  expect(result.slice(0, 2)).toEqual(layers.slice(0, 2))
 })
 
 it('protects occupied entry keys and checks the whole destination for prior use', () => {
