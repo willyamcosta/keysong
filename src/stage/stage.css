@@ -1,0 +1,157 @@
+.stage {
+  --unit: min(7.45vw, 8.5vh, 120px);
+  --gap: clamp(2px,.32vh,4px);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  position: relative;
+  background: radial-gradient(ellipse 70% 80% at 50% 55%, #232529 0%, transparent 100%);
+}
+.deck {
+  width: calc(var(--unit) * var(--cols));
+  position: relative;
+  flex: 1;
+}
+.keyboard {
+  position: absolute;
+  width: 100%;
+  height: calc(var(--unit) * var(--rows));
+  bottom: calc(var(--unit) * .29);
+  font-size: var(--unit);
+  user-select: none;
+}
+.case {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 .11em .11em #0008);
+}
+.keyboard-view .keyboard {
+  bottom: 50%;
+  transform: translateY(50%);
+}
+.cap {
+  display: block;
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  padding: var(--gap);
+  font-size: inherit;
+  touch-action: none;
+  border-radius: .15em;
+  -webkit-user-select: none;
+}
+.cap span {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: .04em;
+  height: 100%;
+  color: #35230d;
+  border-radius: .125em;
+  background: linear-gradient(180deg,#f6c653, #e9ad32 72%,#d19120);
+  box-shadow: inset 0 .02em .02em #fff6, inset 0 -.065em .005em #70410799,
+    inset 0 0 .03em #77470780, 0 .04em .025em #0007;
+  transition: transform 65ms ease-out;
+}
+.cap span::before {
+  content: '';
+  position: absolute;
+  inset: .035em .045em .1em;
+  border-radius: .095em;
+  border-bottom: 1px solid #ffdf8070;
+  background: linear-gradient(170deg, #ad6e101c, #fff5c018);
+  pointer-events: none;
+}
+.cap b, .cap small { position: relative; line-height: 1.2; }
+.cap b { font-weight: 780; font-size: max(13px,.315em); }
+.cap small {
+  font: 500 max(10px,.158em) var(--mono);
+  color: #594010;
+  margin-top: .19em;
+}
+.cap.blank span {
+  background: linear-gradient(#44464b, #34363a);
+  box-shadow: inset 0 .018em #fff2, inset 0 -.06em #17181a;
+}
+.cap.blank span::before { border-color: #ffffff0a; background: none; }
+.cap.target span {
+  background: var(--hand);
+  color: #16171a;
+  box-shadow: inset 0 .02em #fffa, inset 0 -.065em #0004, 0 0 .32em color-mix(in srgb, var(--hand) 52%,transparent);
+}
+.cap.target span::before { border: 2px solid #fff9; background: none; }
+.cap.target small { color: inherit; }
+.cap.pressed span {
+  transform: translateY(.035em) scale(.965);
+  background: #fff1c8;
+  box-shadow: inset 0 .035em .055em #0003, 0 0 .23em #fc94;
+}
+.cap:focus-visible { outline-offset: .01em; }
+@media (hover:hover) { button.cap:hover span { filter: brightness(1.1); } }
+.falling {
+  position: absolute;
+  inset: 0 0 calc(var(--unit) * .29);
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 12%);
+}
+.lane {
+  position: absolute;
+  width: var(--unit);
+  top: 0;
+  background: linear-gradient(90deg,#fff1 1px,transparent 1px), linear-gradient(transparent, #ffffff04);
+}
+.lane:is(:last-child, :nth-child(5)) { border-right: 1px solid #fff1; }
+.bar {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 66%;
+  left: 17%;
+  min-height: min(3vh,25px);
+  padding-bottom: 2px;
+  border-radius: min(.65vw,8px);
+  background: linear-gradient(to top, var(--hand), color-mix(in srgb, var(--hand) 64%, #232529));
+  color: #17191d;
+  box-shadow: inset 0 -3px #fff5, 0 2px 6px #0004;
+  font-size: clamp(12px,calc(var(--unit) * .24),20px);
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 1.1vh 0 1.9vh;
+  font-weight: 540;
+  gap: 8px;
+  color: var(--cream);
+  font-size: clamp(15px,2vh,19px);
+}
+.prompt kbd {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 7px;
+  padding: 2px 8px;
+  min-width: 1.8em;
+  color: var(--hand);
+  background: color-mix(in srgb,var(--hand) 14%,transparent);
+  border: 1px solid color-mix(in srgb,var(--hand) 50%,transparent);
+  font: 600 1em var(--mono);
+}
+.staff {
+  position: absolute;
+  top: 0;
+  left: -8%;
+  width: 116%;
+  height: calc(100% - var(--unit) * (var(--rows) + .66));
+  color: #dadad9;
+  overflow: visible;
+}
+.symbol { fill: currentColor; font: 48px Bravura; }
+.notation-key { fill: currentColor; font: 600 18px var(--mono); }
+.staff .left, .staff .right { color: var(--hand); }
