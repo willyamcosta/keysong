@@ -1,7 +1,7 @@
 .song-picker { width: min(610px, calc(100% - 20px)); }
 .song-picker .panel { max-height: min(90dvh, 750px); }
 .song-picker .panel-body { display: flex; flex-direction: column; overflow: hidden; }
-.song-picker .search { margin-bottom: 8px; flex: none; }
+.song-picker .search { margin-bottom: 8px; flex: none; align-items: stretch; }
 .song-picker .primary { gap: 7px; flex: none; }
 .song-picker .primary:disabled { background: #42444b; opacity: 1; color: #c4c5cb; }
 .shelves {
@@ -14,10 +14,10 @@
 .shelves span { font-size: .82em; color: var(--muted); }
 .shelves button[aria-pressed=true] { color: var(--gold); border-color: currentColor; }
 .shelves button:hover,.play-freely:hover { color: #fff; }
-.catalog { overflow-y: auto; padding: 6px; scroll-padding: 6px; min-height: 0; }
-.catalog p { margin: 4px 4px 8px; font-size: 13px; }
+.catalog { overflow-y: auto; overflow-anchor: none; padding: 6px; scroll-padding: 6px; min-height: 0; }
+.catalog p { margin: 6px 4px 3px; font-size: 13px; }
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.pick { text-align: left; gap: 12px; padding: 10px 4px; border-radius: 10px; }
+.pick { overflow-wrap: anywhere; text-align: left; gap: 12px; padding: 10px 4px; border-radius: 10px; }
 .pick:hover { background-color: #ffffff0c; }
 .pick strong { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
 .pick small { display: block; color: #c1c2c9; font-size: 13px; margin-top: 2px; }
@@ -83,10 +83,43 @@
   .catalog { overflow: visible; }
   .song-picker .panel-body > * { flex: none; }
 }
-.collection { gap: 12px; margin: 4px 4px 8px; }
-.collection select { padding: 7px 9px; font-size: 14px; flex: none; }
-.collection small { font-size: 13px; color: #c1c2c9; }
+.collection,.result-summary { justify-content: space-between; gap: 6px; font-size: 13px; color: var(--muted); }
+.collection { flex: none; flex-wrap: wrap; margin: 12px 10px 0; }
+.collection select { padding: 7px; font-size: 14px; flex: none; }
+.explore { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.explore button,.result-summary button,.more-results {
+  gap: 6px;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  color: var(--gold);
+  background: #f6bf4512;
+  font-weight: 600;
+}
+.explore button:hover,.result-summary button:hover,.more-results:hover { background: #f6bf4522; }
+.explore svg,.result-summary svg { width: 16px; height: 16px; }
+.result-summary { margin: 6px 4px; }
+.more-results { margin: 6px auto; }
+.catalog .library-hint { color: var(--muted); }
+.song-picker .song .choice { padding-inline: 4px; }
+.shelves button { display: flex; align-items: baseline; gap: 5px; }
+.shelves span:not(:empty) { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .explore { gap: 4px; }
+  .explore button { padding-inline: 7px; }
+  .collection select { padding-inline: 4px; }
+}
 @media (max-width: 420px) {
-  .collection { gap: 8px; }
-  .collection small { font-size: 12px; }
+  .explore:has(span) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .explore span { display: none; }
+  .explore button { justify-content: center; }
+  .collection { font-size: 12px; }
+  .collection select { font-size: 13px; }
+}
+.song-picker .choice { min-height: 46px; }
+.explore:has(span) svg { display: none; }
+.song-picker .search input::placeholder { color: var(--muted); }
+.song-picker .panel-body > p { margin-block: 6px 0; font-size: 13px; }
+@media (max-width: 420px) {
+  .explore:has(span) svg { display: block; width: 14px; height: 14px; }
 }
