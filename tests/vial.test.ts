@@ -119,3 +119,20 @@ it('writes a new file with overrides and refuses to clobber any existing file', 
   expect(JSON.parse(readFileSync(output, 'utf8')).layers[3][2]).toBe('KC_9')
   expect(run(output).stderr).toContain('EEXIST')
 })
+
+it('supports custom typing layers when supplying keycode overrides on the command line', ({ onTestFinished }) => {
+  const folder = mkdtempSync(join(tmpdir(), 'keysong-'))
+  onTestFinished(() => rmSync(folder, { recursive: true }))
+  const source = join(folder, 'input.json')
+  const output = join(folder, 'keyboard.json')
+  const layout = example()
+  layout.layers[1] = layout.layers[0]!.slice()
+  layout.layers[1]![0] = 'MT(MOD_LALT,KC_QUOT)'
+  writeFileSync(source, JSON.stringify(layout))
+  const run = spawnSync(process.execPath, [
+    '--experimental-strip-types', 'scripts/vial.ts', source, output, '2', '4', '3', '--from=1', '2=KC_9'
+  ], { encoding: 'utf8' })
+  expect(run.status, run.stderr).toBe(0)
+  const layer = JSON.parse(readFileSync(output, 'utf8')).layers[3]
+  expect([layer[0], layer[2], layer[thumbs[0]!]]).toEqual(['KC_QUOT', 'KC_9', 'TO(1)'])
+})

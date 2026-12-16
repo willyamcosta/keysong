@@ -2,6 +2,12 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { geometry } from '../src/music/geometry.ts'
 import { generateLayout } from '../src/vial/generate.ts'
 
+function layerArgs(args: string[]) {
+  const from = /^--from=(\d+)$/.exec(args[0] ?? '')
+  const sourceLayer = from ? Number(from[1]) : 0
+  return { sourceLayer, overrides: parseOverrides(from ? args.slice(1) : args) }
+}
+
 function parseOverrides(args: string[]) {
   const overrides: Record<string, string> = {}
   for (const arg of args) {
@@ -17,12 +23,12 @@ function parseOverrides(args: string[]) {
 function run(args: string[]) {
   const [source, destination, layer, slot, target, ...changes] = args
   if (!source || !destination || !layer || !slot || !target) {
-    throw new Error('Usage: npm run vial -- input.json output.json entryLayer entrySlot musicLayer [slot=KC_CODE ...]')
+    throw new Error('Usage: npm run vial -- input.json output.json entryLayer entrySlot musicLayer [--from=N] [slot=KC_CODE ...]')
   }
   const input = readFileSync(source, 'utf8')
   const output = generateLayout(input, geometry, {
-    sourceLayer: 0, entryLayer: Number(layer), entrySlot: Number(slot),
-    musicLayer: Number(target), exitSlot: geometry.exitSlot, overrides: parseOverrides(changes)
+    ...layerArgs(changes), entryLayer: Number(layer), entrySlot: Number(slot),
+    musicLayer: Number(target), exitSlot: geometry.exitSlot
   })
   writeFileSync(destination, JSON.stringify(output, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
   console.log(`Wrote layer ${target} to ${destination}. Exit at thumb slot ${geometry.exitSlot}.`)
