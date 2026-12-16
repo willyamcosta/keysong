@@ -99,6 +99,16 @@ export class Player {
     this.update()
   }
 
+  get sustain() {
+    const { sustain } = this.audio
+    return sustain
+  }
+
+  toggleSustain() {
+    this.audio.sustain = !this.audio.sustain
+    this.update()
+  }
+
   setVolume(volume: number) {
     this.volume = volume
     this.audio.setVolume(volume)

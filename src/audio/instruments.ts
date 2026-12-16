@@ -1,9 +1,10 @@
 import { pianoToPreset, Sampler, Soundfont, type Smplr, type SmplrPreset } from 'smplr'
 import { audio } from './config'
+import { HeldPiano } from './sustain'
 import programs from './gm.json'
 
 export type Instrument = 'piano' | 'drums' | number
-export type SoundBank = Instrument | 'click'
+export type SoundBank = Instrument | 'click' | 'held'
 
 export function programName(program: number): string {
   const slug = programs[program]
@@ -16,11 +17,11 @@ export const choices: { value: Instrument, label: string }[] = [
   ...audio.soundfont.programs.map(value => ({ value, label: programName(value) })),
 ]
 
-export function grandPreset(): SmplrPreset {
+export function grandPreset(velocityRange: [number, number] = [1, 127]): SmplrPreset {
   const { baseUrl, roots, release, velocityResponse } = audio.piano
   const preset = pianoToPreset({
     baseUrl, formats: ['ogg'], decayTime: release, detune: 0,
-    notesToLoad: { notes: roots, velocityRange: [1, 127] },
+    notesToLoad: { notes: roots, velocityRange },
   })
   preset.defaults = { ...preset.defaults, ampVelTrack: velocityResponse }
   return preset
@@ -40,9 +41,14 @@ async function fetchSample(url: string) {
   return response
 }
 
-export function openInstrument(context: AudioContext, destination: AudioNode, key: SoundBank): Smplr {
+export function openInstrument(context: AudioContext, destination: AudioNode, key: SoundBank, piano?: Smplr): Smplr {
   const options = { destination, maxVoices: audio.maxVoices, storage: { fetch: fetchSample } }
   if (key === 'piano') return Sampler(context, { ...options, preset: grandPreset() })
+  if (key === 'held') {
+    if (!piano) throw new Error('Grand piano unavailable')
+    const velocity = Math.round(audio.keyVelocity * 127)
+    return HeldPiano(context, { ...options, loader: piano.loader, preset: grandPreset([velocity, velocity]) })
+  }
   if (key === 'click') {
     const notesToLoad = { notes: [audio.countIn.note] }
     return Sampler(context, { ...options, preset: drumPreset(), notesToLoad })

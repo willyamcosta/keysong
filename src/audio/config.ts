@@ -10,6 +10,7 @@ export const audio = {
     baseUrl: '/audio/grand',
     roots: [29, 35, 40, 45, 48, 52, 55, 59, 62, 65, 69, 72, 76, 79, 83, 89, 93, 100],
     release: 0.32,
+    sustain: { enabled: true, start: 0.46, minLength: 0.135, maxLength: 0.255, probes: 90, stride: 6 },
     velocityResponse: 0.62,
   },
   soundfont: {

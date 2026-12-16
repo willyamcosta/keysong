@@ -73,6 +73,12 @@ function HandList({ player, close }: PanelProps) {
 function SoundList({ player, close }: PanelProps) {
   return <>
     <Volume player={player}/>
+    <button type="button" className="choice row sustain-setting" role="switch"
+      aria-label="Sustain piano keys" aria-checked={player.sustain} onClick={() => player.toggleSustain()}>
+      <div><strong>Sustain piano keys</strong>
+        <small>{player.sustain ? 'Held keys ring until you lift them.' : 'Held keys fade like an acoustic piano.'}</small>
+      </div><span/>
+    </button>
     {choices.map(({ value, label }) => <Choice active={player.voice === value} key={value}
       click={() => { player.configure({ voice: value }, true); close() }}>{label}</Choice>)}
     <Choice active={player.voice === 'midi'} detail="Use the General MIDI sounds selected in Tracks."

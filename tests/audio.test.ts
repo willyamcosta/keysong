@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Smplr, SmplrPreset } from 'smplr'
 import { AudioEngine, type AudioStatus, type Instrument } from '../src/audio'
+import { crossfadeTail } from '../src/audio/sustain'
 import * as instruments from '../src/audio/instruments'
 
 function recordings(preset: SmplrPreset) {
@@ -84,4 +85,32 @@ it('does not count in after pausing while the sample loads', async () => {
   engine.stop()
   await engine.load(['piano'])
   expect(start).not.toHaveBeenCalled()
+})
+
+it('keeps the attack intact and wraps to adjacent samples without mutating the recording', () => {
+  const source = Float32Array.from([1, -.8, .2, .3, -.4, .5, -.2, .1, -.2, -.1])
+  const original = source.slice()
+  const held = new Float32Array(9)
+  crossfadeTail(source, held, 5)
+  expect(held.slice(0, 6)).toEqual(original.slice(0, 6))
+  expect(held.at(-1)).toEqual(original[4])
+  expect(source).toEqual(original)
+})
+
+it('sustains live piano notes separately from the accompaniment and lets players opt out', async () => {
+  const { engine } = setup()
+  await engine.resume()
+  const calls = vi.mocked(instruments.openInstrument).mock
+  const bank = (name: string) => calls.results[calls.calls.findIndex(args => args[2] === name)]?.value
+  const natural = bank('piano')
+  const held = bank('held')
+  expect(held).toBeDefined()
+  held.start = vi.fn()
+  engine.start(64)
+  engine.start(64, 'piano', .8, 0, 1.5)
+  expect(held.start).toHaveBeenCalledOnce()
+  expect(natural.start).toHaveBeenCalledOnce()
+  engine.sustain = false
+  engine.start(64)
+  expect(natural.start).toHaveBeenCalledTimes(2)
 })

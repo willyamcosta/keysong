@@ -20,6 +20,7 @@ function loadResult(missing: SoundBank[]): AudioStatus {
   if (missing.includes('piano')) return { state: 'error', message: 'Grand piano unavailable. Reload to retry.' }
   if (missing.includes('drums')) return { state: 'warning', message: 'Some sounds unavailable. Drums muted.' }
   if (missing.some(key => typeof key === 'number')) return { state: 'warning', message: 'Soundfont unavailable. Using grand piano.' }
+  if (missing.includes('held')) return { state: 'warning', message: 'Sustain unavailable. Using natural piano decay.' }
   if (missing.includes('click')) return { state: 'warning', message: 'Count-in sound unavailable.' }
   return { state: 'ready', message: 'Ready' }
 }
@@ -33,6 +34,7 @@ export class AudioEngine {
   private countVersion = 0
   private report: (status: AudioStatus) => void
   private voice = 0
+  sustain = audio.piano.sustain.enabled
 
   constructor(onStatus: (status: AudioStatus) => void) {
     this.report = onStatus
@@ -41,11 +43,11 @@ export class AudioEngine {
 
   async resume() {
     if (this.context.state !== 'running') await this.context.resume()
-    await this.pending.get('piano')
+    await this.pending.get('held')
   }
 
   async load(instruments: readonly Instrument[]) {
-    const selected = new Set<SoundBank>(['click', 'piano', ...instruments])
+    const selected = new Set<SoundBank>(['click', 'piano', 'held', ...instruments])
     this.selection = selected
     this.dropUnused()
     const sources = [...selected].filter(key => !this.players.has(key))
@@ -57,7 +59,8 @@ export class AudioEngine {
 
   start(note: number, instrument: Instrument = 'piano', velocity = audio.keyVelocity, delay = 0, duration?: number): () => void {
     const fallback = instrument === 'drums' ? undefined : this.players.get('piano')
-    const player = this.players.get(instrument) ?? fallback
+    const held = this.sustain && instrument === 'piano' && duration === undefined && velocity === audio.keyVelocity
+    const player = this.players.get(held ? 'held' : instrument) ?? fallback
     if (!player || velocity <= 0) return () => {}
     const time = this.context.currentTime + Math.max(0, delay)
     // The live key and accompaniment can share a pitch but must release independently.
@@ -125,7 +128,8 @@ export class AudioEngine {
   private async prepare(key: SoundBank) {
     let player: Smplr | undefined
     try {
-      player = openInstrument(this.context, this.master, key)
+      if (key === 'held') await this.pending.get('piano')
+      player = openInstrument(this.context, this.master, key, this.players.get('piano'))
       await player.ready
       if (player.loadProgress.loaded && this.selection.has(key)) this.players.set(key, player)
       else player.dispose()
