@@ -1,0 +1,7 @@
+{
+  "lowestPitch": 45,
+  "columnStep": 3,
+  "rowStep": 1,
+  "leftColumns": ["pinky", "ring", "middle", "index", "index"],
+  "rightColumns": ["index", "index", "middle", "ring", "pinky"]
+}
