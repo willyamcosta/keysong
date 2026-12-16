@@ -31,7 +31,8 @@ it('renders the current board including non-playing wide and tall keys', () => {
   expect(markup).toContain('>+<')
   expect(markup.match(/class="cap [^"]*" data-code=/g)).toHaveLength(1)
   expect(markup.match(/class="lane"/g)).toHaveLength(1)
-  expect(markup).toContain('left:0%')
+  const offset = Number(markup.match(/class="lane" style="left:([.\d]+)%/)?.[1])
+  expect(offset).toBeCloseTo(.25 / 3 * 100)
   expect(laneColumns(keys)).toEqual([{ x: 0, y: 0 }])
 })
 

@@ -152,9 +152,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 66%;
-  left: 17%;
-  min-height: min(3vh,25px);
+  line-height: 1.2;
   padding-bottom: 2px;
   border-radius: min(.65vw,8px);
   background: linear-gradient(to top, var(--hand), color-mix(in srgb, var(--hand) 64%, #232529));

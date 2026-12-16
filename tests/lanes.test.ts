@@ -1,3 +1,6 @@
+import { presets } from '../src/music/presets'
+import { isNote, type NoteKey } from '../src/music/board'
+import { barCenter, laneGuides } from '../src/stage/lanes'
 import { expect, it } from 'vitest'
 import { arrange } from '../src/music/arrange'
 import { defaults } from '../src/music/bindings'
@@ -74,4 +77,20 @@ it('groups staggered rows by their configured lane while keeping separate physic
   const lanes = groupLanes(chords)
   expect([...lanes.keys()]).toEqual([3.5])
   expect(lanes.get(3.5)?.map(beat => beat.notes[0]?.key.x)).toEqual([4.25, 3.75])
+})
+
+it('directs staggered bars to their own key without crossing an adjacent column', () => {
+  for (const { keys } of presets) {
+    const aligned = laneGuides(keys)
+    const notes = keys.filter(isNote)
+    const center = (key: NoteKey) => barCenter(key, aligned.get(key.lane ?? key.x)!)
+    for (const key of notes) {
+      expect(Math.abs(center(key) - key.x - .5)).toBeLessThanOrEqual(.25)
+      if (key.lane === undefined) expect(center(key)).toBe(key.x + .5)
+      for (const other of notes) {
+        if ((other.lane ?? other.x) <= (key.lane ?? key.x)) continue
+        expect(center(other) - center(key)).toBeGreaterThanOrEqual(.625)
+      }
+    }
+  }
 })

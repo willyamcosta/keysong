@@ -1,10 +1,46 @@
-import { barGap, barHeight, fallSeconds, minimumFallRate } from '../../config/practice.json'
+import { barGap, barGutter, staggeredBarWidth, barHeight, fallSeconds, minimumFallRate } from '../../config/practice.json'
 import type { Chord, Target } from '../music/arrange'
-import { isNote, type BoundKey } from '../music/board'
+import { boardSize, isNote, type BoundKey } from '../music/board'
 import { lowerBound, type Session } from '../music/session'
 import { positionAt } from './position'
 
 export type Beat = { time: number, notes: Target[] }
+
+function keyCenter(key: BoundKey) {
+  return key.x + (key.w ?? 1) / 2
+}
+
+function middleOffset(notes: BoundKey[], start: number, end: number) {
+  const group = notes.filter(key => laneX(key) >= start && laneX(key) <= end)
+  const offsets = group.map(key => keyCenter(key) - laneX(key))
+  return (Math.min(...offsets) + Math.max(...offsets)) / 2
+}
+
+export function laneGuides(keys: BoundKey[], columns = laneColumns(keys)) {
+  const notes = keys.filter(isNote)
+  const guides = new Map<number, number>()
+  const { width } = boardSize(keys)
+  for (let i = 0; i < columns.length;) {
+    const start = columns[i]!.x
+    const previous = columns[i - 1]?.x
+    let end = start
+    i++
+    while (columns[i]?.x === end + 1) { i++; end++ }
+    const midpoint = middleOffset(notes, start, end)
+    const min = previous === undefined ? .5 - start : 1 - (start - previous) / 2
+    const next = columns[i]?.x
+    const max = next === undefined ? width - end - .5 : (next - end) / 2
+    const shift = Math.max(min, Math.min(midpoint, max))
+    for (let x = start; x <= end; x++) guides.set(x, x + shift)
+  }
+  return guides
+}
+
+export function barCenter(key: BoundKey, guide: number) {
+  // Leave a gap even where bottom-row and top-row keys nearly share a center.
+  const limit = (1 - staggeredBarWidth - barGutter) / 2
+  return Math.min(guide + limit, Math.max(guide - limit, keyCenter(key)))
+}
 
 function laneX(key: BoundKey) {
   return key.lane ?? key.x
