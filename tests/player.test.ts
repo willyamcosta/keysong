@@ -15,7 +15,7 @@ vi.mock('../src/audio', () => ({
 }))
 
 const song: Song = {
-  title: 'Example', composer: '', bpm: 120, duration: 3,
+  id: 'example', title: 'Example', composer: '', bpm: 120, duration: 3,
   parts: [
     { name: 'piano', program: 0, role: 'split', drums: false },
     { name: 'beat', program: 0, role: 'app', drums: true }

@@ -21,25 +21,29 @@ export async function findSongs(query: string, signal: AbortSignal): Promise<Ent
   const response = await request(url.href, signal)
   const { result } = await response.json() as { result: { results: Result[] } }
   return result.results.filter(hit => hit.downloadUrl.startsWith('/uploads/')).map(hit => ({
-    title: hit.name.replace(/\.midi?$/i, ''), composer: 'BitMidi', file: searchOrigin + hit.downloadUrl
+    title: hit.name.replace(/\.midi?$/i, ''), composer: 'From BitMidi', file: searchOrigin + hit.downloadUrl
   }))
 }
 
 export async function openSong(entry: Entry, signal: AbortSignal) {
   const data = entry.data ?? await (await request(entry.file, signal)).arrayBuffer()
   signal.throwIfAborted()
-  return parseSong(data, entry.title, entry.composer)
+  const song = parseSong(data, entry.title, entry.composer, entry.file)
+  if (!entry.data && entry.file.startsWith(searchOrigin + '/uploads/')) {
+    await set(entry.file, { ...entry, data }, store)
+  }
+  return song
 }
 
 export async function importSong(file: File, signal: AbortSignal) {
   const data = await file.arrayBuffer()
   const title = file.name.replace(/\.midi?$/i, '')
   const composer = 'My library'
-  const song = parseSong(data, title, composer)
   signal.throwIfAborted()
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
   const id = Array.from(hash).join('-')
   signal.throwIfAborted()
+  const song = parseSong(data, title, composer, id)
   await set(id, { data, file: id, title, composer }, store)
   return song
 }

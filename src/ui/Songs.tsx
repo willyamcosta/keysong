@@ -28,7 +28,7 @@ function SongList({ entries, current, choose, remove }: ListProps) {
   return entries.map(entry => <div className="song row" key={entry.file}>
     <button className="choice row" onClick={() => choose(entry)}>
       <FileMusic/><div><strong>{entry.title}</strong>{entry.composer !== 'My library' && <small>{entry.composer}</small>}</div>
-      {current === entry.title ? <Check/> : <ChevronRight/>}
+      {current === entry.file ? <Check/> : <ChevronRight/>}
     </button>
     {remove && iconButton(`Remove ${entry.title}`, () => remove(entry), <Trash2/>)}
   </div>)
@@ -65,7 +65,7 @@ function useRequest() {
     setPending(label)
     try { await action(controller.signal) }
     catch (e) {
-      if (!controller.signal.aborted) setError(e instanceof TypeError ? 'Connection failed. Try again or open a MIDI file.' : String(e))
+      if (!controller.signal.aborted) setError(e instanceof TypeError ? 'Connection failed. Try again or open a MIDI file.' : e instanceof Error ? e.message : 'Couldn’t open this song.')
     } finally { if (!controller.signal.aborted) setPending('') }
   }
   return { run, error, pending, cancel }
@@ -93,7 +93,7 @@ export function Songs(props: LibraryProps) {
   const { songs, remove, error } = useLibrary()
   const { run, pending, error: issue, choose, pick, cancel } = useSongPicker(props)
   const [results, setResults] = useState<Entry[]>()
-  const current = props.player.song.title
+  const current = props.player.song.id
   function search(query: string) {
     void run('Searching BitMidi…', async signal => {
       const entries = await findSongs(query, signal)
@@ -108,7 +108,8 @@ export function Songs(props: LibraryProps) {
     {pending && <p role="status">{pending}</p>}
     {(issue || error) && <p className="error" role="alert">{issue || error}</p>}
     {results ? <>
-      <h3>BitMidi</h3>{!results.length && <p>No matches. Try another title or composer.</p>}
+      <h3>BitMidi</h3>{!!results.length && <p>Opening a song saves a copy in your library on this device.</p>}
+      {!results.length && <p>No matches. Try another title or composer.</p>}
       <SongList {...{ current, choose }} entries={results}/>
     </> : <>
       {!!songs.length && <><h3>My library</h3><SongList {...{ current, choose, remove }} entries={songs}/></>}

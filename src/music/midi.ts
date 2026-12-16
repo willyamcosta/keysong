@@ -6,6 +6,7 @@ export type Role = Hand | 'split' | 'app' | 'mute'
 export type Part = { name: string, program: number, drums: boolean, role: Role }
 export type Tone = { time: number, duration: number, pitch: number, velocity: number, track: number }
 export type Song = {
+  id: string
   title: string
   composer: string
   bpm: number
@@ -42,7 +43,7 @@ function readTracks(data: ArrayBuffer) {
   }
 }
 
-export function parseSong(data: ArrayBuffer, title: string, composer: string): Song {
+export function parseSong(data: ArrayBuffer, title: string, composer: string, id = title): Song {
   const { tracks, bpm } = readTracks(data)
   const notes = tracks.flatMap((part, track) => part.notes.map(note => ({
     time: note.time, duration: note.duration, pitch: note.midi, velocity: note.velocity, track
@@ -51,5 +52,5 @@ export function parseSong(data: ArrayBuffer, title: string, composer: string): S
   for (const note of notes) note.time -= start
   const duration = notes.reduce((end, note) => Math.max(end, note.time + note.duration), 0)
   if (!Number.isFinite(duration) || !duration) throw new Error('This MIDI has no playable duration.')
-  return { title, composer, bpm, parts: assignParts(tracks), notes, duration }
+  return { id, title, composer, bpm, parts: assignParts(tracks), notes, duration }
 }
