@@ -30,6 +30,7 @@ export class Player {
   held = new Map<string, Held>()
   session!: Session
   assisted = 0
+  missingPart = false
 
   constructor(song: Song) {
     this.song = song
@@ -62,6 +63,7 @@ export class Player {
     Object.assign(this, changes)
     const { chords, assisted } = arrange(this.song.notes, this.roles, this.hands, this.keys)
     this.assisted = assisted
+    this.missingPart = this.hands !== 'listen' && !chords.some(chord => chord.targets.length)
     this.loadSounds()
     this.session = new Session(chords, this.song.duration, this.mode, (tone, delay, duration) => {
       this.audio.start(tone.pitch, this.instruments[tone.track], tone.velocity, delay, duration)

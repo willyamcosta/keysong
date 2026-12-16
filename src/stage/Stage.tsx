@@ -1,4 +1,5 @@
 import { height, width, pitchName } from '../music/board'
+import type { Open } from '../ui/Controls'
 import type { Player } from '../music/player'
 import { Keyboard } from './Keyboard'
 import { Falling } from './Falling'
@@ -8,14 +9,18 @@ import './stage.css'
 
 export type View = 'falling' | 'staff' | 'keyboard'
 
-function cue(player: Player) {
+function cue(player: Player, open: Open) {
   const { mode, session } = player
   if (mode === 'free') {
     const pitches = Array.from(player.held.values(), h => pitchName(h.key.pitch))
     return pitches.join('  ·  ') || 'Play any key'
   }
   if (session.finished) return 'Song complete'
-  if (!session.chords.length) return 'All tracks muted'
+  if (!session.chords.length || player.missingPart) {
+    const part = player.hands === 'both' ? 'your hands' : 'the ' + player.hands + ' hand'
+    return <>{!session.chords.length ? 'All tracks muted' : 'No notes for ' + part}
+      <button onClick={() => open('tracks')}>Assign tracks</button></>
+  }
   if (mode === 'tap') return 'Tap any note key to advance'
   if (mode === 'timed') {
     if (!session.running) return 'Press play or a note key for a count-in'
@@ -24,10 +29,12 @@ function cue(player: Player) {
   }
   if (!session.next?.targets.length) return session.running ? 'Listening' : 'Press play to listen'
   return <>{session.running ? 'Play' : 'Start with'} {session.remaining.map(t =>
-    <kbd key={t.key.slot} className={t.key.hand}>{t.key.label}</kbd>)}</>
+    <kbd key={t.key.slot} className={t.key.hand}>{t.key.label}</kbd>)}
+    {session.remaining.length === 1 && <small>{session.remaining[0]!.key.hand} {session.remaining[0]!.key.finger}</small>}
+  </>
 }
 
-export function Stage({ player, view }: { player: Player, view: View }) {
+export function Stage({ player, view, open }: { player: Player, view: View, open: Open }) {
   const { session, status } = player
   const display = player.mode === 'free' ? 'keyboard' : view
   const style = { '--rows': height, '--cols': width } as CSSProperties
@@ -38,7 +45,8 @@ export function Stage({ player, view }: { player: Player, view: View }) {
       <Keyboard player={player} />
     </div>
     <div className="prompt" role="status">
-      {status.state === 'ready' ? cue(player) : status.message}
+      {status.state === 'error' ? status.message : cue(player, open)}
+      {['warning', 'loading'].includes(status.state) && <small className="sound-status">{status.message}</small>}
     </div>
   </main>
 }

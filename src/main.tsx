@@ -29,7 +29,7 @@ function App({ player }: { player: Player }) {
   }}>
     <Header {...{ player, open }}/>
     {player.mode !== 'free' && <Timeline player={player}/>}
-    <Stage {...{ player, view }}/>
+    <Stage {...{ player, view, open }}/>
     {player.mode === 'timed' && <Score player={player}/>}
     <Footer {...{ player, open, view, change }}/>
     {panel && <Dialog name={panel} close={close}>{panel === 'songs'

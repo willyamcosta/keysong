@@ -51,3 +51,13 @@ it('starts a real-time count-in by keyboard and does not score the start gesture
   expect(player.session.score.count).toBe(0)
   expect(events.start).not.toHaveBeenCalled()
 })
+
+it('flags a hand with no playable notes so the player can reassign tracks', () => {
+  const player = new Player(song)
+  player.configure({ hands: 'left' })
+  expect(player.missingPart).toBe(true)
+  player.configure({ roles: ['left', 'app'] })
+  expect(player.missingPart).toBe(false)
+  player.configure({ hands: 'listen' })
+  expect(player.missingPart).toBe(false)
+})
