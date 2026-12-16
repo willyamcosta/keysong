@@ -206,8 +206,12 @@ export class Player {
     return [...this.held.values()].some(held => held.rejected || sameFinger(held.key, key))
   }
 
+  get listening() {
+    return this.hands === 'listen' && (this.mode === 'learn' || this.mode === 'timed')
+  }
+
   down(key: BoundKey, source: Input = 'keyboard') {
-    if (!isNote(key)) return
+    if (!isNote(key) || this.listening) return
     const existing = this.held.get(key.code)
     if (existing) { existing.sources.add(source); return }
     const held: Held = { key, sources: new Set([source]), rejected: this.blocked(key) }

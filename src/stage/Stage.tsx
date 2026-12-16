@@ -30,13 +30,14 @@ function cue(player: Player, open: Open) {
       <button onClick={() => open('tracks')}>Assign tracks</button></>
   }
   if (mode === 'tap') return 'Tap any note key to advance'
+  if (player.listening) return session.running ? 'Listening' : 'Press play to listen'
   if (mode === 'timed') return timingCue(player)
   return <LearnCue player={player}/>
 }
 
-function completion({ session, mode }: Player) {
+function completion({ session }: Player) {
   const { hits, count, points } = session.score
-  if (mode !== 'timed' || !count) return 'Song complete'
+  if (!session.scoring || !count) return 'Song complete'
   return `Score ${Math.round(points / count)}% · ${hits} of ${count} hits`
 }
 

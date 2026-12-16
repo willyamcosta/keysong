@@ -46,7 +46,7 @@ function App({ player, initialView }: { player: Player, initialView: View }) {
     {practicing && <PracticeSave {...{ player, view }}/>}
     {player.mode !== 'free' && <Timeline player={player}/>}
     <Stage {...{ player, view, open }}/>
-    {player.mode === 'timed' && <Score player={player}/>}
+    {player.session.scoring && !player.session.finished && <Score player={player}/>}
     <Footer {...{ player, open, view, change }}/>
     {panel && <Dialog name={panel} close={close}>{panel === 'songs'
       ? <Songs {...{ player, close, file }}/> : <Options {...{ player, close }} name={panel}/>}</Dialog>}

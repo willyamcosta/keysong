@@ -352,3 +352,15 @@ it('tracks unsaved keyboard edits until a write succeeds', () => {
   player.setKeyboard(layout)
   expect(player.layoutSaved).toBe(true)
 })
+
+it('plays all parts immediately in Listen without grading incidental keys', () => {
+  const player = new Player(song, 'listen')
+  player.configure({ mode: 'timed' })
+  player.play()
+  expect(events.countIn).not.toHaveBeenCalled()
+  player.session.tick(.1)
+  expect(events.start).toHaveBeenCalledTimes(2)
+  player.down(player.keys.find(k => k.pitch === 60)!)
+  expect(player.session.score.count).toBe(0)
+  expect(player.held.size).toBe(0)
+})

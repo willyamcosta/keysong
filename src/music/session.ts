@@ -53,6 +53,10 @@ export class Session {
     return time >= duration
   }
 
+  get scoring() {
+    return this.mode === 'timed' && this.playable.length > 0
+  }
+
   get next() {
     const { chords, index } = this
     return chords[index]
@@ -79,7 +83,7 @@ export class Session {
   start(countIn = timing.countIn) {
     if (this.mode === 'free' || this.running) return
     if (this.finished) this.seek(0)
-    if (this.mode === 'timed' && this.time === 0) this.time = -countIn * this.speed
+    if (this.scoring && this.time === 0) this.time = -countIn * this.speed
     this.running = true
   }
 
@@ -202,7 +206,7 @@ export class Session {
 
   press(code: string) {
     if (this.finished) return
-    if (this.mode === 'timed' && this.running) return this.scorePress(code)
+    if (this.scoring && this.running) return this.scorePress(code)
     const cue = this.cue
     if (this.mode !== 'learn' || !cue) return
     const target = this.remaining.find(t => t.key.code === code)

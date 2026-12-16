@@ -42,3 +42,18 @@ it('follows the active layer exit and keeps unused split thumbs blank', () => {
   expect(markup).toContain('return to layer 1')
   expect(markup.match(/class="cap blank"/g)).toHaveLength(2)
 })
+
+it('offers playback instructions in Listen even when real time is selected', () => {
+  const chord = { time: 0, targets: [], ghosts: [], backing: [] }
+  const session = new Session([chord], 5, 'timed', () => {})
+  const player = {
+    keys: defaults, mode: 'timed', listening: true, session, status: { state: 'ready' },
+    held: new Map(), lift: [], holdRemaining: () => 0
+  } as unknown as Player
+  const render = () => renderToStaticMarkup(createElement(Stage, { player, view: 'falling', open: () => {} }))
+  expect(render()).toContain('Press play to listen')
+  session.start()
+  expect(render()).toContain('Listening')
+  session.tick(5)
+  expect(render()).toContain('Song complete')
+})
