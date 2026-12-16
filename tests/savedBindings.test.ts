@@ -88,3 +88,11 @@ it('shows the actual exit thumb when reopening an exported layer', () => {
   expect(suggestedLayer(layout)).toBe(index)
   expect(readBindings(layout, index).exits).toEqual([thumbs[1]])
 })
+
+it('retains the selected exit position without binding it to a musical note', () => {
+  const { keys } = readBindings(generate(), 2)
+  rememberBindings({ layer: 2, keys })
+  const saved = restoreBindings()!.keys
+  expect(saved.filter(k => k.exit).map(k => k.slot)).toEqual([thumbs[0]])
+  expect(saved.filter(k => k.exit).some(isNote)).toBe(false)
+})

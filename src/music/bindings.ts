@@ -5,7 +5,7 @@ import { importLayer } from '../vial/import'
 
 export function readBindings(layout: unknown, layer: number) {
   const imported = importLayer(layout, layer, geometry.slots, geometry.thumbs)
-  const keys = bindKeys(imported.keys)
+  const keys = bindKeys(imported.keys, imported.exits)
   const codes = new Set<string>()
   for (const key of keys) {
     if (key.thumb) continue

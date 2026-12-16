@@ -46,6 +46,9 @@ function activate(e: React.KeyboardEvent, player: Player, key: BoundKey) {
 
 const Cap = memo(function Cap({ note, player, state, pressed, remaining }: CapProps) {
   const style = { ...position(note), '--remaining': remaining } as CSSProperties
+  if (note.exit) return <div className="cap blank exit" style={style} title="Press this thumb on your keyboard to return to layer 0">
+    <span><strong>Exit</strong></span>
+  </div>
   if (!isNote(note)) return <div className="cap blank" style={style} aria-hidden><span/></div>
   const title = `${note.label} · ${pitchName(note.pitch)} · ${note.hand} ${note.finger}`
   return <button className={`cap ${note.hand} ${state} ${pressed ? 'pressed' : ''}`} data-code={note.code}

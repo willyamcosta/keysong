@@ -19,14 +19,16 @@ export function rememberBindings(choice?: LayerChoice) {
   try {
     if (choice) {
       const keys = choice.keys.filter(k => !k.thumb).map(({ slot, code, label }) => ({ slot, code, label }))
-      localStorage.setItem(key, JSON.stringify({ layer: choice.layer, keys }))
+      const exits = choice.keys.filter(k => k.exit).map(k => k.slot)
+      localStorage.setItem(key, JSON.stringify({ layer: choice.layer, keys, exits }))
     } else localStorage.removeItem(key)
     return true
   } catch { return false }
 }
 
-function decode(keys: unknown) {
+function decode(keys: unknown, exits: unknown = []) {
   if (!Array.isArray(keys) || keys.length !== playable.length) return
+  if (!Array.isArray(exits) || exits.some(slot => !geometry.thumbs.includes(slot))) return
   const bindings = new Map<number, Binding>()
   const used = new Set<string>()
   for (const [i, item] of keys.entries()) {
@@ -37,7 +39,7 @@ function decode(keys: unknown) {
     used.add(code)
     if (code) bindings.set(slot, { code, label })
   }
-  const result = bindKeys(bindings)
+  const result = bindKeys(bindings, exits)
   return result.some(isNote) ? result : undefined
 }
 
@@ -45,10 +47,10 @@ export function restoreBindings(): LayerChoice | undefined {
   try {
     const saved = localStorage.getItem(key)
     if (!saved) return
-    const parsed = JSON.parse(saved) as Partial<LayerChoice>
+    const parsed = JSON.parse(saved) as { layer?: number, keys?: unknown, exits?: unknown }
     const layer = parsed?.layer
     if (layer === undefined || !Number.isSafeInteger(layer) || layer < 0) return
-    const keys = decode(parsed.keys)
+    const keys = decode(parsed.keys, parsed.exits)
     if (keys) return { layer, keys }
   } catch { return undefined }
   return undefined

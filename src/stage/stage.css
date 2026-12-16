@@ -79,6 +79,7 @@
   box-shadow: inset 0 .018em #fff2, inset 0 -.06em #17181a;
 }
 .cap.blank span::before { border-color: #ffffff0a; background: none; }
+.cap.exit strong { color: var(--cream); font-size: max(9px,.2em); }
 .cap.target span {
   background: var(--hand);
   color: #16171a;

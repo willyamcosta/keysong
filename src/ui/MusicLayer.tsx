@@ -28,8 +28,9 @@ function entryChoices(layout: Layout, destination: number) {
     for (const slot of slots) {
       if (layer[slot] !== 'KC_NO') continue
       const source = layout.layers[sourceLayer]![slot]!
-      const label = bindingFor(tapCode(source))?.label ?? source
-      choices.push({ i, slot, label: `Layer ${i} · slot ${slot} (${label})` })
+      const key = bindingFor(tapCode(source))?.label
+      const position = key ? `${key} (slot ${slot})` : `slot ${slot}`
+      choices.push({ i, slot, position })
     }
   }
   return choices
@@ -45,7 +46,8 @@ function Export({ layout, extension, target, choice, ...panel }: FileProps & { t
       sourceLayer, musicLayer: target, entrySlot: choice.slot, exitSlot, entryLayer: choice.i, overrides: {}
     })
     return <LayerPreview {...panel} layout={generated} layer={target}>
-      <p>Enter with {choice.label}. Exit with the marked thumb. Other thumbs stay blank.</p>
+      <p>Switch to layer {choice.i} as usual, then press {choice.position}.
+        Press the thumb marked Exit to return to layer 0. Other thumbs stay blank.</p>
       <button className="pill row download" onClick={() => download(generated, extension)}>
         <Download/>Download a new layout
       </button>
@@ -84,7 +86,7 @@ export function MusicLayer(props: CreateProps) {
       </select></label>}
     {target && <label>Entry key <select value={entry} onChange={e => setEntry(e.target.value)}>
       <option value="">{choices.length ? 'Choose a free slot…' : 'No free slots'}</option>
-      {choices.map(({ label }, i) => <option value={i} key={i}>{label}</option>)}
+      {choices.map(({ i, position }, index) => <option value={index} key={index}>Layer {i} · {position}</option>)}
     </select></label>}
     {choice && <Export {...props} choice={choice} target={Number(target)}/>}
   </details>

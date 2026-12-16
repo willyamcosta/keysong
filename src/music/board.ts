@@ -13,7 +13,7 @@ export type Key = {
   pitch: number | null
   thumb: boolean
 }
-export type BoundKey = Key & Binding
+export type BoundKey = Key & Binding & { exit?: boolean }
 export type NoteKey = BoundKey & { pitch: number }
 
 export function buildBoard(fingers: Record<string, string> = overrides, tuning = rules, layout = geometry): Key[] {
@@ -36,9 +36,10 @@ export const { slots } = geometry
 export const width = 1 + Math.max(...board.map(key => key.x))
 export const height = 1 + Math.max(...board.map(key => key.y))
 
-export function bindKeys(bindings: Map<number, Binding>): BoundKey[] {
+export function bindKeys(bindings: Map<number, Binding>, exits: number[] = []): BoundKey[] {
   return board.map(key => ({
-    ...key, code: '', label: key.thumb ? '' : '–', ...bindings.get(key.slot)
+    ...key, code: '', label: key.thumb ? '' : '–', ...bindings.get(key.slot),
+    exit: key.thumb && exits.includes(key.slot)
   }))
 }
 
