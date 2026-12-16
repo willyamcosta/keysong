@@ -190,7 +190,7 @@ export function Songs(props: LibraryProps) {
   const clear = () => { cancel(); setResults(undefined) }
   const change = (tab: Shelf) => { clear(); setShelf(tab) }
   return <>
-    <SearchBox key={shelf} onSearch={search} clear={clear}/>
+    <SearchBox key={'search-' + shelf} onSearch={search} clear={clear}/>
     <Shelves {...{ catalog, shelf, change }}/>
     {pending && <p role="status">{pending}</p>}
     {error && <p className="error" role="alert">{error}</p>}
