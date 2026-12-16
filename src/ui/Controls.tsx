@@ -41,6 +41,13 @@ export function Volume({ player }: { player: Player }) {
   </div>
 }
 
+function KeyboardSettings({ player, open }: Controls) {
+  return <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
+    title="Keyboard settings · active mapping in keysong">
+    <Keyboard/>{player.layer === null ? 'QWERTY' : 'Layer ' + player.layer}
+  </button>
+}
+
 export function Header({ player, open }: Controls) {
   const { song, voice } = player
   const sound = voice === 'midi' ? 'Track sounds' : choices.find(c => c.value === voice)?.label
@@ -57,10 +64,7 @@ export function Header({ player, open }: Controls) {
         <Piano/><span>{sound}</span><ChevronDown className="chevron"/>
       </button>
       <Volume player={player}/>
-      <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
-        title="Keyboard settings · active mapping in keysong">
-        <Keyboard/>{player.layer === null ? 'QWERTY' : 'Layer ' + player.layer}
-      </button>
+      <KeyboardSettings {...{ player, open }}/>
     </div>
   </header>
 }

@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { restoreSong, restorePart, rememberSong } from './music/library'
 import { Player } from './music/player'
+import { restoreBindings } from './music/savedBindings'
 import '@fontsource-variable/dm-sans'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
@@ -44,4 +45,9 @@ function App({ player }: { player: Player }) {
 }
 
 const root = createRoot(document.getElementById('root')!)
-restoreSong().then(song => root.render(<App player={new Player(song, restorePart())}/>))
+restoreSong().then(song => {
+  const player = new Player(song, restorePart())
+  const mapping = restoreBindings()
+  if (mapping) player.configure(mapping, true)
+  root.render(<App player={player}/>)
+})
