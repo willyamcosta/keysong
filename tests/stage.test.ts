@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import { defaults } from '../src/music/bindings'
+import { defaults } from './split'
 import { isNote, type BoundKey } from '../src/music/board'
 import { arrange } from '../src/music/arrange'
 import { initialPreset } from '../src/music/presets'

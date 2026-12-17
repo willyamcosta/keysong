@@ -1,6 +1,4 @@
-import qwerty from '../../config/keys.json'
-import { board, type BoundKey, type Binding } from './board'
-import { geometry } from './geometry'
+import type { BoundKey, Binding } from './board'
 import { importLayer, readLayout, thumbExits } from '../vial/import'
 
 function bind(key: BoundKey, binding: Binding | undefined, destination: number | undefined): BoundKey {
@@ -27,15 +25,3 @@ export function readBindings(layout: unknown, layer: number, current: BoundKey[]
   if (!available.length) throw new Error('No playable keys on this layer. Try a different one.')
   return { keys, warnings: imported.warnings, count: available.length, exits: [...destinations.keys()] }
 }
-
-export function defaultLayer({ slots, rows }: typeof geometry, codes: string[][]) {
-  if (codes.length !== rows.length || rows.some((row, i) => row.length !== codes[i]?.length)) {
-    throw new Error('Default key rows must match the physical note rows.')
-  }
-  const layer = Array<string>(Math.max(...slots) + 1).fill('KC_NO')
-  rows.forEach((row, i) => row.forEach((key, col) => layer[key.slot] = codes[i]![col]!))
-  return layer
-}
-
-const unbound = board.map(key => ({ ...key, code: '', label: '' }))
-export const defaults = readBindings({ layers: [defaultLayer(geometry, qwerty)] }, 0, unbound).keys

@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest'
-import { defaults, readBindings } from '../src/music/bindings'
+import { readBindings } from '../src/music/bindings'
+import { defaults } from './split'
 import { isNote } from '../src/music/board'
 
 it('uses standard US keys and leaves every thumb out of music input', () => {

@@ -22,14 +22,29 @@ function board(name: string, keys: BoundKey[], matrixRows: number, matrixCols: n
   return { name, keys, matrix }
 }
 
-export function importMatrix(data: unknown, layout?: string): ImportedBoard {
+type Mapping = { thumbs?: number[], fingers?: Record<string, string> }
+type Positions = ReturnType<typeof readGeometry>['keys']
+
+function configure(keys: Positions, { thumbs, fingers }: Mapping) {
+  const slots = new Set(keys.map(key => key.slot))
+  if (thumbs && (new Set(thumbs).size !== thumbs.length || thumbs.some(slot => !slots.has(slot)))) {
+    throw new Error('Missing or repeated thumb position.')
+  }
+  return keys.map(key => {
+    const finger = fingers?.[key.slot] ?? key.finger
+    const thumb = thumbs?.includes(key.slot) ?? key.thumb
+    return { ...key, finger, thumb }
+  })
+}
+
+export function importMatrix(data: unknown, layout?: string, mapping: Mapping = {}): ImportedBoard {
   const source = fields(data)
   const variant = layout ?? matrixLayouts(data)[0]
   if (!variant) throw new Error('Choose a QMK keyboard definition or VIA matrix with a physical layout.')
   const { keys, matrixRows, matrixCols } = readGeometry(source, variant)
   const title = source.keyboard_name ?? source.name
   const name = typeof title === 'string' && title.trim() ? title.trim() : variant
-  return board(name.slice(0, 64).trim(), matrixKeys(keys), matrixRows, matrixCols)
+  return board(name.slice(0, 64).trim(), matrixKeys(configure(keys, mapping)), matrixRows, matrixCols)
 }
 
 export function gridBoard(rows: number, cols: number, omitted: number[] = []): ImportedBoard {

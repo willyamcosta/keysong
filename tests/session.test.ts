@@ -1,7 +1,7 @@
 import { it, expect, vi } from 'vitest'
 import { Session, type Mode } from '../src/music/session'
 import { arrange } from '../src/music/arrange'
-import { board } from '../src/music/board'
+import { defaults as board } from './split'
 import { countIn } from '../config/practice.json'
 
 const keys = board.map(k => ({ ...k, code: String(k.slot), label: String(k.slot) }))

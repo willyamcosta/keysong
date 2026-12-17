@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { board, slots } from '../src/music/board'
+import { defaults as board, slots } from './split'
 import { generateLayout, type LayerOptions } from '../src/vial/generate.ts'
 import { importLayer, readLayout } from '../src/vial/import.ts'
 import { entryChoices, layerChoices } from '../src/vial/layerChoices'
@@ -111,7 +111,7 @@ it('writes a new file with overrides and refuses to clobber any existing file', 
   const original = JSON.stringify(example())
   writeFileSync(source, original)
   const run = (file: string) => spawnSync(process.execPath, [
-    '--experimental-strip-types', 'scripts/vial.ts', source, file, '1', '4', '3', '2=KC_9',
+    '--experimental-strip-types', 'scripts/vial.ts', source, file, '1', '4', '3', '--preset=ferris', '2=KC_9',
   ], { encoding: 'utf8' })
   expect(run(source).stderr).toContain('EEXIST')
   expect(readFileSync(source, 'utf8')).toBe(original)
@@ -130,7 +130,7 @@ it('supports custom typing layers when supplying keycode overrides on the comman
   layout.layers[1]![0] = 'MT(MOD_LALT,KC_QUOT)'
   writeFileSync(source, JSON.stringify(layout))
   const run = spawnSync(process.execPath, [
-    '--experimental-strip-types', 'scripts/vial.ts', source, output, '2', '4', '3', '--from=1', '2=KC_9'
+    '--experimental-strip-types', 'scripts/vial.ts', source, output, '2', '4', '3', '--preset=ferris', '--from=1', '2=KC_9'
   ], { encoding: 'utf8' })
   expect(run.status, run.stderr).toBe(0)
   const layer = JSON.parse(readFileSync(output, 'utf8')).layers[3]

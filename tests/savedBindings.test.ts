@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { presetFor } from '../src/music/presets'
 import { moveNote } from '../src/music/remap'
-import { board, isNote } from '../src/music/board'
-import { defaults, readBindings } from '../src/music/bindings'
+import { isNote } from '../src/music/board'
+import { readBindings } from '../src/music/bindings'
+import { defaults } from './split'
 import { copyLayout, exportLayoutFile, importLayoutFile, rememberBindings, restoreBindings, savedLayouts, restoreHistory, suggestedLayer } from '../src/music/savedBindings'
 import { generateLayout } from '../src/vial/generate'
 import { readLayout } from '../src/vial/layout'
 
-const slots = board.map(k => k.slot)
-const thumbs = board.filter(k => k.thumb).map(k => k.slot)
-const notes = board.filter(k => !k.thumb).map(k => k.slot)
+const slots = defaults.map(k => k.slot)
+const thumbs = defaults.filter(k => k.thumb).map(k => k.slot)
+const notes = defaults.filter(k => !k.thumb).map(k => k.slot)
 const store = new Map<string, string>()
 
 function generate() {

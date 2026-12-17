@@ -105,7 +105,7 @@ it('round-trips sanitized board data and rejects inconsistent saved shapes', () 
 
 it('recovers the playable keys and thumb slots from the bundled public QMK definition', async () => {
   const { default: geometry } = await import('../config/keyboard.json')
-  const { defaults } = await import('../src/music/bindings')
+  const { defaults } = await import('./split')
   const imported = importMatrix(geometry)
   const picked = (keys: typeof defaults) => keys.filter(isNote).map(({ slot, code, finger, hand, pitch }) =>
     ({ slot, code, finger, hand, pitch })).sort((a, b) => a.slot - b.slot)
@@ -134,4 +134,14 @@ it('refuses two matrix slots drawn on the exact same key', () => {
   const saved = gridBoard(1, 2)
   saved.keys[1]!.x = 0
   expect(() => validateBoard(saved)).toThrow(/position/)
+})
+
+it('uses each catalog definition’s explicit thumb slots and finger overrides in isolation', () => {
+  const first = importMatrix(pad, 'Square', { thumbs: [4], fingers: { '0': 'ring' } })
+  const second = importMatrix(pad, 'Wide', { thumbs: [], fingers: {} })
+  expect(first.matrix.thumbs).toEqual([4])
+  expect(first.keys[0]!.finger).toBe('ring')
+  expect(second.keys[0]!.finger).toBe('pinky')
+  expect(second.matrix.slots).toEqual([6, 0])
+  expect(() => importMatrix(pad, 'Wide', { thumbs: [4] })).toThrow(/thumb/i)
 })

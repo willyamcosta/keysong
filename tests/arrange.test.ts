@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { arrange } from '../src/music/arrange'
-import { board, buildBoard } from '../src/music/board'
+import { defaults as board } from './split'
 
 const keys = board.map(k => ({ ...k, label: String(k.slot), code: String(k.slot) }))
 const note = (pitch: number, time = 0, track = 0) => ({ pitch, time, track, velocity: .7, duration: 1 })
@@ -20,7 +20,7 @@ it('avoids finger collisions by using a spare octave or accompaniment', () => {
 })
 
 it('respects finger overrides even for a held note crossing the next beat', () => {
-  const changed = buildBoard({ 11: 'pinky' }).map(k => ({ ...keys.find(b => b.slot === k.slot)!, ...k }))
+  const changed = keys.map(k => k.slot === 11 ? { ...k, finger: 'pinky' } : k)
   const { chords } = arrange([note(45), note(48, .2)], ['left'], 'left', changed)
   expect(chords[0]!.targets[0]!.duration).toBe(.2)
 })

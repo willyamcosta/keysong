@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest'
-import { board, boardSize, buildBoard, pitchName } from '../src/music/board'
+import { defaults as board } from './split'
+import geometry from '../config/keyboard.json'
+import { importMatrix } from '../src/music/matrixImport'
+import { boardSize, pitchName } from '../src/music/board'
 
 it('follows QMK coordinates and keeps matrix holes out of the keyboard', () => {
   expect(board).toHaveLength(34)
@@ -16,7 +19,8 @@ it('keeps the instrument chromatic and middle C at N', () => {
 it('shares a finger across inner columns and allows a per-slot exception', () => {
   const index = board.filter(k => k.hand === 'right' && k.finger === 'index')
   expect(index.map(k => k.slot)).toEqual([20, 21, 25, 26, 30, 31])
-  expect(buildBoard({ 20: 'middle' }).find(k => k.slot === 20)?.finger).toBe('middle')
+  const custom = importMatrix(geometry, undefined, { fingers: { 20: 'middle' } })
+  expect(custom.keys.find(k => k.slot === 20)?.finger).toBe('middle')
 })
 
 it('includes the full footprint of wide and tall switches', () => {

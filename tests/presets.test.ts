@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { defaults } from '../src/music/bindings'
+import { defaults } from './split'
 import { boardSize, isNote, type BoundKey } from '../src/music/board'
 import { presetFor, presets } from '../src/music/presets'
 
@@ -9,7 +9,7 @@ function overlaps(a: BoundKey, b: BoundKey) {
 }
 
 it('offers Ferris plus distinct notebook, full, TKL, 75% and 60% layouts', () => {
-  expect(presetFor('ferris').keys).toBe(defaults)
+  expect(presetFor('ferris').matrix?.thumbs).toHaveLength(4)
   expect(presets[0]!.id).toBe('notebook')
   expect(presetFor('full').keys).toHaveLength(104)
   expect(presetFor('tkl').keys).toHaveLength(87)

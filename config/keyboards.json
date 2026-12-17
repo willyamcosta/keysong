@@ -2,6 +2,12 @@
   "undoLimit": 12,
   "order": ["notebook", "full", "tkl", "75", "60", "ferris"],
   "matrixBoards": {
-    "ferris": { "name": "Ferris Sweep", "short": "Ferris" }
+    "ferris": {
+      "name": "Ferris Sweep",
+      "short": "Ferris",
+      "definition": "keyboard.json",
+      "layout": "LAYOUT_split_3x5_2",
+      "thumbs": [15, 16, 35, 36]
+    }
   }
 }

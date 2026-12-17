@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { defaults } from '../src/music/bindings'
+import { defaults } from './split'
 import { isNote } from '../src/music/board'
 import { assignNote, bindInput, captureKey, moveNote } from '../src/music/remap'
 

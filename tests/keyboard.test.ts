@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { defaults, readBindings } from '../src/music/bindings'
+import { readBindings } from '../src/music/bindings'
+import { defaults } from './split'
 import { keyboardEvents } from '../src/ui/keyboard'
 
 function input(keys = defaults, blocked = false) {

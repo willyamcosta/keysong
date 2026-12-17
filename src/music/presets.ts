@@ -1,14 +1,14 @@
 import { matrixBoards, order } from '../../config/keyboards.json'
-import { geometry } from './geometry'
+import overrides from '../../config/finger-overrides.json'
+import { importMatrix, type BoardMatrix } from './matrixImport'
 import { layouts, sections } from '../../config/standard-keyboards.json'
 import { columns, labels, locked } from '../../config/standard-keys.json'
-import { defaults } from './bindings'
 import { instrumentByCode } from './matrixKeys'
 import { type BoundKey, type Hand } from './board'
 
 type Standard = keyof typeof layouts
 export type PresetId = keyof typeof matrixBoards | Standard
-export type Preset = { id: PresetId, name: string, short: string, keys: BoundKey[], matrix?: typeof geometry }
+export type Preset = { id: PresetId, name: string, short: string, keys: BoundKey[], matrix?: BoardMatrix }
 
 type Position = { x: number, y: number }
 type Placement = Position & { w: number, h: number, lane: number }
@@ -66,11 +66,17 @@ function standard(id: Standard): Preset {
   return { id, name: layout.name, short: layout.short, keys }
 }
 
+const definitions = import.meta.glob('../../config/keyboard*.json', { eager: true, import: 'default' })
+const fingerRulesByBoard: Record<string, Record<string, string>> = overrides
+
 function loadPreset(id: string): Preset {
   if (Object.hasOwn(layouts, id)) return standard(id as Standard)
   if (!Object.hasOwn(matrixBoards, id)) throw new Error('Unknown keyboard in config: ' + id)
   const board = id as keyof typeof matrixBoards
-  return { id: board, ...matrixBoards[board], keys: defaults, matrix: geometry }
+  const { name, short, definition, layout, thumbs } = matrixBoards[board]
+  const fingers = fingerRulesByBoard[board] ?? {}
+  const { keys, matrix } = importMatrix(definitions['../../config/' + definition], layout, { thumbs, fingers })
+  return { id: board, name, short, keys, matrix }
 }
 
 export const presets = order.map(loadPreset)
