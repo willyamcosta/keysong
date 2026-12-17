@@ -86,3 +86,11 @@ it('resets notes without removing firmware exits or changing the input layer', a
   expect(result.keys.find(k => k.exit)?.exitLayer).toBe(0)
   expect(result.layer).toBe(3)
 })
+
+it('previews refreshed firmware against the destination layer’s edited notes', async () => {
+  const { keysForLayer } = await import('../src/music/layerBank')
+  const edited = editLayer(activateLayer(original, { layer: 3, keys: original.keys }))
+  const active = activateLayer(edited, { layer: 0, keys: original.keys })
+  expect(keysForLayer(active, 3)).toEqual(edited.keys)
+  expect(keysForLayer(active, 2)).toEqual(active.keys)
+})

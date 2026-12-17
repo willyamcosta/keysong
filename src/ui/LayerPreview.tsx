@@ -2,11 +2,16 @@ import { type ReactNode } from 'react'
 import { readBindings } from '../music/bindings'
 import { boardSize, isNote, type BoundKey } from '../music/board'
 import type { BoardMatrix } from '../music/matrixImport'
-import type { LayerChoice } from '../music/savedBindings'
+import type { KeyboardChoice, LayerChoice } from '../music/savedBindings'
+import { keysForLayer } from '../music/layerBank'
 import { readMatrix } from '../vial/layout'
 import './layerPreview.css'
 
-export type LayerControls = { current: BoundKey[], matrix: BoardMatrix, load: (choice: LayerChoice) => void }
+export type LayerControls = {
+  keyboard: KeyboardChoice
+  matrix: BoardMatrix
+  load: (choice: LayerChoice) => void
+}
 type PreviewProps = LayerControls & { layout: unknown, layer: number, children?: ReactNode }
 
 function keyName(key: BoundKey) {
@@ -42,13 +47,14 @@ export function KeyPreview({ keys, current }: { keys: BoundKey[], current: Bound
         {keys.map((item, index) => <MiniKey key={item.slot} item={item} changed={changed[index]!}/>)}
       </svg>
     </div>
-    {count > 0 && <p className="difference">{count} {count === 1 ? 'key differs' : 'keys differ'} from the editor.</p>}
+    {count > 0 && <p className="difference">{count} {count === 1 ? 'key differs' : 'keys differ'} from the saved keys.</p>}
     {keys.filter(k => k.exit).map(k => <p key={k.slot}>Exit at slot {k.slot} returns to layer {k.exitLayer}.</p>)}
   </>
 }
 
-export function LayerPreview({ layout, layer, current, matrix, load, children }: PreviewProps) {
+export function LayerPreview({ layout, layer, keyboard, matrix, load, children }: PreviewProps) {
   try {
+    const current = keysForLayer(keyboard, layer)
     const { keys, warnings, count } = readBindings(readMatrix(layout, matrix), layer, current)
     const playable = keys.some(isNote)
     return <>

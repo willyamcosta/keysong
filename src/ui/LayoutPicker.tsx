@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { boardFor, copyLayout, layoutId, layoutName, type KeyboardChoice, type LayerChoice } from '../music/layoutCodec'
+import { boardFor, layoutId, layoutName, type KeyboardChoice, type LayerChoice } from '../music/layoutCodec'
 import { matrixGrid, matchingBoards } from '../music/matrixSelection'
-import { layersOf } from '../music/layerBank'
+import { activateLayer, layersOf } from '../music/layerBank'
 import { suggestedLayer } from '../music/savedBindings'
 import { nativeGrid, type readLayout } from '../vial/layout'
 import type { KeyboardDraft } from './keyboardDraft'
@@ -35,10 +35,12 @@ function Review({ draft, file, finish, source }: Picker & { source: KeyboardChoi
   function load(layer: LayerChoice) {
     const existing = layersOf(source).some(item => item.layer === layer.layer)
     if (existing && !window.confirm(`Replace layer ${layer.layer} in “${layoutName(source)}” in this browser?`)) return
-    draft.load(source, layer)
+    if (source.preset === 'custom' && !source.profile) {
+      draft.duplicate(uniqueName(draft, layoutName(source)), activateLayer(source, layer))
+    } else draft.load(source, layer)
     finish()
   }
-  return <FileLayers {...{ file, matrix, load }} current={source.keys}/>
+  return <FileLayers {...{ file, matrix, load, keyboard: source }}/>
 }
 
 function GridPreview({ columns, ...props }: Picker & { columns: number }) {
@@ -46,7 +48,7 @@ function GridPreview({ columns, ...props }: Picker & { columns: number }) {
     const board = matrixGrid(props.file.data, columns)
     if (!board) return null
     const name = uniqueName(props.draft, board.name)
-    const source = copyLayout({ preset: 'custom', board, keys: board.keys, layer: null }, name)
+    const source: KeyboardChoice = { preset: 'custom', board, keys: board.keys, layer: null }
     return <>
       <p>This creates “{name}” using row order. For the physical shape, import a keyboard definition first.</p>
       <Review {...props} source={source}/>
@@ -76,15 +78,19 @@ function options(boards: KeyboardChoice[]) {
   })
 }
 
+function MatrixSummary({ data, matches }: { data: FirmwareFile['data'], matches: boolean }) {
+  const count = data.layers.length
+  return <p>{count} {count === 1 ? 'layer' : 'layers'} · {data.layers[0]!.length} slots per layer.
+    {matches ? ' Check the wiring before loading.' : ' No saved keyboard or preset matches this matrix.'}</p>
+}
+
 export function LayoutPicker(props: Picker) {
   const { draft, file: { data } } = props
   const boards = matchingBoards(data, [...draft.layouts.values()])
-  const active = boards.find(board => board === draft.choice)
-  const [id, setId] = useState(active ? layoutId(active) : '')
+  const [id, setId] = useState(boards.includes(draft.choice) ? layoutId(draft.choice) : '')
   const source = boards.find(item => layoutId(item) === id)
   return <div className="firmware">
-    <p>{data.layers.length} {data.layers.length === 1 ? 'layer' : 'layers'} · {data.layers[0]!.length} slots per layer.
-      {boards.length ? ' Check the wiring before loading.' : ' No saved keyboard or preset matches this matrix.'}</p>
+    <MatrixSummary data={data} matches={!!boards.length}/>
     <label className="field">Keyboard matrix
       <select value={id} onChange={e => setId(e.target.value)}>
         <option value="">Choose a matrix…</option>

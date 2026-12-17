@@ -59,7 +59,7 @@ it('uses the imported board’s reserved keys and thumb positions when previewin
 
 it('uses physical widths, wiring and the chosen matrix size for the layer preview', () => {
   const markup = renderToStaticMarkup(createElement(LayerPreview, {
-    matrix, current, layout: input, layer: 0, load: () => {}
+    matrix, keyboard: { preset: 'custom', layer: null, keys: current }, layout: input, layer: 0, load: () => {}
   }))
   expect(markup).toContain('2 × 2')
   expect(markup).toContain('viewBox="0 0 112 32"')

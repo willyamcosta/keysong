@@ -45,3 +45,8 @@ export function resetLayer(choice: KeyboardChoice) {
   const keys = choice.keys.map((key, index) => ({ ...key, pitch: defaults[index]!.pitch }))
   return { ...choice, keys }
 }
+
+export function keysForLayer(choice: KeyboardChoice, number: number) {
+  const saved = choice.others?.find(item => item.layer === number)
+  return saved?.keys ?? choice.keys
+}
