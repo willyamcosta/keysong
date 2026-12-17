@@ -32,8 +32,13 @@ function assignParts(tracks: Track[]): Part[] {
   }))
 }
 
+export function checkMidiSize(bytes: number) {
+  const limit = config.maxFileBytes
+  if (bytes > limit) throw new Error(`Choose a smaller MIDI file (up to ${limit / 1024 ** 2} MB).`)
+}
+
 function readTracks(data: ArrayBuffer) {
-  if (data.byteLength > config.maxFileBytes) throw new Error('Choose a smaller MIDI file (up to 5 MB).')
+  checkMidiSize(data.byteLength)
   try {
     const midi = new Midi(data)
     const tracks = midi.tracks.filter(track => track.notes.length)

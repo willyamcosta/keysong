@@ -4,7 +4,7 @@ import {
 } from '../music/catalogState'
 import { songSource } from '../music/sources'
 import { findPage } from '../music/search'
-import { importSong, openSong, removeSong, savedSongs, type Entry } from '../music/library'
+import { importFiles, openSong, removeSong, savedSongs, type Entry } from '../music/library'
 import { openPractice } from '../music/practiceState'
 import type { Song } from '../music/midi'
 import type { Hands } from '../music/arrange'
@@ -70,7 +70,11 @@ function useSongPicker({ player, close, file }: LibraryProps, part: Hands, songs
   }
   function pick(file?: File) {
     if (!file) return
-    void request.run('Adding to library…', async signal => select(await importSong(file, signal), signal))
+    void request.run('Adding to library…', async signal => {
+      const { song, failures } = await importFiles([file], signal)
+      if (!song) throw new Error(failures[0]?.message)
+      select(song, signal)
+    })
   }
   useEffect(() => pick(file), [file])
   return { ...request, choose, pick }
