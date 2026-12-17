@@ -189,7 +189,7 @@
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(116%, 94vw);
+  width: 94vw;
   height: calc(100% - var(--unit) * (var(--rows) + .66));
   color: #dadad9;
   overflow: hidden;
@@ -220,7 +220,7 @@
 }
 .stage.staff-view { container: notation / size; }
 .staff-view .deck {
-  --room: calc((100cqh - 240px) / (var(--rows) + .66));
+  --room: calc(45cqh / (var(--rows) + .66));
   --unit: min(var(--fit-width), 7.65vh, max(26px, var(--room)), 120px);
 }
 @container cap (height < 29px) {

@@ -21,7 +21,11 @@ it('leaves room for flags, sharps and simultaneous backing key labels', () => {
   for (const hand of ['right', 'left'] as const) {
     for (const [i, column] of score.slice(1).entries()) {
       const previous = score[i]!
-      expect(column.x - column[hand]!.before).toBeGreaterThan(previous.x + previous[hand]!.after)
+      const a = previous[hand]!
+      const b = column[hand]!
+      const gap = column.x - previous.x
+      expect(gap + b.offset - a.offset).toBeGreaterThan(a.ink.right * a.scale + b.ink.left * b.scale)
+      if (a.labelRow === b.labelRow) expect(gap).toBeGreaterThan(a.halfLabel + b.halfLabel)
     }
   }
   expect(score.map(c => c.right!.label)).toEqual(['Y', 'H', ','])
@@ -69,7 +73,7 @@ it('preserves the last label edge when the other hand plays between two wide cho
   const score = prepare([[45, 48, 51, 54, 57], [62], [45, 48, 51, 54, 57]], .06)
   const first = score[0]!
   const last = score[2]!
-  expect(last.x - last.left!.before).toBeGreaterThan(first.x + first.left!.after)
+  expect(last.left!.labelRow).not.toBe(first.left!.labelRow)
   expect(score[1]!.x).toBeGreaterThan(first.x)
   expect(score[1]!.x).toBeLessThan(last.x)
 })
@@ -96,4 +100,26 @@ it('shows played and accompanying keys in their own colors within a mixed staff'
   expect(markup).toMatch(/<tspan [^>]*class="right"[^>]*>P<\/tspan>/)
   expect(markup).toMatch(/<tspan [^>]*class="left ghost"[^>]*>X<\/tspan>/)
   expect(markup).toMatch(/<tspan [^>]*class="left ghost"[^>]*>Z<\/tspan>/)
+})
+
+it('keeps fast runs and accidentals legible without stretching the time axis', () => {
+  const score = prepare([[65, 66, 70], [65], [69], [72], [66], [61, 64, 66, 70]], .048)
+  const edges: number[] = []
+  for (const column of score) {
+    expect(column.x).toBeCloseTo(scoreX(column.time))
+    const group = column.right!
+    expect(group.scale).toBeGreaterThanOrEqual(.75)
+    expect(column.x - group.halfLabel).toBeGreaterThan(edges[group.labelRow] ?? -Infinity)
+    edges[group.labelRow] = column.x + group.halfLabel
+  }
+  expect(edges.length).toBeGreaterThan(1)
+})
+
+it('keeps every chord legend full width and centered on its onset', () => {
+  const tones = [61, 64, 66, 70].map(pitch => ({ time: .105, pitch, duration: .1, velocity: .8, track: 0 }))
+  const { chords } = arrange([{ ...tones[0]!, pitch: 66, time: 0 }, ...tones], ['split'], 'listen', defaults)
+  const session = new Session(chords, 3, 'learn', () => {})
+  const markup = renderToStaticMarkup(createElement(Staff, { session, bpm: 120 }))
+  expect(markup).not.toMatch(/word-spacing="-|class="notation-key"[^>]*scale/)
+  expect(markup).toContain('text-anchor="middle"')
 })

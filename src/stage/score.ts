@@ -1,5 +1,5 @@
 import type { Chord, Target } from '../music/arrange'
-import { staffSeconds, staffGap } from '../../config/practice.json'
+import { minimumNoteScale, staffSeconds, staffGap, staffLabelGap } from '../../config/practice.json'
 
 const rate = 1000 / staffSeconds
 export const scoreX = (time: number) => time * rate
@@ -61,27 +61,46 @@ function cluster(heads: Head[], bpm: number) {
   const label = heads.map(head => head.label).join(' ')
   const beats = Math.min(...heads.map(n => n.duration)) * bpm / 60
   const ink = inkBounds(heads, up && beats < .85)
-  const halfLabel = label.length * 6 - (heads.length - 1) * 3
-  const before = Math.max(halfLabel, ink.left)
-  const after = Math.max(halfLabel, ink.right)
-  return { heads, label, beats, up, before, after, ink, halfLabel }
+  const halfLabel = label.length * 6
+  return { heads, label, beats, up, ink, halfLabel, labelRow: 0, scale: 1, compact: false, offset: 0 }
 }
 
 export type Cluster = NonNullable<ReturnType<typeof cluster>>
 type Column = { time: number, x: number } & Record<StaffId, Cluster | undefined>
 
+function placeLabel(group: Cluster, x: number, ends: number[]) {
+  const free = ends.findIndex(end => end + staffLabelGap <= x - group.halfLabel)
+  group.labelRow = free < 0 ? ends.length : free
+  ends[group.labelRow] = x + group.halfLabel
+}
+
+function fitPair(previous: Cluster, current: Cluster, gap: number) {
+  if (gap < previous.ink.right + current.ink.left + staffGap && previous.up && previous.beats < .85) {
+    previous.compact = true
+    previous.ink = inkBounds(previous.heads, false)
+  }
+  const fit = Math.max(minimumNoteScale, gap / (previous.ink.right + current.ink.left + staffGap))
+  previous.scale = Math.min(previous.scale, fit)
+  current.scale = Math.min(current.scale, fit)
+  // Move crowded ink by at most one head radius. Timing, labels and the other stave stay anchored.
+  const need = previous.ink.right * previous.scale + current.ink.left * current.scale + staffGap
+  const excess = Math.max(0, need - gap + previous.offset)
+  if (!excess) return
+  const room = Math.max(0, 7 + previous.offset)
+  const shift = Math.min(room, excess / 2)
+  previous.offset -= shift
+  current.offset = Math.min(7, excess - shift)
+}
+
 function fitStaff(score: Column[], staff: StaffId) {
+  const ends: number[] = []
   let previous: Cluster | undefined
   let lastX = 0
   for (const column of score) {
     const current = column[staff]
     if (!current) continue
-    if (previous) {
-      // Only the two facing edges share this interval. The onset stays fixed in both staves.
-      const fit = Math.min(1, (column.x - lastX) / (previous.after + current.before + staffGap))
-      previous.after *= fit
-      current.before *= fit
-    }
+    placeLabel(current, column.x, ends)
+    if (previous) fitPair(previous, current, column.x - lastX)
     previous = current
     lastX = column.x
   }
