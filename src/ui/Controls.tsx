@@ -47,7 +47,7 @@ function Wordmark() {
     aria-label="Keysong source and licenses" title="Source and licenses">{logo}</a>
 }
 
-export function Header({ player, open, unmapped }: HeaderProps) {
+export function Header({ player, open, unmapped, receipt }: HeaderProps & { receipt: string }) {
   const { song, voice } = player
   const sound = voice === 'midi' ? 'Track sounds' : choices.find(c => c.value === voice)?.label
   return <header>
@@ -56,7 +56,7 @@ export function Header({ player, open, unmapped }: HeaderProps) {
       <button className="pill" onClick={() => open('songs')} aria-label="Songs"><LibraryBig/><span>Songs</span></button>
     </div>
     <button className="title" onClick={() => open('songs')} title={song.title}>
-      <strong>{song.title}</strong><span>{song.composer}</span>
+      <strong>{song.title}</strong><span role="status" className={receipt ? 'receipt' : ''}>{receipt || song.composer}</span>
     </button>
     <div className="row sound">
       <button className="plain" aria-label="Instrument" title={sound} onClick={() => open('sound')}>

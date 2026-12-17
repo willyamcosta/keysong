@@ -13,19 +13,19 @@ import { Header, Footer, Score, Timeline, type Panel } from './ui/Controls'
 import { Dialog, Options } from './ui/Panels'
 import { Songs } from './ui/Songs'
 import { useKeyboard } from './ui/keyboard'
+import { useMidiDrop } from './ui/midiDrop'
 
 function usePanels(player: Player) {
   const [panel, setPanel] = useState<Panel | undefined>(() => player.song.id || wasFreePlay() ? undefined : 'songs')
-  const [file, setFile] = useState<File>()
-  const open = (name: Panel) => { player.pause(); setPanel(name) }
-  const close = () => { setPanel(undefined); setFile(undefined) }
-  function drop(e: React.DragEvent) {
-    e.preventDefault()
-    if (panel && panel !== 'songs') return
-    setFile(e.dataTransfer.files[0])
+  const [files, setFiles] = useState<File[]>()
+  const [receipt, notify] = useState('')
+  const open = (name: Panel) => { player.pause(); notify(''); setPanel(name) }
+  const close = () => { setPanel(undefined); setFiles(undefined) }
+  const drop = useMidiDrop(panel, batch => {
+    setFiles(batch)
     open('songs')
-  }
-  return { panel, file, open, close, drop }
+  })
+  return { panel, files, open, close, drop, receipt, notify }
 }
 
 function PracticeSave({ player, view }: { player: Player, view: View }) {
@@ -37,19 +37,19 @@ function PracticeSave({ player, view }: { player: Player, view: View }) {
 
 function App({ player, initialView }: { player: Player, initialView: View }) {
   const [view, change] = useState(initialView)
-  const { panel, file, open, close, drop } = usePanels(player)
+  const { panel, files, open, close, drop, receipt, notify } = usePanels(player)
   useSyncExternalStore(player.subscribe, player.snapshot)
   const unmapped = useKeyboard(player, !!panel)
   const practicing = !!player.song.id || panel !== 'songs'
-  return <div className="instrument" onDragOver={e => e.preventDefault()} onDrop={drop}>
-    <Header {...{ player, open, unmapped }}/>
+  return <div className="instrument" {...drop}>
+    <Header {...{ player, open, unmapped, receipt }}/>
     {practicing && <PracticeSave {...{ player, view }}/>}
     {player.mode !== 'free' && <Timeline player={player}/>}
     <Stage {...{ player, view, open }}/>
     {player.session.scoring && !player.session.finished && <Score player={player}/>}
     <Footer {...{ player, open, view, change }}/>
     {panel && <Dialog name={panel} close={close}>{panel === 'songs'
-      ? <Songs {...{ player, close, file }}/> : <Options {...{ player, close }} name={panel}/>}</Dialog>}
+      ? <Songs {...{ player, close, files, notify }}/> : <Options {...{ player, close }} name={panel}/>}</Dialog>}
   </div>
 }
 

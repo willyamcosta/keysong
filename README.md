@@ -21,6 +21,8 @@ Pages serves static files. The [deployment workflow](.github/workflows/pages.yml
 
 ## Practice
 
+Drop one or more saved `.mid` or `.midi` files onto the player or the Songs dialog. **Open MIDI** also accepts multiple files. A single file opens for practice. For a batch, **My library** shows how many were added, how many were already saved and which files couldn’t be read. Identical files keep the name from their first import. If dragging from a browser only sends a link, download the file first and drag it from your Downloads folder.
+
 Keysong automatically saves the active song, mode, view, hands, speed, sound, sustain and volume in this browser. Each song keeps its position and track settings. Real time also keeps the score when you reload. Use **Restart** to return to the beginning. The speaker button opens the volume slider and mute control.
 
 - **Learn** waits for the highlighted keys. Chord prompts list the keys from left to right on your board. Press them together. An outline means the key is coming up. A triangle means play now. Blue is left, coral is right. A dot marks a key you are holding. Dashed bars show the other hand.

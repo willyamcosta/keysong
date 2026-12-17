@@ -4,20 +4,25 @@ import {
 } from '../music/catalogState'
 import { songSource } from '../music/sources'
 import { findPage } from '../music/search'
-import { importFiles, openSong, removeSong, savedSongs, type Entry } from '../music/library'
+import { importFiles, openSong, removeSong, savedSongs, type ImportReport, type Entry } from '../music/library'
 import { openPractice } from '../music/practiceState'
 import type { Song } from '../music/midi'
 import type { Hands } from '../music/arrange'
 import type { PanelProps } from './Panels'
 
-export type LibraryProps = PanelProps & { file: File | undefined }
+export type LibraryProps = PanelProps & { files: File[] | undefined, notify: (text: string) => void }
 
 function useLibrary() {
   const [songs, setSongs] = useState<Entry[]>()
   const [error, setError] = useState('')
+  const [version, update] = useState(0)
   useEffect(() => {
-    savedSongs().then(setSongs).catch(() => setError('Couldn’t open browser storage. Check site permissions.'))
-  }, [])
+    let active = true
+    savedSongs().then(list => { if (active) setSongs(list) }).catch(() => {
+      if (active) setError('Couldn’t open browser storage. Check site permissions.')
+    })
+    return () => { active = false }
+  }, [version])
   async function remove(entry: Entry) {
     if (!window.confirm(`Remove “${entry.title}” from the library on this device?`)) return
     try {
@@ -25,7 +30,7 @@ function useLibrary() {
       setSongs(list => list?.filter(song => song.file !== entry.file))
     } catch { setError('Couldn’t remove this song. Please try again.') }
   }
-  return { songs: songs ?? [], ready: !!songs || !!error, error, remove }
+  return { songs: songs ?? [], ready: !!songs || !!error, error, remove, refresh: () => update(value => value + 1) }
 }
 
 function reportError(e: unknown) {
@@ -55,29 +60,60 @@ function useRequest() {
   return { run, error, pending, cancel }
 }
 
-function useSongPicker({ player, close, file }: LibraryProps, part: Hands, songs: Entry[]) {
+function useSongPicker({ player, close, notify }: LibraryProps, part: Hands, songs: Entry[]) {
   const request = useRequest()
   const hand = useRef(part)
   useLayoutEffect(() => { hand.current = part }, [part])
-  function select(song: Song, signal: AbortSignal) {
+  function select(song: Song, signal: AbortSignal, receipt = '') {
     if (signal.aborted) return
     openPractice(player, song, hand.current)
+    notify(receipt)
     close()
   }
   function choose(entry: Entry) {
     const saved = songs.find(song => song.file === entry.file)
     void request.run('Opening song…', async signal => select(await openSong(saved ?? entry, signal), signal))
   }
-  function pick(file?: File) {
-    if (!file) return
-    void request.run('Adding to library…', async signal => {
-      const { song, failures } = await importFiles([file], signal)
-      if (!song) throw new Error(failures[0]?.message)
-      select(song, signal)
+  return { ...request, choose, select }
+}
+
+function useImportQueue(run: ReturnType<typeof useRequest>['run']) {
+  const queue = useRef<File[] | null>(null)
+  function enqueue(files: File[], complete: (result: ImportReport, signal: AbortSignal) => void) {
+    if (queue.current) {
+      queue.current.push(...files)
+      return
+    }
+    const batch = queue.current = [...files]
+    void run('Adding to library…', async signal => {
+      try {
+        const result = await importFiles(batch, signal)
+        if (signal.aborted) return
+        if (batch.length === 1 && !result.song) throw new Error(result.failures[0]?.message)
+        complete(result, signal)
+      } finally { queue.current = null }
     })
   }
-  useEffect(() => pick(file), [file])
-  return { ...request, choose, pick }
+  return { enqueue, busy: () => !!queue.current }
+}
+
+function useImports(files: File[] | undefined, picker: ReturnType<typeof useSongPicker>, showLibrary: () => void) {
+  const [report, setReport] = useState<ImportReport>()
+  const { enqueue, busy } = useImportQueue(picker.run)
+  function pick(batch: File[]) {
+    setReport(undefined)
+    enqueue(batch, (result, signal) => {
+      if (result.song) return picker.select(result.song, signal, result.added ? 'Saved to My library' : 'Already in My library')
+      showLibrary()
+      setReport(result)
+    })
+  }
+  useEffect(() => { if (files) pick(files) }, [files])
+  function clear() {
+    if (!busy()) picker.cancel()
+    setReport(undefined)
+  }
+  return { pick, report, clear }
 }
 
 function useStorageWarning(state: CatalogState) {
@@ -91,18 +127,16 @@ function useSettings(props: LibraryProps) {
   const [state, set] = useState(() => readCatalog(song.id, hands))
   const warning = useStorageWarning(state)
   const setPart = (part: Hands) => set(prev => ({ ...prev, part }))
-  return { state, set, setPart, warning, current: song.id }
-}
-
-export function useCatalog(props: LibraryProps) {
-  const { state, set, setPart, warning, current } = useSettings(props)
-  const { songs, remove, error, ready } = useLibrary()
-  const { run, pending, error: issue, choose, pick, cancel } = useSongPicker(props, state.part, songs)
-  function change(next: Partial<CatalogState>) {
-    cancel()
+  function navigate(next: Partial<CatalogState>) {
     set(prev => ({ ...prev, query: '', result: next.query ? prev.result : null, ...next }))
   }
-  function search(query: string, extras = false, append = false) {
+  return { state, set, navigate, setPart, warning, current: song.id }
+}
+
+function catalogSearch(settings: ReturnType<typeof useSettings>, songs: Entry[],
+  run: ReturnType<typeof useRequest>['run'], change: (next: Partial<CatalogState>) => void) {
+  const { state, set } = settings
+  return (query: string, extras = false, append = false) => {
     const last = append ? state.result ?? undefined : undefined
     if (!last) change({ query })
     void run('Searching music…', async signal => {
@@ -110,7 +144,24 @@ export function useCatalog(props: LibraryProps) {
       if (!signal.aborted) set(prev => ({ ...prev, query, result: mergePage(query, extras, page, last) }))
     })
   }
-  return { ...state, songs, remove, error: issue || error || warning, choose, pick, current, search, pending, change, setPart, ready }
+}
+
+export function useCatalog(props: LibraryProps) {
+  const settings = useSettings(props)
+  const { state, navigate, setPart, warning, current } = settings
+  const { songs, remove, error, ready, refresh } = useLibrary()
+  const picker = useSongPicker(props, state.part, songs)
+  const { run, pending, error: issue, choose } = picker
+  const { report, pick, clear } = useImports(props.files, picker, () => {
+    refresh()
+    navigate({ shelf: 'My library' })
+  })
+  function change(next: Partial<CatalogState>) {
+    clear()
+    navigate(next)
+  }
+  const search = catalogSearch(settings, songs, run, change)
+  return { ...state, songs, remove, error: issue || error || warning, choose, pick, report, current, search, pending, change, setPart, ready }
 }
 
 export type Catalog = ReturnType<typeof useCatalog>

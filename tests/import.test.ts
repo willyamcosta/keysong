@@ -67,3 +67,12 @@ it('stops processing files on cancellation without reporting them as invalid', a
   await expect(importFiles([first, midi('greensleeves')], controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
   expect(await savedSongs()).toEqual([])
 })
+
+it('includes another drop while the browser is reading the first file', async () => {
+  const queue = [midi('lullaby')]
+  const importing = importFiles(queue, signal)
+  queue.push(midi('greensleeves'))
+  const report = await importing
+  expect(report).toEqual({ added: 2, duplicates: 0, failures: [] })
+  expect(await savedSongs()).toHaveLength(2)
+})

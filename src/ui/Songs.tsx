@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { songSource } from '../music/sources'
 import { externalSearch, manualDownload, staticSite } from '../music/staticSite'
 import { maxQueryLength } from '../../config/catalog.json'
-import type { Entry } from '../music/library'
+import type { Entry, ImportReport } from '../music/library'
 import repertoire from '../repertoire.json'
 import { hands, iconButton } from './Controls'
 import type { Hands } from '../music/arrange'
@@ -164,21 +164,36 @@ function SongActions({ part, setPart, pick }: Catalog) {
         {(Object.keys(hands) as Hands[]).map(key => <option key={key} value={key}>{hands[key]}</option>)}
       </select>
     </label>
-    <label className="upload row"><Upload/>Open MIDI<span> or drop a file</span>
-      <input type="file" aria-label="Open MIDI file" accept=".mid,.midi" onChange={e => { pick(e.target.files?.[0]); e.target.value = '' }}/>
+    <label className="upload row"><Upload/>Open MIDI<span> or drop files</span>
+      <input type="file" aria-label="Open MIDI file" accept=".mid,.midi" multiple onChange={e => {
+        if (e.target.files?.length) pick(Array.from(e.target.files))
+        e.target.value = ''
+      }}/>
     </label>
+  </div>
+}
+
+function ImportSummary({ added, duplicates, failures }: ImportReport) {
+  return <div className="import-summary" role="status">
+    <strong>{added} added to My library</strong>
+    {duplicates > 0 && <span> · {duplicates} already saved</span>}
+    {failures.length > 0 && <details open={failures.length === 1}>
+      <summary>{failures.length} couldn’t be added</summary>
+      {failures.map(({ name, message }, index) => <p key={index}><b>{name}</b> — {message}</p>)}
+    </details>}
   </div>
 }
 
 export function Songs(props: LibraryProps) {
   const catalog = useCatalog(props)
-  const { pending, error, result, shelf } = catalog
+  const { pending, error, result, shelf, report } = catalog
   const ref = useCatalogScroll(catalog)
   return <>
     <SearchBox {...catalog}/>
     <Shelves {...catalog}/>
     {pending && <span className="catalog-status" role="status">{pending}</span>}
     {error && <p className="error" role="alert">{error}</p>}
+    {report && <ImportSummary {...report}/>}
     {shelf === 'Discover' && !result && <CollectionPicker {...catalog}/>}
     <div ref={ref} key={result ? 'results' : shelf} className="catalog"><Contents {...catalog}/></div>
     <SongActions {...catalog}/>
