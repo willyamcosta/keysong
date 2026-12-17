@@ -37,7 +37,7 @@ export class Player {
   activeLayout: LayoutId = initialPreset.id
   preset: KeyboardChoice['preset'] = initialPreset.id
   keys = initialPreset.keys
-  layer: number | null = null
+  layer: KeyboardChoice['layer'] = null
   hands: Hands = 'both'
   mode: Mode = 'learn'
   volume = config.volume
@@ -76,8 +76,10 @@ export class Player {
   }
 
   get keyboardName() {
-    const board = this.keyboards.get(this.activeLayout)?.profile?.name ?? (this.preset === 'custom' ? 'Custom' : presetFor(this.preset).short)
-    return this.layer === null ? board : board + ' · L' + this.layer
+    const current = this.keyboards.get(this.activeLayout)
+    const board = current?.profile?.name ?? (this.preset === 'custom' ? 'Custom' : presetFor(this.preset).short)
+    if (current?.title) return board + ' · ' + current.title
+    return typeof this.layer === 'number' ? board + ' · L' + this.layer : board
   }
 
   keyboardFor(id: LayoutId): KeyboardChoice | undefined {

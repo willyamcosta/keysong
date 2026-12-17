@@ -7,11 +7,12 @@ export type UserId = `user:${string}`
 export type LayoutId = PresetId | UserId
 export type Profile = { id: UserId, name: string }
 export type LayerChoice = { layer: number, keys: BoundKey[] }
-export type LayerState = { layer: number | null, keys: BoundKey[], title?: string }
+export type LayerId = number | `local:${string}` | null
+export type LayerState = { layer: LayerId, keys: BoundKey[], title?: string }
 export type KeyboardChoice = LayerState & {
   preset: PresetId | 'custom', board?: ImportedBoard, profile?: Profile, others?: LayerState[]
 }
-type StoredLayer = { layer: number | null, keys: unknown, exits?: unknown, title?: string }
+type StoredLayer = { layer: LayerId, keys: unknown, exits?: unknown, title?: string }
 export type Stored = StoredLayer & {
   preset?: KeyboardChoice['preset'], name?: string | undefined, board?: unknown, others?: StoredLayer[]
 }
@@ -100,7 +101,9 @@ function decodeLayers(original: BoundKey[], saved: Stored) {
   for (const item of [saved, ...saved.others ?? []]) {
     if (!item) return
     const { layer, title } = item
-    if (layer !== null && (!Number.isSafeInteger(layer) || layer < 0)) return
+    if (typeof layer === 'string') {
+      if (!/^local:[a-f0-9-]{36}$/.test(layer) || !title) return
+    } else if (layer !== null && (!Number.isSafeInteger(layer) || layer < 0)) return
     if (title !== undefined && (typeof title !== 'string' || !title.trim() || title.length > 64)) return
     if (layers.some(existing => existing.layer === layer)) return
     const keys = decodeKeys(original, item)

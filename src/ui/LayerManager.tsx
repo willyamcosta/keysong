@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Check, Pencil, Plus, Trash2, Upload } from 'lucide-react'
-import { activateLayer, layersOf, removeLayer, renameLayer } from '../music/layerBank'
+import { activateLayer, layersOf, newLayer, removeLayer, renameLayer } from '../music/layerBank'
 import { layoutName, type LayerState } from '../music/layoutCodec'
 import { isNote } from '../music/board'
 import { iconButton } from './Controls'
@@ -11,6 +11,7 @@ type Action = { layer: LayerState | 'new' }
 type FormProps = Action & Pick<Props, 'draft'> & { close: () => void }
 
 export function layerLabel({ title, layer }: LayerState) {
+  if (typeof layer === 'string') return title!
   const label = layer === null ? 'Default' : 'Layer ' + layer
   return title ? label + ' · ' + title : label
 }
@@ -20,12 +21,8 @@ function LayerForm({ draft, layer, close }: FormProps) {
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!name.trim()) return
-    if (layer === 'new') {
-      const used = layersOf(draft.choice).map(item => item.layer)
-      let number = 1
-      while (used.includes(number)) number++
-      draft.change(activateLayer(draft.choice, { layer: number, keys: draft.choice.keys, title: name.trim() }))
-    } else draft.change(renameLayer(draft.choice, layer.layer, name))
+    if (layer === 'new') draft.change(newLayer(draft.choice, name))
+    else draft.change(renameLayer(draft.choice, layer.layer, name))
     close()
   }
   return <form className="layout-name row" onSubmit={submit}>
@@ -46,7 +43,7 @@ function LayerRow({ draft, item, edit }: { draft: KeyboardDraft, item: LayerStat
     <button className="choice row" aria-pressed={active} onClick={() => {
       if (!active) draft.change(activateLayer(draft.choice, item))
     }}>
-      <div><strong>{label}</strong><small>{item.keys.filter(isNote).length} playable keys</small></div>
+      <div><strong>{label}</strong><small>{typeof item.layer === 'string' && 'Local · '}{item.keys.filter(isNote).length} playable keys</small></div>
       {active && <Check/>}
     </button>
     {iconButton('Rename ' + label, edit, <Pencil/>)}

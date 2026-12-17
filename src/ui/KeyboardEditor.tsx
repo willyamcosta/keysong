@@ -27,8 +27,8 @@ function Toolbar({ remap, draft }: { remap: Remap, draft: Draft }) {
     <div className="row">
       <button className="plain" disabled={!draft.history.length} onClick={() => { draft.undo(); clear('Edit undone.') }}>
         <Undo2/>Undo</button>
-      <button className="plain" onClick={() => { draft.reset(); clear('Preset restored.') }}>
-        <RotateCcw/>Reset</button>
+      <button className="plain" onClick={() => { draft.reset(); clear(draft.choice.layer === null ? 'Layout restored.' : 'Notes restored. Inputs kept.') }}>
+        <RotateCcw/>{draft.choice.layer === null ? 'Reset' : 'Reset notes'}</button>
     </div>
   </div>
 }

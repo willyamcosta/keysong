@@ -3,8 +3,7 @@ import { undoLimit } from '../../config/keyboards.json'
 import { isNote } from '../music/board'
 import type { Player } from '../music/player'
 import { initialPreset, presets } from '../music/presets'
-import { boardFor } from '../music/layoutCodec'
-import { activateLayer } from '../music/layerBank'
+import { activateLayer, resetLayer } from '../music/layerBank'
 import {
   copyLayout, layoutId, rememberBindings, restoreBindings, restoreHistory, savedLayouts,
   type KeyboardChoice, type LayerChoice, type LayoutId
@@ -76,7 +75,7 @@ function editLayout({ choice, history, warn, save }: Layouts) {
   function rename(name: string) {
     if (choice.profile) save({ choice: { ...choice, profile: { ...choice.profile, name } }, history })
   }
-  const reset = () => change({ ...choice, keys: boardFor(choice).keys })
+  const reset = () => change(resetLayer(choice))
   return { change, undo, reset, rename }
 }
 

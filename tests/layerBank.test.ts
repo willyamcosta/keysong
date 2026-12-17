@@ -58,3 +58,31 @@ it('saves a custom matrix and its ordinary exit key without retaining firmware m
   expect(restored.keys[1]).toMatchObject({ exit: true, code: '', exitLayer: 0 })
   expect(layersOf(restored)[0]!.keys).toEqual(board.keys)
 })
+
+it('keeps named practice layers separate from numbered hardware layers through reload and transfer', async () => {
+  const { newLayer } = await import('../src/music/layerBank')
+  const practice = newLayer(editLayer(original), 'Practice')
+  const imported = activateLayer(practice, { layer: 1, keys: original.keys })
+  const restored = importLayoutFile(JSON.parse(exportLayoutFile(imported)))
+  const list = layersOf(restored)
+  expect(list).toHaveLength(3)
+  expect(restored.title).toBeUndefined()
+  const named = list.find(layer => layer.title === 'Practice')!
+  expect(activateLayer(restored, named).keys).toEqual(practice.keys)
+  expect(removeLayer(restored, named.layer!).layer).toBe(1)
+})
+
+it('resets notes without removing firmware exits or changing the input layer', async () => {
+  const { resetLayer } = await import('../src/music/layerBank')
+  const edited = editLayer(original)
+  const [a, q] = ['KeyA', 'KeyQ'].map(code => edited.keys.find(k => k.code === code)!)
+  const keys = edited.keys.map(key => {
+    if (key === a) return { ...key, code: 'KeyX2', label: '2' }
+    if (key === q) return { ...key, code: '', exit: true, exitLayer: 0 }
+    return key
+  })
+  const result = resetLayer(activateLayer(original, { keys, layer: 3 }))
+  expect(result.keys.find(k => k.code === 'KeyX2')!.pitch).toBe(q!.pitch)
+  expect(result.keys.find(k => k.exit)?.exitLayer).toBe(0)
+  expect(result.layer).toBe(3)
+})
