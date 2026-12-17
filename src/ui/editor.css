@@ -189,8 +189,11 @@ dialog.keyboard-picker {
 }
 .import-actions .primary { min-width: min(240px, 100%); }
 @media (max-width: 820px), (max-height: 540px) {
-  .import-actions:not(:empty) { padding: 10px 14px; }
+  .import-actions:not(:empty) { padding-block: 10px; }
   .import-actions .primary { width: 100%; }
+}
+@media (max-width: 820px) {
+  .import-actions:not(:empty) { padding-inline: 14px; }
 }
 @media (max-width: 415px) {
   .import-actions:not(:empty) { padding-inline: 10px; }
