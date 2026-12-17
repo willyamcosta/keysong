@@ -43,11 +43,16 @@ function Stem({ heads, beats, up, center }: Cluster & { center: number }) {
 }
 
 function Group({ cluster, staff }: { cluster: Cluster, staff: StaffId }) {
-  const { heads, beats } = cluster
+  const { heads, beats, before, after, ink, halfLabel } = cluster
+  const glyphs = Math.min(1, before / ink.left, after / ink.right)
+  const labels = Math.min(1, before / halfLabel, after / halfLabel)
   return <g className={noteClass(heads.find(h => !h.ghost) ?? heads[0]!)}>
-    <Stem {...cluster} center={clefs[staff].y}/>
-    {heads.map((head, i) => <HeadMark head={head} open={beats >= 1.75} key={i}/>)}
-    <text className="notation-key" textAnchor="middle" x="7" y={clefs[staff].y + 66}>
+    <g transform={`scale(${glyphs} 1) translate(-7 0)`}>
+      <Stem {...cluster} center={clefs[staff].y}/>
+      {heads.map((head, i) => <HeadMark head={head} open={beats >= 1.75} key={i}/>)}
+    </g>
+    <text className="notation-key" textAnchor="middle" y={clefs[staff].y + 66}
+      transform={`scale(${labels} 1)`} wordSpacing="-6">
       {heads.map((head, i) => <Fragment key={i}>
         {i > 0 && ' '}<tspan fill="currentColor" className={noteClass(head)}>{head.label}</tspan>
       </Fragment>)}
@@ -58,7 +63,7 @@ function Group({ cluster, staff }: { cluster: Cluster, staff: StaffId }) {
 type Score = ReturnType<typeof engrave>
 
 function Symbols({ score, time, span }: { score: Score, time: number, span: number }) {
-  const origin = playhead - scoreX(score, time)
+  const origin = playhead - scoreX(time)
   const first = lowerBound(score, time - staffSeconds * .3)
   const visible = []
   for (let i = first; i < score.length; i++) {
@@ -66,7 +71,7 @@ function Symbols({ score, time, span }: { score: Score, time: number, span: numb
     const x = origin + column.x
     if (x > span + 160) break
     if (x < -100) continue
-    visible.push(<g key={i} transform={`translate(${x - 7} 0)`} opacity={x < playhead - 1 ? .42 : 1}>
+    visible.push(<g key={i} transform={`translate(${x} 0)`} opacity={x < playhead - 1 ? .42 : 1}>
       {staves.map(staff => column[staff] && <Group key={staff} staff={staff} cluster={column[staff]}/>)}
     </g>)
   }

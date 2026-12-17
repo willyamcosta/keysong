@@ -30,13 +30,24 @@ it('leaves room for flags, sharps and simultaneous backing key labels', () => {
 it('keeps a common playhead for both hands without jumping or changing velocity at note boundaries', () => {
   const score = prepare([[62, 48], [61], [66, 48], [], [], [64, 49]], .09)
   for (const { x, time } of score) {
-    expect(scoreX(score, time)).toBeCloseTo(x)
+    expect(scoreX(time)).toBeCloseTo(x)
     const dt = .000001
-    const approaching = (x - scoreX(score, time - dt)) / dt
-    const departing = (scoreX(score, time + dt) - x) / dt
+    const approaching = (x - scoreX(time - dt)) / dt
+    const departing = (scoreX(time + dt) - x) / dt
     expect(departing).toBeGreaterThan(0)
     expect(departing).toBeCloseTo(approaching, 1)
   }
+})
+
+it('uses equal distances for equal time through rests, fast notes and wide chords', () => {
+  const score = prepare([[62], [], [], [], [], [61, 47], [65, 66, 70], [61, 48], [], [], [64]], .05)
+  const step = .01
+  const distance = scoreX(-.1 + step) - scoreX(-.1)
+  for (let frame = 0; frame < 65; frame++) {
+    const time = frame * step
+    expect(scoreX(time + step) - scoreX(time)).toBeCloseTo(distance, 8)
+  }
+  for (const { x, time } of score) expect(x).toBeCloseTo(time * distance / step)
 })
 
 it('stacks seconds on a shared stem and separates nearby accidentals', () => {
@@ -50,7 +61,7 @@ it('stacks seconds on a shared stem and separates nearby accidentals', () => {
 
 it('ignores hidden accompaniment events when spacing the visible part', () => {
   const score = prepare([[60], [45], [63]], .03)
-  expect(scoreX([], 0)).toBe(0)
+  expect(scoreX(0)).toBe(0)
   expect(score.length).toBe(2)
 })
 

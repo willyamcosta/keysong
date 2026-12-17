@@ -1,8 +1,8 @@
 import type { Chord, Target } from '../music/arrange'
 import { staffSeconds, staffGap } from '../../config/practice.json'
-import { positionAt } from './position'
 
 const rate = 1000 / staffSeconds
+export const scoreX = (time: number) => time * rate
 const degree = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
 export const clefs = {
   right: { middle: 41, y: 64, glyph: '\uE050' },
@@ -45,6 +45,14 @@ function stack(heads: Head[], up: boolean) {
   }
 }
 
+function inkBounds(heads: Head[], flagged: boolean) {
+  // Bravura at 48 units has a 14-unit head. Ledger lines extend five units past it.
+  const radius = (head: Head) => Math.abs(head.steps) >= 6 ? 12 : 8
+  const left = Math.max(...heads.map(h => h.accidental ? 7 - h.markX : radius(h) - h.shift))
+  const right = Math.max(...heads.map(h => radius(h) + h.shift), flagged ? 21 : 9)
+  return { left, right }
+}
+
 function cluster(heads: Head[], bpm: number) {
   if (!heads.length) return
   heads.sort((a, b) => a.steps - b.steps)
@@ -52,34 +60,43 @@ function cluster(heads: Head[], bpm: number) {
   stack(heads, up)
   const label = heads.map(head => head.label).join(' ')
   const beats = Math.min(...heads.map(n => n.duration)) * bpm / 60
-  const halfLabel = label.length * 6
-  const before = Math.max(halfLabel, ...heads.map(h => 12 - Math.min(h.shift, h.markX)))
-  const after = Math.max(halfLabel, ...heads.map(h => 12 + h.shift), up && beats < .85 ? 24 : 0)
-  return { heads, label, beats, up, before, after }
+  const ink = inkBounds(heads, up && beats < .85)
+  const halfLabel = label.length * 6 - (heads.length - 1) * 3
+  const before = Math.max(halfLabel, ink.left)
+  const after = Math.max(halfLabel, ink.right)
+  return { heads, label, beats, up, before, after, ink, halfLabel }
 }
 
 export type Cluster = NonNullable<ReturnType<typeof cluster>>
 type Column = { time: number, x: number } & Record<StaffId, Cluster | undefined>
 
+function fitStaff(score: Column[], staff: StaffId) {
+  let previous: Cluster | undefined
+  let lastX = 0
+  for (const column of score) {
+    const current = column[staff]
+    if (!current) continue
+    if (previous) {
+      // Only the two facing edges share this interval. The onset stays fixed in both staves.
+      const fit = Math.min(1, (column.x - lastX) / (previous.after + current.before + staffGap))
+      previous.after *= fit
+      current.before *= fit
+    }
+    previous = current
+    lastX = column.x
+  }
+}
+
 export function engrave(chords: Chord[], bpm: number) {
   const score: Column[] = []
-  const edge = { right: -Infinity, left: -Infinity }
   for (const { time, targets, ghosts } of chords) {
     if (!targets.length && !ghosts.length) continue
     const notes = [...targets, ...ghosts].map(position)
     const left = cluster(notes.filter(n => n.staff === 'left'), bpm)
     const right = cluster(notes.filter(n => n.staff === 'right'), bpm)
-    const last = score.at(-1)
-    let x = last ? last.x + (time - last.time) * rate : time * rate
-    if (left) x = Math.max(x, edge.left + left.before + staffGap)
-    if (right) x = Math.max(x, edge.right + right.before + staffGap)
-    if (left) edge.left = x + left.after
-    if (right) edge.right = x + right.after
-    score.push({ time, x, left, right })
+    score.push({ time, x: scoreX(time), left, right })
   }
+  fitStaff(score, 'left')
+  fitStaff(score, 'right')
   return score
-}
-
-export function scoreX(score: Column[], time: number) {
-  return positionAt(score, time, rate)
 }
