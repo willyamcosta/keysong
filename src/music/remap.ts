@@ -1,12 +1,12 @@
 import { labels, locked } from '../../config/standard-keys.json'
-import { defaults } from './bindings'
-import { isNote, type Binding, type BoundKey } from './board'
+import { matrixPitches } from './matrixKeys'
+import { type Binding, type BoundKey } from './board'
 
 const legends: Record<string, string> = labels
-export const pitches = defaults.filter(isNote).map(k => k.pitch).sort((a, b) => a - b)
+export const pitches = [...matrixPitches].sort((a, b) => a - b)
 
 export function editable(key: BoundKey) {
-  return !key.thumb && !key.locked
+  return !key.thumb && !key.locked && !key.exit
 }
 
 function target(keys: BoundKey[], slot: number) {

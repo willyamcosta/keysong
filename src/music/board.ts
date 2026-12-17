@@ -49,15 +49,8 @@ export function keyCenter(key: Key) {
   return key.x + (key.w ?? 1) / 2
 }
 
-export function bindKeys(bindings: Map<number, Binding>, exits: number[] = []): BoundKey[] {
-  return board.map(key => ({
-    ...key, code: '', label: key.thumb ? '' : '–', ...bindings.get(key.slot),
-    exit: key.thumb && exits.includes(key.slot)
-  }))
-}
-
 export function isNote(key: BoundKey): key is NoteKey {
-  if (!key.code) return false
+  if (!key.code || key.exit || key.thumb || key.locked) return false
   return key.pitch !== null
 }
 

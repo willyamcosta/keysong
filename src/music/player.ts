@@ -1,4 +1,4 @@
-import { initialPreset, presetFor, type PresetId } from './presets'
+import { initialPreset, presetFor } from './presets'
 import { layoutId, type KeyboardChoice, type LayoutId, type UserId } from './layoutCodec'
 import { AudioEngine, type AudioStatus, type Instrument } from '../audio'
 import { arrange, type Hands, type Target } from './arrange'
@@ -35,7 +35,7 @@ export class Player {
   private keyboards = new Map<LayoutId, KeyboardChoice>()
   layoutSaved = true
   activeLayout: LayoutId = initialPreset.id
-  preset: PresetId = initialPreset.id
+  preset: KeyboardChoice['preset'] = initialPreset.id
   keys = initialPreset.keys
   layer: number | null = null
   hands: Hands = 'both'
@@ -76,7 +76,7 @@ export class Player {
   }
 
   get keyboardName() {
-    const board = this.keyboards.get(this.activeLayout)?.profile?.name ?? presetFor(this.preset).short
+    const board = this.keyboards.get(this.activeLayout)?.profile?.name ?? (this.preset === 'custom' ? 'Custom' : presetFor(this.preset).short)
     return this.layer === null ? board : board + ' · L' + this.layer
   }
 

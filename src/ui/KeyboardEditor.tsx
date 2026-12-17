@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Cable, Check, Keyboard, RotateCcw, Undo2 } from 'lucide-react'
+import { ArrowLeftRight, Check, Keyboard, RotateCcw, Undo2, Layers, Upload } from 'lucide-react'
 import { isNote, pitchName, type BoundKey } from '../music/board'
-import { presetFor } from '../music/presets'
+import { boardFor, layoutId } from '../music/layoutCodec'
 import { pitches } from '../music/remap'
 import { EditableBoard } from './EditableBoard'
 import { LayoutManager } from './LayoutManager'
-import { LayoutPicker } from './LayoutPicker'
+import { BoardImport } from './BoardImport'
+import { LayerManager, layerLabel } from './LayerManager'
 import type { PanelProps } from './Panels'
 import { useKeyboardDraft } from './keyboardDraft'
 import { useRemap } from './useRemap'
@@ -54,42 +55,73 @@ function Instructions({ remap }: { remap: Remap }) {
 }
 
 function BoardSummary({ draft }: { draft: Draft }) {
-  const { keys, preset, layer, profile } = draft.choice
-  const { name, matrix } = presetFor(preset)
+  const { keys } = draft.choice
+  const { matrix } = boardFor(draft.choice)
   const count = keys.filter(isNote).length
-  const thumb = keys.find(key => key.exit)
-  const missing = keys.some(key => !key.code && key.pitch !== null)
+  const exit = keys.find(key => key.exit)
+  const missing = keys.some(key => !key.code && !key.exit && key.pitch !== null)
   return <div className="board-summary">
-    <span>{profile && name + ' · '}{layer !== null && 'Layer ' + layer + ' · '}{count} playable keys
-      {thumb && ' · Exit thumb returns to layer ' + thumb.exitLayer}
-      {matrix && !thumb && ' · Thumbs free'}
+    <span>{matrix && `${matrix.matrixRows} × ${matrix.matrixCols} matrix · `}{count} playable keys
+      {exit && ' · Exit to layer ' + exit.exitLayer}
+      {!!matrix?.thumbs.length && !exit && ' · Thumbs free'}
       {missing && ' · Use Rebind keys for positions marked –'}</span>
     {draft.warning ? <span className="warning" role="alert">{draft.warning}</span>
       : <span className="row"><Check/>Auto-saved in this browser</span>}
   </div>
 }
 
-function SavedLayout({ draft, close, firmware }: { draft: Draft, close: () => void, firmware: () => void }) {
-  const { matrix } = presetFor(draft.choice.preset)
-  return <div className="row apply-keyboard">
-    <BoardSummary draft={draft}/>
-    {matrix && <button className="plain" onClick={firmware}><Cable/>VIA / Vial layers</button>}
-    <button className="primary" onClick={close}>Done</button>
-  </div>
+type Page = 'editor' | 'layers' | 'import'
+type Nav = { page: Page, open: (page: Page, file?: File) => void }
+
+function Navigation({ page, open }: Nav) {
+  return <nav className="board-nav row" aria-label="Keyboard tools">
+    <button className="plain" aria-pressed={page === 'editor'} onClick={() => open('editor')}><Keyboard/>Key editor</button>
+    <button className="plain" aria-pressed={page === 'layers'} onClick={() => open('layers')}><Layers/>Manage layers</button>
+    <button className="plain" aria-pressed={page === 'import'} onClick={() => open('import')}><Upload/>Import layout or matrix</button>
+  </nav>
+}
+
+function useEditor(draft: Draft) {
+  const [state, set] = useState<{ page: Page, file?: File, index: number }>({ page: 'editor', index: 0 })
+  const remap = useRemap(draft.choice.keys, keys => draft.change({ ...draft.choice, keys }))
+  function open(page: Page, file?: File) {
+    remap.clear()
+    set(prev => ({ page, index: prev.index + 1, ...(file && { file }) }))
+  }
+  function drop(e: React.DragEvent) {
+    const file = e.dataTransfer.files[0]
+    if (!file || /\.midi?$/i.test(file.name)) return
+    e.preventDefault()
+    e.stopPropagation()
+    open('import', file)
+  }
+  return { ...state, open, drop, remap, finish: () => open('editor') }
+}
+
+function EditorPage({ draft, editor }: { draft: Draft, editor: ReturnType<typeof useEditor> }) {
+  const { index, page, open, file, remap, finish } = editor
+  const upload = (input?: File) => open('import', input)
+  if (page === 'import') return <BoardImport key={index} {...{ draft, file, finish }} pick={upload}/>
+  if (page === 'layers') return <LayerManager {...{ draft, finish }} upload={upload}/>
+  const { keys } = draft.choice
+  return <>
+    <Toolbar {...{ draft, remap }}/>
+    <Instructions remap={remap}/>
+    <EditableBoard key={layoutId(draft.choice)} keys={keys} selected={remap.selected} choose={remap.choose}/>
+  </>
 }
 
 export function KeyboardEditor({ player, close }: PanelProps) {
   const draft = useKeyboardDraft(player)
-  const [firmware, show] = useState<File | true>()
-  const { keys, preset } = draft.choice
-  const remap = useRemap(keys, next => draft.change({ ...draft.choice, keys: next }))
-  if (firmware) return <LayoutPicker initial={firmware} current={draft.matrix.keys} back={() => show(undefined)}
-    load={layer => { draft.load(layer); show(undefined); remap.clear() }}/>
-  return <div className="editor">
-    <LayoutManager draft={draft} clear={remap.clear} firmware={show}/>
-    <Toolbar {...{ draft, remap }}/>
-    <Instructions remap={remap}/>
-    <EditableBoard key={preset} keys={keys} selected={remap.selected} choose={remap.choose}/>
-    <SavedLayout draft={draft} close={close} firmware={() => { remap.clear(); show(true) }}/>
+  const editor = useEditor(draft)
+  return <div className="editor" onDrop={editor.drop}>
+    <LayoutManager draft={draft} clear={editor.finish}/>
+    <Navigation {...editor}/>
+    <EditorPage {...{ draft, editor }}/>
+    <div className="row apply-keyboard">
+      <BoardSummary draft={draft}/>
+      <button className="plain current-layer" onClick={() => editor.open('layers')}><Layers/>{layerLabel(draft.choice)}</button>
+      <button className="primary" onClick={close}>Done</button>
+    </div>
   </div>
 }

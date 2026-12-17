@@ -92,3 +92,10 @@ export function exportLayout(data: Layout) {
   ))
   return { ...metadata, layout }
 }
+
+export function nativeGrid(layout: Layout) {
+  const cells = layout[nativeMatrix]?.[0]
+  if (!cells) return
+  const omitted = cells.flat().flatMap((code, index) => code === -1 ? [index] : [])
+  return { rows: cells.length, cols: cells[0]!.length, omitted }
+}

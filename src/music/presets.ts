@@ -3,7 +3,8 @@ import { geometry } from './geometry'
 import { layouts, sections } from '../../config/standard-keyboards.json'
 import { columns, labels, locked } from '../../config/standard-keys.json'
 import { defaults } from './bindings'
-import { isNote, type BoundKey, type Hand } from './board'
+import { instrumentByCode } from './matrixKeys'
+import { type BoundKey, type Hand } from './board'
 
 type Standard = keyof typeof layouts
 export type PresetId = keyof typeof matrixBoards | Standard
@@ -15,7 +16,6 @@ type Cap = { code: string, w?: number, h?: number }
 type Row = Position & { keys: (string | Cap)[], w?: number, h?: number }
 const blocks: Record<string, Row[]> = sections
 const legends: Record<string, string> = labels
-const pitches = new Map(defaults.filter(isNote).map(key => [key.code, key.pitch]))
 
 function fingerRules() {
   const rules = new Map<string, { hand: Hand, finger: string, lane?: number }>()
@@ -38,7 +38,7 @@ function makeKey(code: string, slot: number, placement: Placement): BoundKey {
   const label = legends[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'N')
   return {
     ...placement, ...rule, slot, thumb: false, locked: reserved,
-    code: reserved ? '' : code, label, pitch: reserved ? null : pitches.get(code) ?? null
+    code: reserved ? '' : code, label, pitch: reserved ? null : instrumentByCode.get(code)?.pitch ?? null
   }
 }
 
@@ -75,7 +75,6 @@ function loadPreset(id: string): Preset {
 
 export const presets = order.map(loadPreset)
 export const initialPreset = presets[0]!
-export const matrixPreset = presets.find(p => p.matrix)!
 
 export function presetFor(id: PresetId): Preset {
   const preset = presets.find(item => item.id === id)

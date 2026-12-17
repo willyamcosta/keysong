@@ -1,0 +1,27 @@
+.layer-scroll {
+  background: var(--ink);
+  padding: 12px 10px 10px 12px;
+  border-radius: 10px;
+  overflow: auto;
+  max-height: min(34dvh, 320px);
+}
+.layer-scroll .mini { margin: 0 auto; display: block; }
+.panel .music-layer .overrides {
+  padding: 10px 0;
+  margin: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.overrides > div { max-height: 28dvh; overflow-y: auto; padding-inline: 4px; }
+.overrides input {
+  color: var(--cream);
+  background: var(--ink);
+  border: 1px solid #707177;
+  border-radius: 8px;
+  padding: 9px;
+  font: 500 14px var(--mono);
+  min-width: 0;
+  width: 60%;
+}
+.overrides input::placeholder { color: var(--muted); }
+.panel .music-layer .download { white-space: normal; }
+.panel .music-layer > label select { width: min(68%, 240px); }

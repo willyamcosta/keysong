@@ -1,8 +1,7 @@
 import { isNote } from './board'
-import { matrixPreset } from './presets'
-import { geometry } from './geometry'
+import { presets } from './presets'
 import { thumbExits, type readLayout } from '../vial/import'
-import { decode, encode, layoutId, type KeyboardChoice, type LayerChoice, type LayoutId, type Stored, type UserId } from './layoutCodec'
+import { decode, encode, layoutId, type KeyboardChoice, type LayoutId, type Stored, type UserId } from './layoutCodec'
 
 export { copyLayout, exportLayoutFile, importLayoutFile, layoutId } from './layoutCodec'
 export type { KeyboardChoice, LayerChoice, LayoutId, Profile } from './layoutCodec'
@@ -12,9 +11,9 @@ type Entry = Stored & { history?: Stored[] }
 type Library = { active?: LayoutId, profiles: Partial<Record<LayoutId, Entry>> }
 type Edit = { history?: KeyboardChoice[], remove?: UserId }
 
-export function suggestedLayer({ layers }: ReturnType<typeof readLayout>) {
+export function suggestedLayer({ layers }: ReturnType<typeof readLayout>, exitsAt: readonly number[]) {
   const exits = layers.flatMap((_, index) => {
-    if (!thumbExits(layers, index, geometry.thumbs).size) return []
+    if (!thumbExits(layers, index, exitsAt).size) return []
     const entry = layers.some((other, i) => i !== index && other.includes(`TO(${index})`))
     return entry ? [index] : []
   })
@@ -26,7 +25,11 @@ function library(): Library {
   if (saved) {
     try {
       const data = JSON.parse(saved)
-      if (Array.isArray(data?.keys)) return { active: matrixPreset.id, profiles: { [matrixPreset.id]: data } }
+      if (Array.isArray(data?.keys)) {
+        const matches = presets.filter(board => decode(board.id, data))
+        const id = matches.length === 1 ? matches[0]!.id : undefined
+        if (id) return { active: id, profiles: { [id]: data } }
+      }
       if (data?.profiles && typeof data.profiles === 'object' && !Array.isArray(data.profiles)) return data
     } catch { /* A new save can replace corrupt data. */ }
   }
@@ -39,10 +42,9 @@ function write(data: Library) {
   return true
 }
 
-export function rememberBindings(input?: KeyboardChoice | LayerChoice, edit: Edit | false = {}) {
+export function rememberBindings(choice?: KeyboardChoice, edit: Edit | false = {}) {
   try {
-    if (!input) return write({ profiles: {} })
-    const choice = 'preset' in input ? input : { ...input, preset: matrixPreset.id }
+    if (!choice) return write({ profiles: {} })
     if (!choice.keys.some(isNote)) return false
     const id = layoutId(choice)
     const data = library()

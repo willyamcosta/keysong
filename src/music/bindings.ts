@@ -1,24 +1,31 @@
 import qwerty from '../../config/keys.json'
-import { bindKeys } from './board'
+import { board, type BoundKey, type Binding } from './board'
 import { geometry } from './geometry'
-import { importLayer } from '../vial/import'
+import { importLayer, readLayout, thumbExits } from '../vial/import'
 
-export function readBindings(layout: unknown, layer: number) {
-  const imported = importLayer(layout, layer, geometry.slots, geometry.thumbs)
-  const keys = bindKeys(imported.keys, imported.exits)
+function bind(key: BoundKey, binding: Binding | undefined, destination: number | undefined): BoundKey {
+  if (key.locked) return key
+  const { exit, exitLayer, ...position } = key
+  const next = { ...position, code: '', label: key.thumb ? '' : '–' }
+  if (destination !== undefined) return { ...next, exit: true, exitLayer: destination }
+  return key.thumb || !binding ? next : { ...next, ...binding }
+}
+
+export function readBindings(layout: unknown, layer: number, current: BoundKey[]) {
+  const slots = current.filter(k => !k.locked).map(k => k.slot)
+  const thumbs = current.filter(k => k.thumb).map(k => k.slot)
+  const imported = importLayer(layout, layer, slots, thumbs)
+  const destinations = thumbs.length ? imported.destinations : thumbExits(readLayout(layout).layers, layer, slots)
   const codes = new Set<string>()
-  for (const key of keys) {
-    if (key.exit) key.exitLayer = imported.destinations.get(key.slot)!
-    if (key.thumb) continue
-    if (codes.has(key.code)) {
-      key.code = ''
-      key.label = '–'
-    }
-    codes.add(key.code)
-  }
-  const available = keys.filter(k => !k.thumb && k.code)
+  const keys = current.map(key => {
+    const binding = imported.keys.get(key.slot)
+    const duplicate = binding && codes.has(binding.code)
+    if (binding) codes.add(binding.code)
+    return bind(key, duplicate ? undefined : binding, destinations.get(key.slot))
+  })
+  const available = keys.filter(k => !k.thumb && !k.locked && k.code)
   if (!available.length) throw new Error('No playable keys on this layer. Try a different one.')
-  return { keys, warnings: imported.warnings, count: available.length, exits: imported.exits }
+  return { keys, warnings: imported.warnings, count: available.length, exits: [...destinations.keys()] }
 }
 
 export function defaultLayer({ slots, rows }: typeof geometry, codes: string[][]) {
@@ -30,4 +37,5 @@ export function defaultLayer({ slots, rows }: typeof geometry, codes: string[][]
   return layer
 }
 
-export const defaults = readBindings({ layers: [defaultLayer(geometry, qwerty)] }, 0).keys
+const unbound = board.map(key => ({ ...key, code: '', label: '' }))
+export const defaults = readBindings({ layers: [defaultLayer(geometry, qwerty)] }, 0, unbound).keys

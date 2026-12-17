@@ -1,44 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Upload } from 'lucide-react'
-import { matrixPreset } from '../music/presets'
+import { useState } from 'react'
+import { boardFor, copyLayout, layoutId, layoutName, type KeyboardChoice, type LayerChoice } from '../music/layoutCodec'
+import { matrixGrid, matchingBoards } from '../music/matrixSelection'
+import { layersOf } from '../music/layerBank'
 import { suggestedLayer } from '../music/savedBindings'
-import { geometry } from '../music/geometry'
-import { readMatrix } from '../vial/layout'
+import { nativeGrid, type readLayout } from '../vial/layout'
+import type { KeyboardDraft } from './keyboardDraft'
+import { uniqueName } from './LayoutManager'
 import { LayerPreview, type LayerControls } from './LayerPreview'
 import { MusicLayer } from './MusicLayer'
 
-type UploadFile = { data: ReturnType<typeof readMatrix>, extension: string, name: string }
+export type FirmwareFile = { data: ReturnType<typeof readLayout>, extension: string }
+type Picker = { draft: KeyboardDraft, file: FirmwareFile, finish: () => void }
 
-async function upload(input: File) {
-  const data = readMatrix(await input.text(), geometry)
-  const extension = input.name.toLowerCase().endsWith('.vil') ? 'vil' : 'json'
-  return { data, extension, name: input.name }
-}
-
-function useLayoutFile(initial: File | true) {
-  const [file, setFile] = useState<UploadFile>()
-  const [error, setError] = useState('')
-  const current = useRef<File>(null)
-  async function pick(input?: File) {
-    if (!input) return
-    current.current = input
-    setError('')
-    setFile(undefined)
-    try {
-      const file = await upload(input)
-      if (current.current === input) setFile(file)
-    } catch (error) {
-      const message = error instanceof Error && !(error instanceof SyntaxError) ? error.message : 'Choose a VIA .json or Vial .vil export.'
-      if (current.current === input) setError(message)
-    }
-  }
-  useEffect(() => { if (initial !== true) void pick(initial) }, [initial])
-  return { file, error, pick }
-}
-
-function FileLayers({ file, ...panel }: LayerControls & { file: UploadFile }) {
+function FileLayers({ file, ...panel }: LayerControls & { file: FirmwareFile }) {
   const { data, extension } = file
-  const [layer, select] = useState(() => suggestedLayer(data))
+  const { slots, thumbs } = panel.matrix
+  const [layer, select] = useState(() => suggestedLayer(data, thumbs.length ? thumbs : slots))
   const [creating, create] = useState(false)
   const empty = data.layers[layer]?.every(code => code === 'KC_NO')
   return <>
@@ -53,18 +30,69 @@ function FileLayers({ file, ...panel }: LayerControls & { file: UploadFile }) {
   </>
 }
 
-export function LayoutPicker({ initial, back, ...panel }: LayerControls & { initial: File | true, back: () => void }) {
-  const { file, error, pick } = useLayoutFile(initial)
+function Review({ draft, file, finish, source }: Picker & { source: KeyboardChoice }) {
+  const matrix = boardFor(source).matrix!
+  function load(layer: LayerChoice) {
+    const existing = layersOf(source).some(item => item.layer === layer.layer)
+    if (existing && !window.confirm(`Replace layer ${layer.layer} in “${layoutName(source)}” in this browser?`)) return
+    draft.load(source, layer)
+    finish()
+  }
+  return <FileLayers {...{ file, matrix, load }} current={source.keys}/>
+}
+
+function GridPreview({ columns, ...props }: Picker & { columns: number }) {
+  try {
+    const board = matrixGrid(props.file.data, columns)
+    if (!board) return null
+    const name = uniqueName(props.draft, board.name)
+    const source = copyLayout({ preset: 'custom', board, keys: board.keys, layer: null }, name)
+    return <>
+      <p>This creates “{name}” using row order. For the physical shape, import a keyboard definition first.</p>
+      <Review {...props} source={source}/>
+    </>
+  } catch (error) {
+    return <p className="error" role="alert">{error instanceof Error ? error.message : 'Check the matrix dimensions.'}</p>
+  }
+}
+
+function Grid(props: Picker) {
+  const { data } = props.file
+  const shape = nativeGrid(data)
+  const [value, setValue] = useState('')
+  return <>
+    {!shape && <label className="field">Matrix columns
+      <input type="number" min={1} max={data.layers[0]!.length} placeholder="Columns" value={value}
+        onChange={e => setValue(e.target.value)}/>
+    </label>}
+    <GridPreview key={value} {...props} columns={Number(value)}/>
+  </>
+}
+
+function options(boards: KeyboardChoice[]) {
+  return boards.map(item => {
+    const { matrixRows, matrixCols } = boardFor(item).matrix!
+    return <option key={layoutId(item)} value={layoutId(item)}>{layoutName(item)} · {matrixRows} × {matrixCols}</option>
+  })
+}
+
+export function LayoutPicker(props: Picker) {
+  const { draft, file: { data } } = props
+  const boards = matchingBoards(data, [...draft.layouts.values()])
+  const active = boards.find(board => board === draft.choice)
+  const [id, setId] = useState(active ? layoutId(active) : '')
+  const source = boards.find(item => layoutId(item) === id)
   return <div className="firmware">
-    <button className="plain" onClick={back}><ArrowLeft/>Back to editor</button>
-    <h3>{matrixPreset.name} · VIA / Vial</h3>
-    <p>Home-row modifiers can delay or replace notes. Load an existing plain layer, or create one from a fresh export.</p>
-    <p>Keysong saves the selected keys locally. Only VIA or Vial can apply a file to your keyboard.</p>
-    <label className="upload row"><Upload/>{file?.name ?? 'Choose a keyboard layout'}
-      <input type="file" aria-label="VIA or Vial layout" accept=".json,.vil"
-        onChange={e => { void pick(e.target.files?.[0]); e.target.value = '' }}/>
+    <p>{data.layers.length} layers · {data.layers[0]!.length} slots per layer. Check the wiring before loading.</p>
+    <label className="field">Keyboard matrix
+      <select value={id} onChange={e => setId(e.target.value)}>
+        <option value="">Choose a matrix…</option>
+        {options(boards)}
+        <option value="grid">New grid from this file</option>
+      </select>
     </label>
-    {error && <p className="error" role="alert">{error}</p>}
-    {file && <FileLayers key={file.name} file={file} {...panel}/>}
+    {!id && <p>Choose a matching board, use a grid or import the QMK or VIA keyboard definition first.</p>}
+    {source && <Review key={id} {...props} source={source}/>}
+    {id === 'grid' && <Grid {...props}/>}
   </div>
 }

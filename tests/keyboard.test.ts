@@ -25,7 +25,7 @@ it('suppresses Firefox Quick Find without playing an unassigned apostrophe', () 
 it('honors an explicit apostrophe binding without retriggering held notes', () => {
   const layer = Array<string>(40).fill('KC_NO')
   layer[0] = 'KC_QUOT'
-  const { player, down, up } = input(readBindings({ layers: [layer] }, 0).keys)
+  const { player, down, up } = input(readBindings({ layers: [layer] }, 0, defaults).keys)
   const quote = event('Quote', "'")
   down(quote)
   down(event('Quote', "'", { repeat: true }))

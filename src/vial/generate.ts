@@ -21,9 +21,10 @@ function validateSlots({ slots, thumbs }: Matrix, settings: LayerOptions) {
   if (!slots.includes(entrySlot) || !slots.includes(exitSlot)) {
     throw new Error('The entry and exit must be physical keys.')
   }
-  if (!thumbs.includes(exitSlot)) throw new Error('Choose a thumb key to exit.')
+  if (thumbs.length && !thumbs.includes(exitSlot)) throw new Error('Choose a thumb key to exit.')
   for (const key of Object.keys(overrides)) {
     const slot = Number(key)
+    if (slot === exitSlot) throw new Error('Cannot override the exit key.')
     if (String(slot) !== key || !slots.includes(slot) || thumbs.includes(slot)) {
       throw new Error(`Cannot override slot ${key}. Choose a physical key other than a thumb.`)
     }

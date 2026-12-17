@@ -11,7 +11,7 @@ it('uses standard US keys and leaves every thumb out of music input', () => {
 it('does not create unreachable pitches when a layout has duplicates', () => {
   const layer = Array<string>(40).fill('KC_NO')
   layer[0] = layer[1] = 'KC_P'
-  const { keys, warnings } = readBindings({ layers: [layer] }, 0)
+  const { keys, warnings } = readBindings({ layers: [layer] }, 0, defaults)
   expect(keys.filter(isNote)).toHaveLength(1)
   expect(keys.filter(k => k.label === 'P')).toHaveLength(1)
   expect(warnings.join()).toMatch(/Duplicate P/)

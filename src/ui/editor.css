@@ -1,5 +1,4 @@
 dialog.keyboard-picker { width: min(940px,100% - 24px); }
-.keyboard-picker:has(.firmware) { width: min(490px,100% - 24px); }
 .keyboard-picker .panel { max-height: min(94dvh, 100dvh - 40px); }
 .keyboard-picker .panel-body { scroll-padding-bottom: 16px; }
 .firmware { overflow-wrap: anywhere; }
@@ -14,11 +13,8 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .layout-select { gap: 12px; font-weight: 600; }
 .layout-select select { width: min(215px,40vw); text-overflow: ellipsis; padding-inline: 12px; }
 .transfers { margin-left: auto; }
-.layout-import { position: relative; cursor: pointer; }
-.layout-import:focus-within { outline: 2px solid var(--gold); }
-.layout-import input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .delete-layout:hover { color: var(--right); }
-.layout-name input {
+.layout-name input,.field input {
   background: var(--ink);
   border: 1px solid #707177;
   color: var(--cream);
@@ -45,7 +41,7 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   border-radius: 14px;
   padding: 16px;
   background: #17181b;
-  box-shadow: inset 0 1px 5px #0005, 0 1px #ffffff10;
+  box-shadow: inset 0 1px 5px #0005;
 }
 .board-frame {
   min-width: calc(35px * var(--columns));
@@ -115,7 +111,7 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
   .layout-tools > .row .plain:first-child { padding-left: 0; }
   .layout-tools .transfers { margin-left: 0; }
   .layout-tools { justify-content: space-between; }
-  .layout-name input { flex-basis: 100%; }
+  .layout-name input,.field input { flex-basis: 100%; }
   .layout-name { justify-content: flex-end; }
   .layout-name .warning { margin-right: auto; }
   .edit-toolbar { gap: 4px; }
@@ -145,3 +141,57 @@ dialog.keyboard-picker { width: min(940px,100% - 24px); }
 .scroll-keys .icon { background: var(--ink); min-height: 32px; width: 44px; color: var(--gold); }
 .scroll-keys .icon:disabled { color: var(--muted); }
 .scroll-keys .lucide { width: 20px; height: 20px; }
+.board-nav {
+  border-bottom: 1px solid #ffffff20;
+  margin-bottom: 14px;
+  gap: clamp(8px, 2vw, 24px);
+  flex-wrap: wrap;
+}
+.editor .board-nav button {
+  border-radius: 0;
+  min-height: 46px;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  color: #d6d7dc;
+}
+.board-nav button[aria-pressed=true] { border-color: currentColor; color: var(--gold); }
+.board-nav button:last-child { margin-left: auto; color: var(--gold); }
+.editor .layout-tools { padding-bottom: 6px; }
+.layer-manager,.keyboard-import { max-width: 650px; margin: 18px auto; overflow-wrap: anywhere; }
+.layer-manager h3,.keyboard-import h3 { font-size: 18px; color: var(--cream); margin: 0; }
+.layer-manager > p,.keyboard-import > p { margin: 6px 0 16px; }
+.layer-actions { gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.layer-actions .plain { color: var(--gold); }
+.saved-layer { gap: 4px; margin-top: 6px; }
+.saved-layer .choice { flex: 1; }
+.saved-layer .choice[aria-pressed=true] svg { color: var(--gold); }
+.editor .current-layer { overflow-wrap: anywhere; max-width: 50%; }
+.keyboard-import .upload { margin-inline: 0; background: #f6bf4508; padding: 14px; }
+.keyboard-import form > .primary,.layer-manager > .primary { margin-top: 16px; }
+.keyboard-import .field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.keyboard-import .field :is(input,select) { max-width: 65%; text-overflow: ellipsis; }
+.keyboard-import .field input { flex: 1; }
+.keyboard-import .preview { padding-inline: 0; }
+@media (max-width: 600px) {
+  .board-nav { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; padding-block: 6px; margin-bottom: 6px; }
+  .editor .board-nav button {
+    border: 1px solid var(--line);
+    padding: 6px;
+    border-radius: 8px;
+    min-height: 38px;
+    gap: 5px;
+  }
+  .board-nav button[aria-pressed=true] { background: #414349; color: white; }
+  .board-nav button:last-child { grid-column: 1/-1; margin: 0; background: #f6bf450c; }
+  .layer-actions { gap: 4px; }
+  .layer-actions .pill { padding: 0 10px; }
+  .editor .current-layer { max-width: calc(100% - 86px); }
+  .layer-manager,.keyboard-import { margin-block: 12px; }
+}

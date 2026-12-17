@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { presetFor } from '../src/music/presets'
 import { moveNote } from '../src/music/remap'
 import { board, isNote } from '../src/music/board'
-import { readBindings } from '../src/music/bindings'
+import { defaults, readBindings } from '../src/music/bindings'
 import { copyLayout, exportLayoutFile, importLayoutFile, rememberBindings, restoreBindings, savedLayouts, restoreHistory, suggestedLayer } from '../src/music/savedBindings'
 import { generateLayout } from '../src/vial/generate'
 import { readLayout } from '../src/vial/layout'
@@ -36,18 +36,18 @@ afterEach(() => {
 
 it('previews the generated layer and keeps punctuation distinct from QWERTY', () => {
   const layout = readLayout(generate())
-  const layer = suggestedLayer(layout)
+  const layer = suggestedLayer(layout, thumbs)
   expect(layer).toBe(2)
-  const { keys } = readBindings(layout, layer)
+  const { keys } = readBindings(layout, layer, defaults)
   expect(keys.find(k => k.slot === notes[0])).toMatchObject({ code: 'Quote', label: "'" })
   expect(keys.filter(isNote)).toHaveLength(notes.length)
   expect(store.size).toBe(0)
 })
 
 it('stores only resolved bindings on request, restores them, then forgets them on reset', () => {
-  const { keys } = readBindings(generate(), 2)
+  const { keys } = readBindings(generate(), 2, defaults)
   expect(restoreBindings()).toBeUndefined()
-  expect(rememberBindings({ keys, layer: 2 })).toBe(true)
+  expect(rememberBindings({ preset: 'ferris', keys, layer: 2 })).toBe(true)
   const data = [...store.values()][0]!
   expect(data).not.toMatch(/KC_HOME|MOD_LCTL|macros|example|pitch|finger|TO\(/)
   expect(restoreBindings()).toEqual({ keys, layer: 2, preset: 'ferris' })
@@ -59,8 +59,8 @@ it('leaves unassigned and duplicate keys out when reloading a partial layer', ()
   const { layers } = readLayout(generate())
   layers[0]![notes[1]!] = 'KC_QUOT'
   layers[0]![notes[2]!] = 'KC_NO'
-  const { keys } = readBindings({ layers }, 0)
-  rememberBindings({ keys, layer: 0 })
+  const { keys } = readBindings({ layers }, 0, defaults)
+  rememberBindings({ preset: 'ferris', keys, layer: 0 })
   const saved = restoreBindings()!
   expect(saved.layer).toBe(0)
   expect(saved.keys.filter(isNote)).toHaveLength(notes.length - 2)
@@ -69,32 +69,32 @@ it('leaves unassigned and duplicate keys out when reloading a partial layer', ()
 })
 
 it('starts safely with storage unavailable or damaged', () => {
-  const { keys } = readBindings(generate(), 2)
-  rememberBindings({ keys, layer: 2 })
+  const { keys } = readBindings(generate(), 2, defaults)
+  rememberBindings({ preset: 'ferris', keys, layer: 2 })
   const stored = [...store.keys()][0]!
   store.set(stored, '{')
   expect(restoreBindings()).toBeUndefined()
   store.set(stored, JSON.stringify({ layer: 2, keys: [] }))
   expect(restoreBindings()).toBeUndefined()
   vi.stubGlobal('localStorage', undefined)
-  expect(rememberBindings({ keys, layer: 2 })).toBe(false)
+  expect(rememberBindings({ preset: 'ferris', keys, layer: 2 })).toBe(false)
   expect(restoreBindings()).toBeUndefined()
 })
 
 it('shows the actual exit thumb when reopening an exported layer', () => {
   const layout = readLayout(generate())
-  const index = suggestedLayer(layout)
-  expect(readBindings(layout, index).exits).toEqual([thumbs[0]])
-  expect(readBindings(layout, 0).exits).toEqual([])
+  const index = suggestedLayer(layout, thumbs)
+  expect(readBindings(layout, index, defaults).exits).toEqual([thumbs[0]])
+  expect(readBindings(layout, 0, defaults).exits).toEqual([])
   layout.layers[index]![thumbs[0]!] = 'KC_NO'
   layout.layers[index]![thumbs[1]!] = 'TO(0)'
-  expect(suggestedLayer(layout)).toBe(index)
-  expect(readBindings(layout, index).exits).toEqual([thumbs[1]])
+  expect(suggestedLayer(layout, thumbs)).toBe(index)
+  expect(readBindings(layout, index, defaults).exits).toEqual([thumbs[1]])
 })
 
 it('retains the selected exit position without binding it to a musical note', () => {
-  const { keys } = readBindings(generate(), 2)
-  rememberBindings({ layer: 2, keys })
+  const { keys } = readBindings(generate(), 2, defaults)
+  rememberBindings({ preset: 'ferris', layer: 2, keys })
   const saved = restoreBindings()!.keys
   expect(saved.filter(k => k.exit).map(k => k.slot)).toEqual([thumbs[0]])
   expect(saved.filter(k => k.exit).some(isNote)).toBe(false)
@@ -103,16 +103,16 @@ it('retains the selected exit position without binding it to a musical note', ()
 it('detects a music layer that exits to a nonzero typing layer', () => {
   const layout = readLayout(generate())
   layout.layers[2]![thumbs[0]!] = 'TO(1)'
-  expect(suggestedLayer(layout)).toBe(2)
-  const { keys } = readBindings(layout, 2)
+  expect(suggestedLayer(layout, thumbs)).toBe(2)
+  const { keys } = readBindings(layout, 2, defaults)
   expect(keys.find(k => k.exit)?.exitLayer).toBe(1)
-  rememberBindings({ keys, layer: 2 })
+  rememberBindings({ preset: 'ferris', keys, layer: 2 })
   expect(restoreBindings()!.keys.find(k => k.exit)?.exitLayer).toBe(1)
 })
 
 it('remembers moves separately and removes only the unchecked keyboard', () => {
-  const { keys } = readBindings(generate(), 2)
-  rememberBindings({ keys, layer: 2 })
+  const { keys } = readBindings(generate(), 2, defaults)
+  rememberBindings({ preset: 'ferris', keys, layer: 2 })
   const base = presetFor('notebook').keys
   const q = base.find(k => k.code === 'KeyQ')!
   const one = base.find(k => k.code === 'Digit1')!
@@ -128,7 +128,7 @@ it('remembers moves separately and removes only the unchecked keyboard', () => {
 })
 
 it('reads older ferris bindings before and after saving a different preset', () => {
-  const { keys } = readBindings(generate(), 2)
+  const { keys } = readBindings(generate(), 2, defaults)
   const saved = keys.filter(k => !k.thumb).map(({ slot, code, label }) => ({ slot, code, label }))
   store.set('keysong.bindings', JSON.stringify({ layer: 2, keys: saved, exits: [thumbs[0]] }))
   expect(restoreBindings()).toEqual({ preset: 'ferris', layer: 2, keys })
@@ -158,7 +158,7 @@ it('keeps named copies independent from each other and their starting preset', (
 })
 
 it('round-trips portable layouts as new copies and never exports the original VIA metadata', () => {
-  const { keys } = readBindings(generate(), 2)
+  const { keys } = readBindings(generate(), 2, defaults)
   const layout = copyLayout({ keys, layer: 2, preset: 'ferris' }, 'Studio')
   const encoded = exportLayoutFile(layout)
   expect(encoded).not.toMatch(/macros|example|KC_HOME|MOD_LCTL|TO\(|user:/)

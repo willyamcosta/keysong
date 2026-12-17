@@ -1,58 +1,65 @@
 import { type ReactNode } from 'react'
 import { readBindings } from '../music/bindings'
-import { width, height, type BoundKey } from '../music/board'
-import { type LayerChoice } from '../music/savedBindings'
+import { boardSize, isNote, type BoundKey } from '../music/board'
+import type { BoardMatrix } from '../music/matrixImport'
+import type { LayerChoice } from '../music/savedBindings'
+import { readMatrix } from '../vial/layout'
+import './layerPreview.css'
 
-export type LayerControls = { current: BoundKey[], load: (choice: LayerChoice) => void }
+export type LayerControls = { current: BoundKey[], matrix: BoardMatrix, load: (choice: LayerChoice) => void }
 type PreviewProps = LayerControls & { layout: unknown, layer: number, children?: ReactNode }
-type KeysProps = { keys: BoundKey[], current: BoundKey[], exits: number[] }
 
 function keyName(key: BoundKey) {
+  if (key.exit) return 'Exit to layer ' + key.exitLayer
+  if (key.thumb) return 'Free thumb'
+  if (key.locked) return 'Reserved'
   if (!key.code) return 'Unassigned'
-  if (key.code.startsWith('Key') || key.code.startsWith('Digit')) return key.label
-  return key.label === key.code ? key.label : `${key.code} (${key.label})`
+  return key.label
 }
 
-function KeyPreview({ keys, current, exits }: KeysProps) {
-  return <svg viewBox={`0 0 ${width * 32} ${height * 32}`} className="mini" aria-label="Layout preview">
-    {keys.map((key, index) => {
-      const exit = exits.includes(key.slot)
-      const changed = current[index]?.code !== key.code
-      const label = exit ? 'Exit' : key.code ? key.label : ''
-      const fill = exit || changed ? 'var(--left)' : key.code ? 'var(--gold)' : 'var(--line)'
-      return <g key={key.slot} transform={`translate(${key.x * 32} ${key.y * 32})`}>
-        <title>{exit ? 'Exit music layer' : keyName(key)}</title>
-        <rect width="29" height="29" rx="5" fill={fill}/>
-        <text textAnchor="middle" x="14.5" y="19" fontSize={label.length > 2 ? 9 : 16}>{label}</text>
-      </g>
-    })}
-  </svg>
+function MiniKey({ item, changed }: { item: BoundKey, changed: boolean }) {
+  const { x, y, w = 1, h = 1, exit, slot, label, code } = item
+  const width = Math.max(1, 32 * w - 3)
+  const height = Math.max(1, 32 * h - 3)
+  const text = exit ? 'Exit' : code ? label : ''
+  const size = Math.max(1, Math.min(16, height * .65, (width - 3) / (.62 * (text.length || 1))))
+  const fill = exit ? 'var(--right)' : changed ? 'var(--left)' : code ? 'var(--gold)' : 'var(--line)'
+  return <g transform={`translate(${x * 32} ${y * 32})`}>
+    <title>Slot {slot} · {keyName(item)}</title>
+    <rect width={width} height={height} rx="5" fill={fill}/>
+    <text textAnchor="middle" x={width / 2} y={height / 2 + size * .35} fontSize={size}>{text}</text>
+  </g>
 }
 
-function Differences({ keys, current }: Pick<KeysProps, 'keys' | 'current'>) {
-  const changes = keys.flatMap((key, index) => {
-    const before = current[index]!
-    return before.code === key.code ? [] : [`${keyName(before)} → ${keyName(key)}`]
-  })
-  if (!changes.length) return null
-  return <p className="difference">Compared with the current keys in keysong · {changes.length > 3 ? `${changes.length} changed keys` : changes.join(' · ')}</p>
+export function KeyPreview({ keys, current }: { keys: BoundKey[], current: BoundKey[] }) {
+  const { width, height } = boardSize(keys)
+  const changed = keys.map((key, index) => key.code !== current[index]?.code || !!key.exit !== !!current[index]?.exit)
+  const count = changed.filter(Boolean).length
+  return <>
+    <div className="layer-scroll">
+      <svg viewBox={`0 0 ${width * 32} ${height * 32}`} aria-label="Layout preview" className="mini"
+        style={{ width: `clamp(${width * 26}px, 100%, ${width * 40}px)` }}>
+        {keys.map((item, index) => <MiniKey key={item.slot} item={item} changed={changed[index]!}/>)}
+      </svg>
+    </div>
+    {count > 0 && <p className="difference">{count} {count === 1 ? 'key differs' : 'keys differ'} from the editor.</p>}
+    {keys.filter(k => k.exit).map(k => <p key={k.slot}>Exit at slot {k.slot} returns to layer {k.exitLayer}.</p>)}
+  </>
 }
 
-export function LayerPreview({ layout, layer, current, load, children }: PreviewProps) {
+export function LayerPreview({ layout, layer, current, matrix, load, children }: PreviewProps) {
   try {
-    const { keys, warnings, exits } = readBindings(layout, layer)
-    const preview = { keys, current, exits }
+    const { keys, warnings, count } = readBindings(readMatrix(layout, matrix), layer, current)
+    const playable = keys.some(isNote)
     return <>
-      <KeyPreview {...preview}/>
-      <p>Layer {layer} preview · {keys.filter(k => k.code).length} mapped keys</p>
-      <Differences {...preview}/>
-      {!children && keys.filter(k => k.exit).map(k =>
-        <p key={k.slot}>The marked thumb returns your keyboard to layer {k.exitLayer}.</p>)}
+      <p>{matrix.matrixRows} × {matrix.matrixCols} matrix · {count} mapped keys</p>
+      <KeyPreview {...{ keys, current }}/>
       {warnings.map(w => <p key={w} className="warning">{w}</p>)}
       {children}
-      <button className="primary apply" onClick={() => load({ keys, layer })}>Load layer {layer} in editor</button>
+      {playable ? <button className="primary apply" onClick={() => load({ keys, layer })}>Load layer {layer} in editor</button>
+        : <p className="warning">No keys match assigned notes. Move a note to a mapped key first.</p>}
     </>
   } catch (error) {
-    return <p className="error">{error instanceof Error ? error.message : 'Unreadable layer.'}</p>
+    return <p className="error" role="alert">{error instanceof Error ? error.message : 'Unreadable layer.'}</p>
   }
 }

@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { CopyPlus, Download, Pencil, Trash2, Upload } from 'lucide-react'
-import { layoutId, exportLayoutFile, importLayoutFile, type LayoutId } from '../music/savedBindings'
-import { presetFor, presets } from '../music/presets'
+import { useState, type FormEvent } from 'react'
+import { CopyPlus, Download, Pencil, Trash2 } from 'lucide-react'
+import { layoutId, exportLayoutFile, type LayoutId } from '../music/savedBindings'
+import { presets } from '../music/presets'
+import { layoutName } from '../music/layoutCodec'
 import type { KeyboardDraft } from './keyboardDraft'
 import { downloadFile } from './downloadFile'
 
-type Manager = { draft: KeyboardDraft, clear: (message?: string) => void, firmware: (file: File) => void }
+type Manager = { draft: KeyboardDraft, clear: (message?: string) => void }
 type Action = 'rename' | 'copy'
-type Editor = Omit<Manager, 'firmware'> & { action: Action, finish: () => void }
+type Editor = Manager & { action: Action, finish: () => void }
 
 function existingNames(draft: KeyboardDraft) {
   return new Set([...draft.layouts.values()].map(item =>
-    (item.profile?.name ?? presetFor(item.preset).name).toLowerCase()))
+    layoutName(item).toLowerCase()))
 }
 
-function uniqueName(draft: KeyboardDraft, name: string) {
+export function uniqueName(draft: KeyboardDraft, name: string) {
   const names = existingNames(draft)
   let result = name
   for (let n = 2; names.has(result.toLowerCase()); n++) {
@@ -25,8 +26,7 @@ function uniqueName(draft: KeyboardDraft, name: string) {
 }
 
 function useLayoutName({ draft, action, finish, clear }: Editor) {
-  const { profile, preset } = draft.choice
-  const source = profile?.name ?? presetFor(preset).name
+  const source = layoutName(draft.choice)
   const rename = action === 'rename'
   const [name, setName] = useState(() => rename ? source : uniqueName(draft, source))
   const conflict = existingNames(draft).has(name.trim().toLowerCase())
@@ -55,7 +55,7 @@ function NameEditor(props: Editor) {
   </form>
 }
 
-function LayoutSelect({ draft, clear }: Omit<Manager, 'firmware'>) {
+function LayoutSelect({ draft, clear }: Manager) {
   const custom = [...draft.layouts.values()].flatMap(item => item.profile ?? [])
   const value = layoutId(draft.choice)
   return <label className="row layout-select">Layout
@@ -70,41 +70,11 @@ function LayoutSelect({ draft, clear }: Omit<Manager, 'firmware'>) {
   </label>
 }
 
-function useImportLayout({ draft, clear, firmware }: Manager) {
-  const latest = useRef<File>(null)
-  useEffect(() => () => { latest.current = null }, [draft.choice])
-  async function read(file?: File) {
-    if (!file) return
-    latest.current = file
-    clear()
-    try {
-      const data = JSON.parse(await file.text())
-      if (latest.current !== file) return
-      if (data?.layers || data?.layout) return firmware(file)
-      const source = importLayoutFile(data)
-      draft.duplicate(uniqueName(draft, source.profile.name), source)
-      clear('Imported as a new layout.')
-    } catch {
-      if (latest.current === file) draft.warn('Can’t open this layout. Choose a keysong JSON, VIA JSON or Vial .vil file.')
-    }
-  }
-  return read
-}
-
-function ImportLayout(props: Manager) {
-  const read = useImportLayout(props)
-  return <label className="plain layout-import" title="Import a keysong layout or review a VIA or Vial export"><Upload/>Import
-    <input type="file" aria-label="Import layout" accept=".json,.vil" onChange={e => {
-      void read(e.target.files?.[0]); e.target.value = ''
-    }}/>
-  </label>
-}
-
-function ManageCopy({ draft, clear, edit }: Omit<Manager, 'firmware'> & { edit: (action: Action) => void }) {
+function ManageCopy({ draft, clear, edit }: Manager & { edit: (action: Action) => void }) {
   const { profile } = draft.choice
   if (!profile) return null
   function remove() {
-    if (!window.confirm('Delete “' + profile!.name + '” from this browser? The preset will stay available.')) return
+    if (!window.confirm('Delete “' + profile!.name + '” from this browser? This also removes its saved layers.')) return
     draft.remove()
     clear()
   }
@@ -126,7 +96,6 @@ export function LayoutManager(props: Manager) {
       <ManageCopy {...{ draft, clear, edit }}/>
     </div>
     <div className="row transfers">
-      <ImportLayout {...props}/>
       <button className="plain" onClick={() => downloadFile(exportLayoutFile(draft.choice), 'keysong-layout.json')}>
         <Download/>Export</button>
     </div>
