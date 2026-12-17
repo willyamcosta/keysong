@@ -29,8 +29,12 @@ export function assignNote(keys: BoundKey[], slot: number, pitch: number | null)
   if (!position || position.pitch === pitch) return keys
   if (pitch !== null && !pitches.includes(pitch)) return keys
   const source = pitch === null ? undefined : keys.find(k => k.pitch === pitch)
-  if (source) return moveNote(keys, slot, source.slot)
-  return keys.map(key => key === position ? { ...key, pitch } : key)
+  if (source && !source.exit) return moveNote(keys, slot, source.slot)
+  return keys.map(key => {
+    if (key === position) return { ...key, pitch }
+    if (key === source) return { ...key, pitch: null }
+    return key
+  })
 }
 
 export function bindInput(keys: BoundKey[], slot: number, { code, label }: Binding) {

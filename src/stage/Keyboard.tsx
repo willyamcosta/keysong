@@ -50,7 +50,7 @@ function activate(e: React.KeyboardEvent, player: Player, key: BoundKey) {
 
 function InactiveCap({ note, style }: { note: BoundKey, style: CSSProperties }) {
   if (note.exit) return <div className="cap blank exit" style={style}
-    title={`Press this thumb on your keyboard to return to layer ${note.exitLayer ?? 0}`}>
+    title={`Press this key on your keyboard to return to layer ${note.exitLayer ?? 0}`}>
     <span><strong>Exit</strong></span>
   </div>
   return <div className="cap blank" style={style} aria-hidden>

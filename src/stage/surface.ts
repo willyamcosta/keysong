@@ -4,7 +4,7 @@ import { boardSize, isNote, type BoundKey } from '../music/board'
 export type BoardFrame = ReturnType<typeof boardFrame>
 
 export function boardFrame(keys: BoundKey[], compact = false) {
-  const playing = compact ? keys.filter(key => isNote(key) || key.thumb) : keys
+  const playing = compact ? keys.filter(key => isNote(key) || key.thumb || key.exit) : keys
   if (playing === keys || !playing.some(isNote)) return { keys, x: 0, y: 0, ...boardSize(keys) }
   // Crop the drawing only. Falling lanes and session targets use the original coordinates.
   const x = Math.min(...playing.map(key => key.x))

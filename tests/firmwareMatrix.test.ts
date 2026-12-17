@@ -73,3 +73,21 @@ it('preserves ordinary switches and the active exit when saving a generated laye
   const stored = encode({ preset: 'custom', board, keys, layer: 2, profile: { id: 'user:test', name: 'Test' } })
   expect(decode('user:test', stored)?.keys).toEqual(keys)
 })
+
+it('labels an ordinary exit accurately and keeps it visible in compact practice', async () => {
+  const { EditableBoard } = await import('../src/ui/EditableBoard')
+  const { boardFrame } = await import('../src/stage/surface')
+  const { keys } = readBindings(generateLayout(input, matrix, options), 2, current)
+  expect(boardFrame(keys, true).keys).toContain(keys[1])
+  const markup = renderToStaticMarkup(createElement(EditableBoard, { keys, selected: undefined, choose() {} }))
+  expect(markup).toContain('aria-label="Exit to layer 0"')
+  expect(markup).not.toContain('C♯4')
+})
+
+it('allows the pitch under an ordinary exit to be played elsewhere', async () => {
+  const { assignNote } = await import('../src/music/remap')
+  const { keys } = readBindings(generateLayout(input, matrix, options), 2, current)
+  const changed = assignNote(keys, 3, 61)
+  expect(changed[0]!.pitch).toBe(61)
+  expect(changed[1]).toMatchObject({ exit: true, exitLayer: 0, code: '', pitch: null })
+})

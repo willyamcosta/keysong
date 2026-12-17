@@ -7,7 +7,8 @@ import { KeyLegend } from './KeyLegend'
 type BoardProps = { keys: BoundKey[], selected: BoundKey | undefined, choose: (key: BoundKey, from?: BoundKey) => void }
 
 function describe(key: BoundKey) {
-  if (key.thumb) return key.exit ? 'Exit to layer ' + key.exitLayer : 'Free thumb'
+  if (key.exit) return 'Exit to layer ' + key.exitLayer
+  if (key.thumb) return 'Free thumb'
   if (key.locked) return key.label + ' · Reserved'
   const label = key.code ? key.label : 'Unbound'
   const pitch = key.pitch === null ? 'No note' : pitchName(key.pitch)
@@ -47,7 +48,7 @@ function EditableKey({ item, selected, choose, drag }: Cap) {
   return <button type="button" {...drag(item)} style={style} disabled={!editable(item)} title={name}
     className={'cap' + (isNote(item) ? '' : ' blank')} aria-pressed={selected === item} aria-label={name}
     data-code={item.code} onClick={() => choose(item)}>
-    <span><KeyLegend label={exit ? 'Exit' : label}/>{pitch !== null && <small>{pitchName(pitch)}</small>}</span>
+    <span><KeyLegend label={exit ? 'Exit' : label}/>{!exit && pitch !== null && <small>{pitchName(pitch)}</small>}</span>
   </button>
 }
 
