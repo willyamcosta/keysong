@@ -16,6 +16,22 @@ export function layerLabel({ title, layer }: LayerState) {
   return title ? label + ' · ' + title : label
 }
 
+function LayerHeading({ draft, edit }: { draft: KeyboardDraft, edit: Action | undefined }) {
+  const board = layoutName(draft.choice)
+  if (!edit) return <>
+    <h3>Layers for {board}</h3>
+    <p>Select a layer to use its keys. New layers copy the active keys. Switching here only affects keysong.</p>
+  </>
+  if (edit.layer === 'new') return <>
+    <h3>New layer for {board}</h3>
+    <p>This copies the keys from {layerLabel(draft.choice)}.</p>
+  </>
+  return <>
+    <h3>Rename {layerLabel(edit.layer)}</h3>
+    <p>This changes the layer name in keysong only.</p>
+  </>
+}
+
 function LayerForm({ draft, layer, close }: FormProps) {
   const [name, set] = useState(layer === 'new' ? '' : layer.title ?? '')
   function submit(event: FormEvent) {
@@ -55,8 +71,7 @@ export function LayerManager({ draft, upload, finish }: Props) {
   const [edit, set] = useState<Action>()
   const list = layersOf(draft.choice)
   return <div className="layer-manager">
-    <h3>Layers for {layoutName(draft.choice)}</h3>
-    <p>Select a layer to use its keys. New layers copy the active keys. Switching here only affects keysong.</p>
+    <LayerHeading draft={draft} edit={edit}/>
     {edit ? <LayerForm draft={draft} {...edit} close={() => set(undefined)}/> : <>
       <div className="row layer-actions">
         <button className="pill" onClick={() => set({ layer: 'new' })}><Plus/>New layer</button>
