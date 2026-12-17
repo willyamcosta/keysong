@@ -83,7 +83,8 @@ export function LayoutPicker(props: Picker) {
   const [id, setId] = useState(active ? layoutId(active) : '')
   const source = boards.find(item => layoutId(item) === id)
   return <div className="firmware">
-    <p>{data.layers.length} layers · {data.layers[0]!.length} slots per layer. Check the wiring before loading.</p>
+    <p>{data.layers.length} {data.layers.length === 1 ? 'layer' : 'layers'} · {data.layers[0]!.length} slots per layer.
+      {boards.length ? ' Check the wiring before loading.' : ' No saved keyboard or preset matches this matrix.'}</p>
     <label className="field">Keyboard matrix
       <select value={id} onChange={e => setId(e.target.value)}>
         <option value="">Choose a matrix…</option>
@@ -91,7 +92,8 @@ export function LayoutPicker(props: Picker) {
         <option value="grid">New grid from this file</option>
       </select>
     </label>
-    {!id && <p>Choose a matching board, use a grid or import the QMK or VIA keyboard definition first.</p>}
+    {!id && <p>{boards.length ? 'Choose your board above, or ' : 'Choose “New grid from this file” or '}
+      import the QMK or VIA keyboard definition first.</p>}
     {source && <Review key={id} {...props} source={source}/>}
     {id === 'grid' && <Grid {...props}/>}
   </div>

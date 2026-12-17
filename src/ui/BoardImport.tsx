@@ -85,10 +85,10 @@ type UploadProps = Props & { file: File | undefined, pick: (file: File) => void 
 export function BoardImport({ file, pick, ...props }: UploadProps) {
   const { input, error } = useFile(file)
   return <div className="keyboard-import">
-    <h3>Import layout or matrix</h3>
-    <p>Use a QMK or VIA keyboard definition for physical keys, a VIA or Vial export for layers, or a saved keysong layout.</p>
+    <h3>{file ? 'Review import' : 'Choose a keyboard file'}</h3>
+    {!file && <p>Import a QMK or VIA keyboard definition for the physical layout, a VIA or Vial export for layers, or a saved keysong layout.</p>}
     <label className="upload row"><Upload/>{file?.name ?? 'Choose a file or drop it here'}
-      <input type="file" aria-label="Import layout or matrix" accept=".json,.vil" onChange={e => {
+      <input type="file" aria-label="Choose layout or matrix file" accept=".json,.vil" onChange={e => {
         const next = e.target.files?.[0]
         if (next) pick(next)
         e.target.value = ''

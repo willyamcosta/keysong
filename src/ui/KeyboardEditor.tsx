@@ -85,6 +85,7 @@ function useEditor(draft: Draft) {
   const [state, set] = useState<{ page: Page, file?: File, index: number }>({ page: 'editor', index: 0 })
   const remap = useRemap(draft.choice.keys, keys => draft.change({ ...draft.choice, keys }))
   function open(page: Page, file?: File) {
+    if (state.page === 'import' && page === 'import' && !file) return
     remap.clear()
     set(prev => ({ page, index: prev.index + 1, ...(file && { file }) }))
   }
@@ -118,10 +119,10 @@ export function KeyboardEditor({ player, close }: PanelProps) {
     <LayoutManager draft={draft} clear={editor.finish}/>
     <Navigation {...editor}/>
     <EditorPage {...{ draft, editor }}/>
-    <div className="row apply-keyboard">
+    {editor.page !== 'import' && <div className="row apply-keyboard">
       <BoardSummary draft={draft}/>
       <button className="plain current-layer" onClick={() => editor.open('layers')}><Layers/>{layerLabel(draft.choice)}</button>
       <button className="primary" onClick={close}>Done</button>
-    </div>
+    </div>}
   </div>
 }
