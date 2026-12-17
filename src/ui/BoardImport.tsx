@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { importLayoutFile, type KeyboardChoice } from '../music/layoutCodec'
 import { layersOf } from '../music/layerBank'
@@ -7,6 +7,7 @@ import { readLayout } from '../vial/layout'
 import type { KeyboardDraft } from './keyboardDraft'
 import { uniqueName } from './LayoutManager'
 import { LayoutPicker } from './LayoutPicker'
+import { ImportAction } from './ImportAction'
 import { KeyPreview } from './LayerPreview'
 
 type Props = { draft: KeyboardDraft, finish: () => void }
@@ -39,10 +40,11 @@ function useFile(file?: File) {
 }
 
 function SaveLayout({ draft, source, finish }: Props & { source: KeyboardChoice }) {
+  const id = useId()
   const [name, rename] = useState(() => uniqueName(draft, source.profile?.name ?? source.board!.name))
   const valid = name.trim() && uniqueName(draft, name.trim()) === name.trim()
   const matrix = source.board?.matrix
-  return <form onSubmit={event => {
+  return <form id={id} onSubmit={event => {
     event.preventDefault()
     if (!valid) return
     draft.duplicate(name.trim(), source)
@@ -52,7 +54,7 @@ function SaveLayout({ draft, source, finish }: Props & { source: KeyboardChoice 
     {!valid && <p className="warning">Choose a unique name for this layout.</p>}
     <p>{source.keys.length} keys{matrix && ` · ${matrix.matrixRows} × ${matrix.matrixCols} matrix`} · {layersOf(source).length} saved {source.others?.length ? 'layers' : 'layer'}</p>
     <KeyPreview keys={source.keys} current={source.keys}/>
-    <button className="primary" disabled={!valid}>Save layout</button>
+    <ImportAction><button form={id} className="primary" disabled={!valid}>Save layout</button></ImportAction>
   </form>
 }
 

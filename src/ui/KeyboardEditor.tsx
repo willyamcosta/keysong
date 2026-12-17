@@ -116,7 +116,7 @@ export function KeyboardEditor({ player, close }: PanelProps) {
   const draft = useKeyboardDraft(player)
   const editor = useEditor(draft)
   return <div className="editor" onDrop={editor.drop}>
-    <LayoutManager draft={draft} clear={editor.finish}/>
+    {editor.page !== 'import' && <LayoutManager draft={draft} clear={editor.finish}/>}
     <Navigation {...editor}/>
     <EditorPage {...{ draft, editor }}/>
     {editor.page !== 'import' && <div className="row apply-keyboard">

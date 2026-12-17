@@ -1,8 +1,10 @@
 dialog.keyboard-picker {
   width: min(940px,100% - 24px);
-  margin-block: max(3dvh, (100dvh - 760px) / 2) auto;
+  --inset: max(3dvh, (100dvh - 760px) / 2);
+  margin-block: var(--inset) auto;
+  max-height: calc(100dvh - 2 * var(--inset));
 }
-.keyboard-picker .panel { max-height: min(94dvh, 100dvh - 40px); }
+.keyboard-picker .panel { max-height: calc(100dvh - 2 * var(--inset) - 2px); }
 .keyboard-picker .panel-body { scroll-padding-bottom: 16px; }
 .firmware { overflow-wrap: anywhere; }
 .editor { --action-height: 34px; margin-inline: 10px; font-size: 14px; }
@@ -178,7 +180,21 @@ dialog.keyboard-picker {
 .editor .current-layer { overflow-wrap: anywhere; max-width: 50%; }
 .keyboard-import .upload { margin-inline: 0; background: #f6bf4508; padding: 14px; }
 .keyboard-import h3 + .upload { margin-top: 12px; }
-.keyboard-import form > .primary,.layer-manager > .primary { margin-top: 16px; }
+.layer-manager > .primary { margin-top: 16px; }
+.import-actions:not(:empty) {
+  border-top: 1px solid var(--line);
+  padding: 12px 24px 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+.import-actions .primary { min-width: min(240px, 100%); }
+@media (max-width: 820px), (max-height: 540px) {
+  .import-actions:not(:empty) { padding: 10px 14px; }
+  .import-actions .primary { width: 100%; }
+}
+@media (max-width: 415px) {
+  .import-actions:not(:empty) { padding-inline: 10px; }
+}
 .keyboard-import .field {
   display: flex;
   align-items: center;

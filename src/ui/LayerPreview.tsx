@@ -5,6 +5,7 @@ import type { BoardMatrix } from '../music/matrixImport'
 import type { KeyboardChoice, LayerChoice } from '../music/savedBindings'
 import { keysForLayer } from '../music/layerBank'
 import { readMatrix } from '../vial/layout'
+import { ImportAction } from './ImportAction'
 import './layerPreview.css'
 
 export type LayerControls = {
@@ -62,8 +63,9 @@ export function LayerPreview({ layout, layer, keyboard, matrix, load, children }
       <KeyPreview {...{ keys, current }}/>
       {warnings.map(w => <p key={w} className="warning">{w}</p>)}
       {children}
-      {playable ? <button className="primary apply" onClick={() => load({ keys, layer })}>Load layer {layer} in editor</button>
-        : <p className="warning">No keys match assigned notes. Move a note to a mapped key first.</p>}
+      {playable ? <ImportAction>
+        <button className="primary apply" onClick={() => load({ keys, layer })}>Load layer {layer} in editor</button>
+      </ImportAction> : <p className="warning">No keys match assigned notes. Move a note to a mapped key first.</p>}
     </>
   } catch (error) {
     return <p className="error" role="alert">{error instanceof Error ? error.message : 'Unreadable layer.'}</p>

@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { choices, programName, type Instrument } from '../audio'
 import type { Player } from '../music/player'
+import { KeyboardPanel } from './ImportAction'
 import { KeyboardEditor } from './KeyboardEditor'
 import { hands, iconButton, modes, type Panel } from './Controls'
 import { speedOptions } from '../../config/practice.json'
@@ -38,7 +39,7 @@ export function Dialog({ name, close, children }: { name: Panel, close: () => vo
   }}>
     <div className="panel">
       <div className="row panel-head"><h2 tabIndex={-1}>{names[name]}</h2>{iconButton('Close', close, <X/>)}</div>
-      <div className="panel-body">{children}</div>
+      {name === 'keyboard' ? <KeyboardPanel>{children}</KeyboardPanel> : <div className="panel-body">{children}</div>}
     </div>
   </dialog>
 }
