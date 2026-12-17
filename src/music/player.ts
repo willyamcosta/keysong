@@ -76,10 +76,13 @@ export class Player {
   }
 
   get keyboardName() {
-    const current = this.keyboards.get(this.activeLayout)
-    const board = current?.profile?.name ?? (this.preset === 'custom' ? 'Custom' : presetFor(this.preset).short)
-    if (current?.title) return board + ' · ' + current.title
-    return typeof this.layer === 'number' ? board + ' · L' + this.layer : board
+    const profile = this.keyboards.get(this.activeLayout)?.profile
+    return profile?.name ?? (this.preset === 'custom' ? 'Custom' : presetFor(this.preset).short)
+  }
+
+  get layerName() {
+    const title = this.keyboards.get(this.activeLayout)?.title
+    return title ?? (typeof this.layer === 'number' ? 'Layer ' + this.layer : undefined)
   }
 
   keyboardFor(id: LayoutId): KeyboardChoice | undefined {

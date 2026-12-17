@@ -365,3 +365,16 @@ it('plays all parts immediately in Listen without grading incidental keys', () =
   expect(player.session.score.count).toBe(0)
   expect(player.held.size).toBe(0)
 })
+
+it('reports the keyboard and its active layer separately even when names contain separators', () => {
+  const player = new Player()
+  const profile = { id: 'user:split' as const, name: 'Studio · 18' }
+  const layout = { preset: player.preset, keys: player.keys, profile }
+  player.setKeyboard({ ...layout, layer: 3 })
+  expect(player.keyboardName).toBe('Studio · 18')
+  expect(player.layerName).toBe('Layer 3')
+  player.setKeyboard({ ...layout, layer: 'local:test', title: 'Practice' })
+  expect(player.layerName).toBe('Practice')
+  player.setKeyboard({ ...layout, layer: null })
+  expect(player.layerName).toBeUndefined()
+})

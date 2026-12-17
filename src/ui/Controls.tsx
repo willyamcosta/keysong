@@ -30,10 +30,11 @@ export function iconButton(title: string, action: () => void, child: ReactNode, 
 type HeaderProps = Controls & { unmapped: string }
 
 function KeyboardSettings({ player, open, unmapped }: HeaderProps) {
-  const mapping = player.keyboardName
-  return <button className="keymap" aria-label="Keyboard settings" onClick={() => open('keyboard')}
+  const { keyboardName, layerName } = player
+  const mapping = layerName ? keyboardName + ' · ' + layerName : keyboardName
+  return <button className="keymap" data-layered={!!layerName} aria-label="Keyboard settings" onClick={() => open('keyboard')}
     title={'Keyboard settings · ' + mapping}>
-    <Keyboard/><span><b>Keyboard</b><small>{mapping}</small></span>
+    <Keyboard/><span><b>{layerName ? keyboardName : 'Keyboard'}</b><small>{layerName ?? keyboardName}</small></span>
     {unmapped && <strong className="unmapped" role="status">
       <kbd>{unmapped}</kbd> is unassigned in {mapping}. <u>Check keys</u>
     </strong>}
